@@ -212,6 +212,7 @@ func TestDefaultCollection(t *testing.T) {
 		scalarFunc funcType = iota
 		aggFunc
 		windowFunc
+		tableFunc
 	)
 
 	tests := []struct {
@@ -267,6 +268,10 @@ func TestDefaultCollection(t *testing.T) {
 			"string_split", "string_split:str_str", 2, nil, nil},
 		{aggFunc, extensions.SubstraitDefaultURNPrefix + "functions_string",
 			"string_agg", "string_agg:str_str", 2, nil, nil},
+		{tableFunc, extensions.SubstraitDefaultURNPrefix + "functions_table",
+			"generate_series", "generate_series:i64_i64_i64", 3, nil, nil},
+		{tableFunc, extensions.SubstraitDefaultURNPrefix + "functions_table",
+			"generate_series", "generate_series:i32_i32_i32", 3, nil, nil},
 	}
 
 	for _, tt := range tests {
@@ -284,6 +289,8 @@ func TestDefaultCollection(t *testing.T) {
 				variant, ok = extensions.GetDefaultCollectionWithNoError().GetAggregateFunc(id)
 			case windowFunc:
 				variant, ok = extensions.GetDefaultCollectionWithNoError().GetWindowFunc(id)
+			case tableFunc:
+				variant, ok = extensions.GetDefaultCollectionWithNoError().GetTableFunc(id)
 			}
 
 			require.True(t, ok)
@@ -309,10 +316,12 @@ func TestCollection_GetAllScalarFunctions(t *testing.T) {
 	scalarFunctions := defaultExtensions.GetAllScalarFunctions()
 	aggregateFunctions := defaultExtensions.GetAllAggregateFunctions()
 	windowFunctions := defaultExtensions.GetAllWindowFunctions()
+	tableFunctions := defaultExtensions.GetAllTableFunctions()
 	assert.GreaterOrEqual(t, len(scalarFunctions), 309)
 	assert.GreaterOrEqual(t, len(aggregateFunctions), 62)
 	assert.GreaterOrEqual(t, len(windowFunctions), len(aggregateFunctions),
 		"Should have at least as many window functions as aggregate functions due to aggregate function addition")
+	assert.GreaterOrEqual(t, len(tableFunctions), 2)
 	tests := []struct {
 		urn         string
 		signature   string
