@@ -31,6 +31,8 @@ func TestNamedTableWriteRecordTypeAfterRoundTrip(t *testing.T) {
 				schema, plan.WriteOpInsert, input, mode, plan.RelCommon{}, []string{"target"}, nil)
 
 			encoded := substraitproto.RelToProto(original)
+			require.Equal(t, int32(mode), int32(encoded.GetWrite().GetOutput()))
+
 			registry := expr.NewEmptyExtensionRegistry(extensions.GetDefaultCollectionWithNoError())
 			decoded, err := substraitproto.RelFromProto(encoded, registry)
 			require.NoError(t, err)
