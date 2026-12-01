@@ -6,9 +6,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/literal"
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/literal"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 func TestNewDecimalWithType(t *testing.T) {

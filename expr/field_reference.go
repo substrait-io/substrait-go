@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/types"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 // RootRefType is a marker interface for types that can be used as a Root

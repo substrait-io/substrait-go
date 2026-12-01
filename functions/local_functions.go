@@ -3,8 +3,8 @@ package functions
 import (
 	"fmt"
 
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/extensions"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/extensions"
 )
 
 type localFunctionRegistryImpl struct {

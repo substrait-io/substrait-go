@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/literal"
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/literal"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 func MustLiteral(l expr.Literal, err error) expr.Literal {

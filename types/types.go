@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"cloud.google.com/go/civil"
-	substraitgo "github.com/substrait-io/substrait-go/v9"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
 )
 
 // Version is the Substrait version a plan or extended expression was built against.

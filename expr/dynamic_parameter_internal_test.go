@@ -5,7 +5,7 @@ package expr
 import (
 	"testing"
 
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 func TestDynamicParameterIsRootRef(t *testing.T) {

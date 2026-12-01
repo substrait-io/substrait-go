@@ -3,7 +3,7 @@
 package expr
 
 import (
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/types"
 	"google.golang.org/protobuf/types/known/anypb"
 )
 

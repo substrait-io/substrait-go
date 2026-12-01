@@ -5,8 +5,8 @@ package extensions
 import (
 	"fmt"
 
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/types"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 // validateUserDefinedTypeReferences ensures every user-defined type used in a
