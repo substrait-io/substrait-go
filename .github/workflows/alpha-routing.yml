@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Rejects PRs targeting main when their title or body declares a breaking change.
+# Breaking changes belong on alpha. Reviewed alpha-to-main promotions need an admin bypass.
+
+name: Alpha Routing
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alpha-routing-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  alpha-routing:
+    name: Breaking change routing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Parse breaking-change declaration
+        id: breaking-change
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          npm ci --prefix .github/scripts --ignore-scripts --no-audit --no-fund
+          result=$(node .github/scripts/breaking-change.mjs "$PR_TITLE" "$PR_BODY")
+          echo "is-breaking-change=$result" >> "$GITHUB_OUTPUT"
+      - name: Reject breaking changes targeting main
+        if: github.base_ref == 'main' && steps.breaking-change.outputs.is-breaking-change == 'true'
+        run: |
+          echo "::error::Breaking changes must target alpha. Only bypass this check for a reviewed promotion from the upstream alpha branch."
+          exit 1
