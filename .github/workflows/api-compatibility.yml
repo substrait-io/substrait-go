@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
+# Uses apidiff to compare both modules' public Go APIs against the PR's target branch.
+# Requires detected breaks to be declared in the PR title or body.
+
 name: Go API Compatibility
 
 on:

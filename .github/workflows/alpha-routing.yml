@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
+# Rejects PRs targeting main when their title or body declares a breaking change.
+# Breaking changes belong on alpha. Reviewed alpha-to-main promotions need an admin bypass.
+
 name: Alpha Routing
 
 on:

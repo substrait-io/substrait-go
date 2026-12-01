@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
+/**
+ * Usage: node .github/scripts/breaking-change.mjs "<PR title>" ["<PR body>"]
+ * Prints true if the PR declares a breaking change, otherwise false.
+ * Exits with status 1 if the title is missing or a Release-As footer is present.
+ */
+
 import conventionalCommits from 'conventional-changelog-conventionalcommits';
 import { CommitParser } from 'conventional-commits-parser';
 
