@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+
+name: Alpha Routing
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: alpha-routing-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  alpha-routing:
+    name: Breaking change routing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const pullRequest = context.payload.pull_request;
+            const hasBreakingTitle = /^[a-zA-Z][a-zA-Z0-9_-]*(\([^\r\n)]*\))?!:/.test(pullRequest.title);
+            const hasBreakingFooter = /^BREAKING[ -]CHANGE:/m.test(pullRequest.body || '');
+
+            if (hasBreakingTitle || hasBreakingFooter) {
+              core.setFailed('Breaking changes must target alpha. Only bypass this check for a reviewed promotion from the upstream alpha branch after other required checks pass.');
+            }
