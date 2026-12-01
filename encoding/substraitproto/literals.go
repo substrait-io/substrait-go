@@ -71,9 +71,15 @@ func LiteralToProto(l expr.Literal) *proto.Expression_Literal {
 		return primitiveLiteralToProto(l)
 	case *expr.PrimitiveLiteral[string]:
 		return primitiveLiteralToProto(l)
+	case *expr.PrimitiveLiteral[types.Timestamp]:
+		return primitiveLiteralToProto(l)
 	case *expr.PrimitiveLiteral[types.Date]:
 		return primitiveLiteralToProto(l)
+	case *expr.PrimitiveLiteral[types.Time]:
+		return primitiveLiteralToProto(l)
 	case *expr.PrimitiveLiteral[types.FixedChar]:
+		return primitiveLiteralToProto(l)
+	case *expr.PrimitiveLiteral[types.TimestampTz]:
 		return primitiveLiteralToProto(l)
 	case *expr.NestedLiteral[expr.StructLiteralValue]:
 		return nestedLiteralToProto(l)
@@ -129,10 +135,16 @@ func primitiveLiteralToProto[T expr.PrimitiveLiteralValue](l *expr.PrimitiveLite
 		lit.LiteralType = &proto.Expression_Literal_Fp64{Fp64: v}
 	case string:
 		lit.LiteralType = &proto.Expression_Literal_String_{String_: v}
+	case types.Timestamp:
+		lit.LiteralType = &proto.Expression_Literal_Timestamp{Timestamp: int64(v)}
 	case types.Date:
 		lit.LiteralType = &proto.Expression_Literal_Date{Date: int32(v)}
+	case types.Time:
+		lit.LiteralType = &proto.Expression_Literal_Time{Time: int64(v)}
 	case types.FixedChar:
 		lit.LiteralType = &proto.Expression_Literal_FixedChar{FixedChar: string(v)}
+	case types.TimestampTz:
+		lit.LiteralType = &proto.Expression_Literal_TimestampTz{TimestampTz: int64(v)}
 	default:
 		panic("invalid primitive literal type")
 	}
@@ -392,10 +404,24 @@ func LiteralFromProto(l *proto.Expression_Literal) expr.Literal {
 				TypeVariationRef: l.TypeVariationReference,
 				Nullability:      nullability,
 			}}
+	case *proto.Expression_Literal_Timestamp:
+		return &expr.PrimitiveLiteral[types.Timestamp]{
+			Value: types.Timestamp(lit.Timestamp),
+			Type: &types.TimestampType{
+				TypeVariationRef: l.TypeVariationReference,
+				Nullability:      nullability,
+			}}
 	case *proto.Expression_Literal_Date:
 		return &expr.PrimitiveLiteral[types.Date]{
 			Value: types.Date(lit.Date),
 			Type: &types.DateType{
+				TypeVariationRef: l.TypeVariationReference,
+				Nullability:      nullability,
+			}}
+	case *proto.Expression_Literal_Time:
+		return &expr.PrimitiveLiteral[types.Time]{
+			Value: types.Time(lit.Time),
+			Type: &types.TimeType{
 				TypeVariationRef: l.TypeVariationReference,
 				Nullability:      nullability,
 			}}
@@ -404,6 +430,13 @@ func LiteralFromProto(l *proto.Expression_Literal) expr.Literal {
 			Value: types.FixedChar(lit.FixedChar),
 			Type: &types.FixedCharType{
 				Length:           int32(len(lit.FixedChar)),
+				TypeVariationRef: l.TypeVariationReference,
+				Nullability:      nullability,
+			}}
+	case *proto.Expression_Literal_TimestampTz:
+		return &expr.PrimitiveLiteral[types.TimestampTz]{
+			Value: types.TimestampTz(lit.TimestampTz),
+			Type: &types.TimestampTzType{
 				TypeVariationRef: l.TypeVariationReference,
 				Nullability:      nullability,
 			}}

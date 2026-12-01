@@ -5,9 +5,9 @@ package expr_test
 import (
 	"fmt"
 
-	"github.com/substrait-io/substrait-go/v9/expr"
-	ext "github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	ext "github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 func sampleNestedExpr(reg expr.ExtensionRegistry, substraitExtURN string) expr.Expression {

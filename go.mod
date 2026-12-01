@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-module github.com/substrait-io/substrait-go/v9
+module github.com/substrait-io/substrait-go/v10
 
 go 1.23.0
 

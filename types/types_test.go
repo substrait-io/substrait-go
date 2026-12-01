@@ -10,9 +10,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/substrait-io/substrait-go/v9/functions"
-	. "github.com/substrait-io/substrait-go/v9/types"
-	"github.com/substrait-io/substrait-go/v9/types/integer_parameters"
+	"github.com/substrait-io/substrait-go/v10/functions"
+	. "github.com/substrait-io/substrait-go/v10/types"
+	"github.com/substrait-io/substrait-go/v10/types/integer_parameters"
 )
 
 func TestRecordTypeConcatDoesNotShareStorage(t *testing.T) {

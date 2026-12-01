@@ -5,7 +5,7 @@ package expr
 import (
 	"fmt"
 
-	"github.com/substrait-io/substrait-go/v9/extensions"
+	"github.com/substrait-io/substrait-go/v10/extensions"
 	"google.golang.org/protobuf/types/known/anypb"
 )
 

@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 // ScalarSubquery is a subquery that returns one row and one column

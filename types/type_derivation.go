@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/substrait-io/substrait-go/v9/types/integer_parameters"
+	"github.com/substrait-io/substrait-go/v10/types/integer_parameters"
 )
 
 type Expr interface {
