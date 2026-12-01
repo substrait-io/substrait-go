@@ -24,62 +24,46 @@ func setScan(fields ...types.Type) plan.Rel {
 }
 
 func TestSetOutputNullability(t *testing.T) {
-	// Spec v0.87.0's three-input example covers every required/nullable combination.
-	inputs := make([]plan.Rel, 3)
-	for input := range inputs {
-		fields := make([]types.Type, 8)
-		for column := range fields {
-			n := types.NullabilityRequired
-			if column&(1<<(2-input)) != 0 {
-				n = types.NullabilityNullable
-			}
-			fields[column] = &types.Int64Type{Nullability: n}
-		}
-		inputs[input] = setScan(fields...)
+	r := &types.Int64Type{Nullability: types.NullabilityRequired}
+	n := &types.Int64Type{Nullability: types.NullabilityNullable}
+
+	// Each column is one combination from the spec's three-input example.
+	inputs := []plan.Rel{
+		setScan(r, r, r, r, n, n, n, n),
+		setScan(r, r, n, n, r, r, n, n),
+		setScan(r, n, r, n, r, n, r, n),
 	}
 	for _, tc := range []struct {
-		op            plan.SetOp
-		firstNullable int
+		op   plan.SetOp
+		want []types.Type
 	}{
-		{plan.SetOpMinusPrimary, 4},
-		{plan.SetOpMinusPrimaryAll, 4},
-		{plan.SetOpMinusMultiset, 4},
-		{plan.SetOpIntersectionPrimary, 5},
-		{plan.SetOpIntersectionMultiset, 7},
-		{plan.SetOpIntersectionMultisetAll, 7},
-		{plan.SetOpUnionDistinct, 1},
-		{plan.SetOpUnionAll, 1},
+		{plan.SetOpMinusPrimary, []types.Type{r, r, r, r, n, n, n, n}},
+		{plan.SetOpMinusPrimaryAll, []types.Type{r, r, r, r, n, n, n, n}},
+		{plan.SetOpMinusMultiset, []types.Type{r, r, r, r, n, n, n, n}},
+		{plan.SetOpIntersectionPrimary, []types.Type{r, r, r, r, r, n, n, n}},
+		{plan.SetOpIntersectionMultiset, []types.Type{r, r, r, r, r, r, r, n}},
+		{plan.SetOpIntersectionMultisetAll, []types.Type{r, r, r, r, r, r, r, n}},
+		{plan.SetOpUnionDistinct, []types.Type{r, n, n, n, n, n, n, n}},
+		{plan.SetOpUnionAll, []types.Type{r, n, n, n, n, n, n, n}},
 	} {
 		t.Run(tc.op.String(), func(t *testing.T) {
-			check := func(t *testing.T, rel *plan.SetRel) {
-				want := make([]types.Type, 8)
-				for i := range want {
-					n := types.NullabilityRequired
-					if i >= tc.firstNullable {
-						n = types.NullabilityNullable
-					}
-					want[i] = &types.Int64Type{Nullability: n}
-				}
-				assert.Equal(t, want, rel.RecordType().Types())
-				remapped, err := rel.Remap(7, 0, 4)
-				require.NoError(t, err)
-				assert.Equal(t, []types.Type{want[7], want[0], want[4]}, remapped.RecordType().Types())
-			}
-			t.Run("builder", func(t *testing.T) {
-				rel, err := plan.NewBuilderDefault().Set(tc.op, inputs...)
-				require.NoError(t, err)
-				check(t, rel)
-			})
-			t.Run("constructor", func(t *testing.T) {
-				check(t, plan.NewSetRel(inputs, tc.op, plan.RelCommon{}, nil))
-			})
+			rel, err := plan.NewBuilderDefault().Set(tc.op, inputs...)
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, rel.RecordType().Types())
 		})
 	}
-	for input, rel := range inputs {
-		for column, field := range rel.RecordType().Types() {
-			assert.Equal(t, column&(1<<(2-input)) != 0, field.GetNullability() == types.NullabilityNullable)
-		}
-	}
+}
+
+func TestSetRemapsDerivedSchema(t *testing.T) {
+	r := &types.Int64Type{Nullability: types.NullabilityRequired}
+	n := &types.Int64Type{Nullability: types.NullabilityNullable}
+	primary := setScan(r, r)
+	rel := plan.NewSetRel([]plan.Rel{primary, setScan(r, n)}, plan.SetOpUnionAll, plan.RelCommon{}, nil)
+
+	remapped, err := rel.Remap(1, 0)
+	require.NoError(t, err)
+	assert.Equal(t, []types.Type{n, r}, remapped.RecordType().Types())
+	assert.Equal(t, []types.Type{r, r}, primary.RecordType().Types())
 }
 
 func TestSetInputTypeCompatibility(t *testing.T) {

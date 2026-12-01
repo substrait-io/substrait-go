@@ -1266,6 +1266,71 @@ func NewSetRel(inputs []Rel, op SetOp, common RelCommon, advExtension *extension
 	return &SetRel{RelCommon: common, inputs: inputs, op: op, advExtension: advExtension}
 }
 
+func setRecordTypesMatch(left, right types.RecordType) bool {
+	if left.FieldCount() != right.FieldCount() {
+		return false
+	}
+	for i, field := range left.Types() {
+		if !field.WithNullability(types.NullabilityUnspecified).Equals(
+			right.Types()[i].WithNullability(types.NullabilityUnspecified)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (s *SetRel) directOutputSchema() types.RecordType {
+	primary := s.inputs[0].RecordType()
+	switch s.op {
+	case SetOpUnionAll, SetOpUnionDistinct, SetOpIntersectionPrimary,
+		SetOpIntersectionMultiset, SetOpIntersectionMultisetAll:
+	default:
+		return primary
+	}
+
+	inputs := make([]types.RecordType, len(s.inputs))
+	inputs[0] = primary
+	for i, input := range s.inputs[1:] {
+		inputs[i+1] = input.RecordType()
+	}
+	fields := slices.Clone(primary.Types())
+	for column, field := range fields {
+		n := setColumnNullability(s.op, inputs, column)
+		if n != field.GetNullability() {
+			fields[column] = field.WithNullability(n)
+		}
+	}
+	return *types.NewRecordTypeFromTypes(fields)
+}
+
+func setColumnNullability(op SetOp, inputs []types.RecordType, column int) types.Nullability {
+	primary := inputs[0].Types()[column].GetNullability()
+	isNullable := func(input types.RecordType) bool {
+		return input.Types()[column].GetNullability() == types.NullabilityNullable
+	}
+
+	switch op {
+	case SetOpUnionAll, SetOpUnionDistinct:
+		if slices.ContainsFunc(inputs[1:], isNullable) {
+			return types.NullabilityNullable
+		}
+	case SetOpIntersectionPrimary:
+		if primary == types.NullabilityNullable && !slices.ContainsFunc(inputs[1:], isNullable) {
+			return types.NullabilityRequired
+		}
+	case SetOpIntersectionMultiset, SetOpIntersectionMultisetAll:
+		if primary != types.NullabilityNullable {
+			return primary
+		}
+		for _, input := range inputs[1:] {
+			if !isNullable(input) {
+				return types.NullabilityRequired
+			}
+		}
+	}
+	return primary
+}
+
 func (s *SetRel) RecordType() types.RecordType {
 	return s.remap(s.directOutputSchema())
 }
