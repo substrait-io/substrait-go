@@ -107,9 +107,10 @@ next version. Review alpha release PRs to ensure their versions are newer than
 existing tags.
 
 Use the alpha config for these temporary overrides. The release workflow reads
-it only on `alpha`. Avoid `Release-As` commit footers for alpha versions. Those
-footers remain in history when `alpha` is merged into `main` and can force the
-stable release proposal to use an alpha version.
+it only on `alpha`. `Release-As` commit footers are not allowed. The existing PR
+checks reject `Release-As:` lines in the PR title or body, regardless of case.
+Those footers remain in history when `alpha` is merged into `main` and can force
+the stable release proposal to use an alpha version.
 
 When ready for a stable release, open a promotion PR from this repository's
 `alpha` branch into `main`. Use a breaking Conventional Commit title, such as

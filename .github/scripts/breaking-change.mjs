@@ -9,7 +9,13 @@ if (!title) {
   process.exit(1);
 }
 
+const message = `${title}\n\n${body}`;
+if (/^[ \t]*Release-As:/im.test(message)) {
+  console.error('Release-As footers are not allowed. Select alpha versions in release-please-config-alpha.json instead.');
+  process.exit(1);
+}
+
 const parser = new CommitParser(conventionalCommits().parser);
-const commit = parser.parse(`${title}\n\n${body}`);
+const commit = parser.parse(message);
 
 console.log(commit.notes.length > 0);
