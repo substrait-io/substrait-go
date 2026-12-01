@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Uses apidiff to compare both modules' public Go APIs against the PR's target branch.
+# Requires detected breaks to be declared in the PR title or body.
+
+name: Go API Compatibility
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-compatibility-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  GOWORK: 'off'
+
+jobs:
+  api-compatibility:
+    name: Go API compatibility (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: core
+            module: .
+          - name: substraitproto
+            module: encoding/substraitproto
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Parse breaking-change declaration
+        id: breaking-change
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          npm ci --prefix head/.github/scripts --ignore-scripts --no-audit --no-fund
+          node --test head/.github/scripts/breaking-change.test.mjs
+          result=$(node head/.github/scripts/breaking-change.mjs "$PR_TITLE" "$PR_BODY")
+          echo "is-breaking-change=$result" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: head/go.mod
+          cache-dependency-path: |
+            base/go.sum
+            base/encoding/substraitproto/go.sum
+            head/go.sum
+            head/encoding/substraitproto/go.sum
+      - name: Install apidiff
+        run: go install golang.org/x/exp/cmd/apidiff@v0.0.0-20250408133849-7e4ce0ab07d0
+      - name: Save base API
+        working-directory: base/${{ matrix.module }}
+        run: apidiff -m -w "$RUNNER_TEMP/base.api" "$(go list -m)"
+      - name: Require a breaking-change declaration for incompatible APIs
+        working-directory: head/${{ matrix.module }}
+        shell: bash
+        env:
+          IS_BREAKING_CHANGE: ${{ steps.breaking-change.outputs.is-breaking-change }}
+        run: |
+          changes=$(apidiff -m -incompatible "$RUNNER_TEMP/base.api" "$(go list -m)")
+          printf '%s\n' "$changes"
+          if [[ -n "$changes" && "$IS_BREAKING_CHANGE" != 'true' ]]; then
+            echo "::error::Public Go API breaks require a Conventional Commit ! marker in the PR title or a BREAKING CHANGE: footer in the PR body. Preserve the declaration in the squash commit message."
+            exit 1
+          fi
