@@ -1,8 +1,8 @@
 # Releases
 
 Core and `encoding/substraitproto` are versioned independently. Release Please
-prepares a separate release PR for each module with releasable changes. The `main`
-branch publishes stable releases; `alpha` publishes prereleases.
+prepares a separate release PR for each module with releasable changes. All releases
+come from `main`. Each module can publish stable releases or alphas independently.
 
 ## Prepare and publish
 
@@ -24,38 +24,51 @@ release PR. For example, `v10.0.0` requires a module path ending in `/v10`, not
 version. A fix is tracked in
 [#133](https://github.com/substrait-io/substrait-go/issues/133).
 
-Release PRs update the affected module changelogs and the channel's version
-manifest. Publication does not modify files or create release-only commits.
+Release PRs update the affected module changelogs and `.release-please-manifest.json`.
+Publication does not modify files or create release-only commits.
 Publishing multiple modules is not atomic; inspect the existing tags and
 releases before retrying a failed workflow. Never delete or move published tags.
 
 ## Alpha releases
 
-Develop prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
-and marks its GitHub release as a prerelease. Core tags use
-`vX.Y.Z-alpha.N`; substraitproto tags use
-`encoding/substraitproto/vX.Y.Z-alpha.N`. Release Please tracks
-these versions in `.release-please-manifest-alpha.json`, separately from stable
-releases, and increments the alpha counter for subsequent releases in a series.
+1. Before merging breaking development into `main`, add `"prerelease": true` to
+   the affected module under `packages` in `release-please-config.json`. Keep
+   `versioning` set to `prerelease` for both alpha and stable releases. For
+   example, enable core alphas with:
 
-To start a new series, add a `Release-As` footer to a releasable commit affecting
-the module. For example, after stable `v9.1.0`, a core feature commit can select
-the next series with:
+   ```json
+   ".": {
+     "include-component-in-tag": false,
+     "exclude-paths": ["encoding/substraitproto"],
+     "prerelease": true
+   }
+   ```
 
-```text
-feat(expr): add a new expression
+2. Merge the implementation changes into `main` using Conventional Commits.
+   Release Please calculates the first alpha from the last published version.
+   Review the proposed version against existing tags. For example, a breaking
+   change after core `v9.0.1` proposes `v10.0.0-alpha.0`.
+   Update core's module path and imports to `/v10` before publishing that alpha.
+3. Review and merge the module's release PR. It updates
+   `.release-please-manifest.json`, creates the alpha tag, and marks the GitHub
+   release as a prerelease. Subsequent releases increment the alpha counter.
+   Substraitproto tags use `encoding/substraitproto/vX.Y.Z-alpha.N`.
+4. When ready for stable, set the module's `prerelease` to `false` in a PR with
+   a releasable commit message, such as `fix: prepare core for stable release`.
+   Review and merge the resulting stable release PR. For example,
+   `v10.0.0-alpha.2` becomes `v10.0.0`. Keep the versioning strategy unchanged.
 
-Release-As: 9.2.0-alpha.0
-```
+Both phases use the same manifest. Let release PRs update it; do not reset it
+when switching phases. Alpha tags remain prereleases and are never moved or
+renamed. Avoid `Release-As` commit footers, which can affect later releases.
+For an explicit version override, use a temporary `release-as` setting on the
+module and remove it after that release is tagged.
 
-Use separate PRs when core and substraitproto need different target versions.
-Review alpha release PRs to ensure their versions are newer than existing tags.
-
-When ready for a stable release, bring the implementation changes into `main`
-through a normal squash-merged PR, without alpha-only `Release-As` footers.
-Keep the stable manifest unchanged; do not copy alpha versions into it. Merge
-the resulting stable release PR to publish. Alpha tags remain prereleases and
-are never moved or renamed.
+Once `main` contains breaking development, fixes for the previous stable major
+need a separate maintenance branch and release workflow. Before switching, retire
+the release workflow on the old `alpha` branch and close its unmerged release
+PRs. That branch retains its own workflow until it is updated or deleted. Keep
+published tags and releases unchanged.
 
 ## Updating substraitproto's core dependency
 
