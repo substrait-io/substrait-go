@@ -35,20 +35,24 @@ Target non-breaking changes at `main`. Target breaking changes and changes that
 need unreleased alpha APIs at `alpha`. Regularly merge `main` into `alpha` through
 a PR so the next major includes fixes from the stable line.
 
-The `Breaking change routing` check rejects PRs into `main` when the PR title
-uses a Conventional Commit `!` marker or the body contains a `BREAKING CHANGE:`
-or `BREAKING-CHANGE:` footer. Keep breaking-change declarations in the PR title
-or body because PRs are squash-merged. The check does not inspect the API or
-detect undeclared breaking changes; those still need review.
+The [breaking-change ruleset](https://github.com/substrait-io/substrait-go/rules/28490745)
+rejects commit messages entering `main` that use a Conventional Commit `!`
+marker or a `BREAKING CHANGE:` or `BREAKING-CHANGE:` footer. This applies to
+all commits introduced by a PR, including PRs merged with squash. The rule does
+not inspect the API or detect undeclared breaking changes; those still need
+review.
 
-The only exception is promotion from this repository's `alpha` branch into
-`main`. An `alpha` branch in a contributor's fork does not qualify. Promotion
-still requires the usual reviews and CI checks.
+Squash merge individual feature and fix PRs into their target branch. Use
+regular merge commits for `main` into `alpha` syncs and `alpha` into `main`
+promotions. This preserves shared history between the long-lived branches.
+The repository must allow merge commits, and neither branch should require
+linear history.
 
-To enforce this policy, make `Breaking change routing` a required status check
-on `main` after the workflow is available there. Require PRs and disallow bypass
-for anyone who should be bound by the policy. Adding the workflow alone does
-not change GitHub's branch protection settings.
+For a reviewed promotion from this repository's `alpha` branch into `main`, a
+repository admin bypasses the breaking-change ruleset through the promotion PR.
+The bypass is manual and is available to admins for any PR; maintainers must
+reserve it for promotions. Existing review and CI protections are configured
+separately and are unchanged by this ruleset.
 
 ## Alpha releases
 
@@ -74,10 +78,9 @@ Use separate PRs when core and substraitproto need different target versions.
 Review alpha release PRs to ensure their versions are newer than existing tags.
 
 When ready for a stable release, open a promotion PR from this repository's
-`alpha` branch into `main`. Use a breaking Conventional Commit title, such as
-`feat!: promote the next major release`, so the squash commit tells Release
-Please to propose a major release. Describe the breaking changes in the PR body
-and omit alpha-only `Release-As` footers.
+`alpha` branch into `main`. Describe the breaking changes in the PR body. After
+review and CI pass, a repository admin uses the ruleset bypass and merges the PR
+with a regular merge commit. Keep `alpha` for the next development cycle.
 
 Keep the stable manifest unchanged; do not copy alpha versions into it. Review
 the proposed versions for both modules after promotion. Publish stable core
