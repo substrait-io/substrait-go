@@ -15,10 +15,6 @@ concurrency:
 
 env:
   GOWORK: 'off'
-  IS_BREAKING_CHANGE: >-
-    ${{ contains(github.event.pull_request.title, '!:') ||
-        contains(github.event.pull_request.body, 'BREAKING CHANGE:') ||
-        contains(github.event.pull_request.body, 'BREAKING-CHANGE:') }}
 
 jobs:
   api-compatibility:
@@ -44,6 +40,14 @@ jobs:
         with:
           path: head
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Parse breaking-change declaration
+        id: breaking-change
+        run: |
+          npm ci --prefix head/.github/scripts --ignore-scripts --no-audit --no-fund
+          node head/.github/scripts/breaking-change.mjs
       - uses: actions/setup-go@v5
         with:
           go-version-file: head/go.mod
@@ -56,6 +60,8 @@ jobs:
         run: go install golang.org/x/exp/cmd/apidiff@v0.0.0-20250408133849-7e4ce0ab07d0
       - name: Require a breaking-change declaration for incompatible APIs
         shell: bash
+        env:
+          IS_BREAKING_CHANGE: ${{ steps.breaking-change.outputs.is-breaking-change }}
         run: |
           for revision in base head; do
             (
@@ -66,6 +72,6 @@ jobs:
 
           apidiff -m -incompatible "$RUNNER_TEMP/base.api" "$RUNNER_TEMP/head.api" | tee "$RUNNER_TEMP/api-changes.txt"
           if [[ -s "$RUNNER_TEMP/api-changes.txt" && "$IS_BREAKING_CHANGE" != 'true' ]]; then
-            echo "::error::Public Go API breaks require !: in the PR title or BREAKING CHANGE: in the PR body. Preserve the marker in the squash commit message."
+            echo "::error::Public Go API breaks require a Conventional Commit ! marker in the PR title or a BREAKING CHANGE: footer in the PR body. Preserve the declaration in the squash commit message."
             exit 1
           fi

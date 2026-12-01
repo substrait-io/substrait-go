@@ -38,9 +38,10 @@ a PR so the next major includes fixes from the stable line.
 The `Breaking change routing` check rejects PRs into `main` when the PR title
 uses a Conventional Commit `!` marker or the body contains a `BREAKING CHANGE:`
 or `BREAKING-CHANGE:` footer. Declare breaking changes in the PR title or body.
-The routing check uses simple substring matching, so mentioning these markers
-in ordinary prose also counts as a declaration. It does not inspect individual
-commits.
+Both workflows parse the PR title and body with
+[`conventional-commits-parser`](https://www.npmjs.com/package/conventional-commits-parser)
+and the Conventional Commits preset. Mentioning a marker in ordinary prose does
+not count as a declaration. The checks do not inspect individual commits.
 
 Make `Breaking change routing` a required status check on `main` after this
 workflow is merged there and has run. Also require `Go API compatibility (core)`
@@ -69,8 +70,9 @@ loaded with its declared dependencies and `GOWORK=off`, as in CI. Changes to
 module major-version paths are compared by package paths relative to each
 module root.
 
-An incompatible public API change requires `!:` in the PR title or a
-`BREAKING CHANGE:` or `BREAKING-CHANGE:` marker in the PR body. The repository
+An incompatible public API change requires a Conventional Commit `!` marker
+in the PR title or a `BREAKING CHANGE:` or `BREAKING-CHANGE:` footer in the PR
+body. The repository
 uses the PR title and body as the default squash commit message. Preserve the
 reviewed declaration when merging so Release Please recognizes the break.
 A declared break can pass the API check on `alpha`; the routing check blocks

@@ -7,25 +7,32 @@ on:
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: alpha-routing-${{ github.event.pull_request.number }}
   cancel-in-progress: true
-
-env:
-  IS_BREAKING_CHANGE: >-
-    ${{ contains(github.event.pull_request.title, '!:') ||
-        contains(github.event.pull_request.body, 'BREAKING CHANGE:') ||
-        contains(github.event.pull_request.body, 'BREAKING-CHANGE:') }}
 
 jobs:
   alpha-routing:
     name: Breaking change routing
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Parse breaking-change declaration
+        id: breaking-change
+        run: |
+          npm ci --prefix .github/scripts --ignore-scripts --no-audit --no-fund
+          node .github/scripts/breaking-change.mjs
       - name: Reject breaking changes targeting main
-        if: github.base_ref == 'main' && env.IS_BREAKING_CHANGE == 'true'
+        if: github.base_ref == 'main' && steps.breaking-change.outputs.is-breaking-change == 'true'
         run: |
           echo "::error::Breaking changes must target alpha. Only bypass this check for a reviewed promotion from the upstream alpha branch."
           exit 1
