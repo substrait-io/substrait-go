@@ -81,8 +81,6 @@ func TypeToProto(t types.Type) *proto.Type {
 			Date: &proto.Type_Date{
 				Nullability:            proto.Type_Nullability(t.Nullability),
 				TypeVariationReference: t.TypeVariationRef}}}
-	case *types.TimeType, *types.TimestampTzType, *types.TimestampType:
-		panic(fmt.Sprintf("wire: the %s type was removed in Substrait v0.88.0, use the precision variant instead", t.ShortString()))
 	case *types.IntervalYearType:
 		return &proto.Type{Kind: &proto.Type_IntervalYear_{
 			IntervalYear: &proto.Type_IntervalYear{

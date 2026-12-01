@@ -125,8 +125,6 @@ func primitiveLiteralToProto[T expr.PrimitiveLiteralValue](l *expr.PrimitiveLite
 		lit.LiteralType = &proto.Expression_Literal_Date{Date: int32(v)}
 	case types.FixedChar:
 		lit.LiteralType = &proto.Expression_Literal_FixedChar{FixedChar: string(v)}
-	case types.Time, types.Timestamp, types.TimestampTz:
-		panic(fmt.Sprintf("wire: %T literals were removed in Substrait v0.88.0, use the precision variant instead", v))
 	default:
 		panic("invalid primitive literal type")
 	}

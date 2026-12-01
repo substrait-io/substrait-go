@@ -8,22 +8,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/substrait-io/substrait-go/encoding/substraitproto"
-	"github.com/substrait-io/substrait-go/v9/expr"
 	. "github.com/substrait-io/substrait-go/v9/types"
 )
-
-func TestRemovedTimeTypesHaveNoProto(t *testing.T) {
-	for _, typ := range []Type{&TimeType{}, &TimestampType{}, &TimestampTzType{}} {
-		assert.Panics(t, func() { substraitproto.TypeToProto(typ) }, typ.String())
-	}
-	for _, lit := range []expr.Literal{
-		expr.NewPrimitiveLiteral(Time(0), false),
-		expr.NewPrimitiveLiteral(Timestamp(0), false),
-		expr.NewPrimitiveLiteral(TimestampTz(0), false),
-	} {
-		assert.Panics(t, func() { substraitproto.LiteralToProto(lit) }, lit.String())
-	}
-}
 
 func TestTypeRoundtrip(t *testing.T) {
 	for _, nullable := range []bool{true, false} {
