@@ -45,9 +45,13 @@ jobs:
           node-version: '24'
       - name: Parse breaking-change declaration
         id: breaking-change
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           npm ci --prefix head/.github/scripts --ignore-scripts --no-audit --no-fund
-          node head/.github/scripts/breaking-change.mjs
+          result=$(node head/.github/scripts/breaking-change.mjs "$PR_TITLE" "$PR_BODY")
+          echo "is-breaking-change=$result" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v5
         with:
           go-version-file: head/go.mod
