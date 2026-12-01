@@ -12,6 +12,11 @@ does not satisfy the check. Preserve the title marker when squash merging so
 Release Please recognizes the break.
 Behavioral and wire-format breaks still need manual review and declaration.
 
+Target `alpha` for breaking changes. The `Breaking change routing` check rejects
+PRs targeting `main` when their title or body declares a break. Make this a
+required check on `main` to enforce the policy. Maintainers may bypass it for a
+reviewed promotion from this repository's `alpha` branch to `main`.
+
 ## Prepare and publish
 
 1. Merge changes using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
