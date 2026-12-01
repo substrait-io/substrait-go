@@ -5,11 +5,11 @@ import (
 	"strconv"
 	"strings"
 
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/functions"
-	"github.com/substrait-io/substrait-go/v9/types"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/functions"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 type TestFuncType string

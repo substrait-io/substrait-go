@@ -6,9 +6,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/functions"
-	parser2 "github.com/substrait-io/substrait-go/v9/testcases/parser"
+	"github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/functions"
+	parser2 "github.com/substrait-io/substrait-go/v10/testcases/parser"
 )
 
 func makeHeader(version, include string) string {

@@ -14,7 +14,7 @@ import (
 	"github.com/creasty/defaults"
 	"github.com/goccy/go-yaml"
 	"github.com/substrait-io/substrait"
-	substraitgo "github.com/substrait-io/substrait-go/v9"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
 	"google.golang.org/protobuf/types/known/anypb"
 )
 

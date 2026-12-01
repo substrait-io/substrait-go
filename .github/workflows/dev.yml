@@ -83,7 +83,7 @@ jobs:
         # Coverage must refer to this checkout, not the released core's line numbers.
         env:
           GOWORK: ${{ github.workspace }}/go.work
-        run: go test -v -coverpkg=github.com/substrait-io/substrait-go/v9/...,github.com/substrait-io/substrait-go/encoding/substraitproto/... -coverprofile=codec-coverage.out ./...
+        run: go test -v -coverpkg=github.com/substrait-io/substrait-go/encoding/substraitproto/... -coverprofile=codec-coverage.out ./...
         working-directory: encoding/substraitproto
       - name: Upload coverage to Codecov
         if: runner.os == 'Linux' && github.repository == 'substrait-io/substrait-go'

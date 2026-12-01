@@ -9,12 +9,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/substrait-io/substrait"
-	"github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/functions"
-	parser2 "github.com/substrait-io/substrait-go/v9/testcases/parser"
-	"github.com/substrait-io/substrait-go/v9/types"
-	"github.com/substrait-io/substrait-go/v9/types/integer_parameters"
-	"github.com/substrait-io/substrait-go/v9/types/parser"
+	"github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/functions"
+	parser2 "github.com/substrait-io/substrait-go/v10/testcases/parser"
+	"github.com/substrait-io/substrait-go/v10/types"
+	"github.com/substrait-io/substrait-go/v10/types/integer_parameters"
+	"github.com/substrait-io/substrait-go/v10/types/parser"
 )
 
 func TestEvaluateTypeExpression(t *testing.T) {

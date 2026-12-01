@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/substrait-io/substrait-go/v9/types"
-	"github.com/substrait-io/substrait-go/v9/types/parser"
+	"github.com/substrait-io/substrait-go/v10/types"
+	"github.com/substrait-io/substrait-go/v10/types/parser"
 )
 
 type ParamType string
