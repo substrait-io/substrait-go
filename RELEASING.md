@@ -5,9 +5,11 @@ prepares a separate release PR for each module with releasable changes. The `mai
 branch publishes stable releases; `alpha` publishes prereleases.
 
 The Go API compatibility checks compare both modules against the PR's target
-branch. Declare detected breaks with `!` in a Conventional Commit PR title or a
-`BREAKING CHANGE:` / `BREAKING-CHANGE:` footer in the PR body. Preserve the
-declaration when squash merging so Release Please recognizes the break.
+branch. Declare detected breaks with `!` in a Conventional Commit PR title,
+such as `feat(types)!: remove legacy types`. Optionally add details in a
+`BREAKING CHANGE:` / `BREAKING-CHANGE:` footer in the PR body. A body footer alone
+does not satisfy the check. Preserve the title marker when squash merging so
+Release Please recognizes the break.
 Behavioral and wire-format breaks still need manual review and declaration.
 
 ## Prepare and publish

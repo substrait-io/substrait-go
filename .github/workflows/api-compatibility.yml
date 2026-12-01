@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Uses apidiff to compare both modules' public Go APIs against the PR's target branch.
-# Requires detected breaks to be declared in the PR title or body.
+# Requires detected breaks to have a Conventional Commit ! marker in the PR title.
 
 name: Go API Compatibility
 
@@ -44,15 +44,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Parse breaking-change declaration
+      - name: Parse breaking-change title
         id: breaking-change
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           npm ci --prefix head/.github/scripts --ignore-scripts --no-audit --no-fund
           node --test head/.github/scripts/breaking-change.test.mjs
-          result=$(node head/.github/scripts/breaking-change.mjs "$PR_TITLE" "$PR_BODY")
+          result=$(node head/.github/scripts/breaking-change.mjs "$PR_TITLE")
           echo "is-breaking-change=$result" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@v5
         with:
@@ -76,6 +75,6 @@ jobs:
           changes=$(apidiff -m -incompatible "$RUNNER_TEMP/base.api" "$(go list -m)")
           printf '%s\n' "$changes"
           if [[ -n "$changes" && "$IS_BREAKING_CHANGE" != 'true' ]]; then
-            echo "::error::Public Go API breaks require a Conventional Commit ! marker in the PR title or a BREAKING CHANGE: footer in the PR body. Preserve the declaration in the squash commit message."
+            echo "::error::Public Go API breaks require a Conventional Commit ! marker in the PR title, such as feat(types)!: remove legacy types. A breaking-change footer in the body is optional and does not replace the title marker. Preserve the title marker when squash merging."
             exit 1
           fi
