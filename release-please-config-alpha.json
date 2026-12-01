@@ -14,7 +14,8 @@
     "encoding/substraitproto": {
       "component": "encoding/substraitproto",
       "tag-separator": "/",
-      "initial-version": "0.1.0-alpha.0"
+      "initial-version": "0.1.0-alpha.0",
+      "bump-minor-pre-major": true
     }
   }
 }
