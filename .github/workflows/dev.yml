@@ -20,26 +20,26 @@ jobs:
     name: Code Linting (ubuntu-latest)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
         with:
           go-version-file: 'go.mod'
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v8
         with:
-          version: v2.15.0
+          version: v2.1.6
       # golangci-lint analyzes one module per run
       - name: golangci-lint (codec)
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v8
         with:
-          version: v2.15.0
+          version: v2.1.6
           working-directory: encoding/substraitproto
   proto-isolation:
     name: Proto Isolation (#280)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
         with:
           go-version-file: 'go.mod'
       - name: substrait-protobuf must stay in codec/
@@ -60,13 +60,13 @@ jobs:
         os: [ ubuntu-latest, windows-latest ]
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v3
         with:
           fetch-depth: 0
       - name: Install go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@v3
         with:
-          go-version-file: 'go.mod'
+          go-version: '>=1.18'
           cache: true
       - name: Build
         run: go build ./...
@@ -92,7 +92,7 @@ jobs:
         working-directory: encoding/substraitproto
       - name: Upload coverage to Codecov
         if: github.event_name != 'merge_group' && runner.os == 'Linux' && github.repository == 'substrait-io/substrait-go'
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@v4
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           disable_search: true
