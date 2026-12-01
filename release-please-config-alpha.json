@@ -8,13 +8,16 @@
   "bootstrap-sha": "5a0335060c8110dc7be16afe4f92a789db065063",
   "packages": {
     ".": {
+      "release-as": "10.0.0-alpha.0",
       "include-component-in-tag": false,
       "exclude-paths": ["encoding/substraitproto"]
     },
     "encoding/substraitproto": {
       "component": "encoding/substraitproto",
       "tag-separator": "/",
-      "initial-version": "0.1.0-alpha.0"
+      "initial-version": "0.1.0-alpha.0",
+      "release-as": "0.2.0-alpha.0",
+      "bump-minor-pre-major": true
     }
   }
 }

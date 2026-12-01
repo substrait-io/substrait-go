@@ -93,18 +93,23 @@ and marks its GitHub release as a prerelease. Core tags use
 these versions in `.release-please-manifest-alpha.json`, separately from stable
 releases, and increments the alpha counter for subsequent releases in a series.
 
-To start a new series, add a `Release-As` footer to a releasable commit affecting
-the module. For example, after stable `v9.1.0`, a core feature commit can select
-the next series with:
+To start a new series, set `release-as` for each affected package in
+`release-please-config-alpha.json`. The next series is configured to start at
+`10.0.0-alpha.0` for core and `0.2.0-alpha.0` for substraitproto. Prepare the core
+`/v10` module path and imports before publishing its first alpha. The codec keeps
+its stable pre-1.0 policy of using minor versions for breaking changes.
 
-```text
-feat(expr): add a new expression
+Remove each package's `release-as` setting after its first alpha is tagged.
+Until removed, the setting keeps selecting that exact version. Once removed,
+Release Please uses the alpha manifest and increments the alpha counter.
+Keep manifests as records of released versions; do not edit them to select the
+next version. Review alpha release PRs to ensure their versions are newer than
+existing tags.
 
-Release-As: 9.2.0-alpha.0
-```
-
-Use separate PRs when core and substraitproto need different target versions.
-Review alpha release PRs to ensure their versions are newer than existing tags.
+Use the alpha config for these temporary overrides. The release workflow reads
+it only on `alpha`. Avoid `Release-As` commit footers for alpha versions. Those
+footers remain in history when `alpha` is merged into `main` and can force the
+stable release proposal to use an alpha version.
 
 When ready for a stable release, open a promotion PR from this repository's
 `alpha` branch into `main`. Use a breaking Conventional Commit title, such as
