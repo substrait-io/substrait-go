@@ -29,9 +29,31 @@ manifest. Publication does not modify files or create release-only commits.
 Publishing multiple modules is not atomic; inspect the existing tags and
 releases before retrying a failed workflow. Never delete or move published tags.
 
+## Branch policy
+
+Target non-breaking changes at `main`. Target breaking changes and changes that
+need unreleased alpha APIs at `alpha`. Regularly merge `main` into `alpha` through
+a PR so the next major includes fixes from the stable line.
+
+The `Breaking change routing` check rejects PRs into `main` when the PR title
+uses a Conventional Commit `!` marker or the body contains a `BREAKING CHANGE:`
+or `BREAKING-CHANGE:` footer. Keep breaking-change declarations in the PR title
+or body because PRs are squash-merged. The check does not inspect the API or
+detect undeclared breaking changes; those still need review.
+
+The only exception is promotion from this repository's `alpha` branch into
+`main`. An `alpha` branch in a contributor's fork does not qualify. Promotion
+still requires the usual reviews and CI checks.
+
+To enforce this policy, make `Breaking change routing` a required status check
+on `main` after the workflow is available there. Require PRs and disallow bypass
+for anyone who should be bound by the policy. Adding the workflow alone does
+not change GitHub's branch protection settings.
+
 ## Alpha releases
 
-Develop prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
+Create `alpha` from `main` before starting the next breaking release. Develop
+prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
 and marks its GitHub release as a prerelease. Core tags use
 `vX.Y.Z-alpha.N`; substraitproto tags use
 `encoding/substraitproto/vX.Y.Z-alpha.N`. Release Please tracks
@@ -51,11 +73,17 @@ Release-As: 9.2.0-alpha.0
 Use separate PRs when core and substraitproto need different target versions.
 Review alpha release PRs to ensure their versions are newer than existing tags.
 
-When ready for a stable release, bring the implementation changes into `main`
-through a normal squash-merged PR, without alpha-only `Release-As` footers.
-Keep the stable manifest unchanged; do not copy alpha versions into it. Merge
-the resulting stable release PR to publish. Alpha tags remain prereleases and
-are never moved or renamed.
+When ready for a stable release, open a promotion PR from this repository's
+`alpha` branch into `main`. Use a breaking Conventional Commit title, such as
+`feat!: promote the next major release`, so the squash commit tells Release
+Please to propose a major release. Describe the breaking changes in the PR body
+and omit alpha-only `Release-As` footers.
+
+Keep the stable manifest unchanged; do not copy alpha versions into it. Review
+the proposed versions for both modules after promotion. Publish stable core
+first, then update substraitproto's dependency from alpha core to that stable
+version before publishing stable substraitproto. Alpha tags remain prereleases
+and are never moved or renamed.
 
 ## Updating substraitproto's core dependency
 
