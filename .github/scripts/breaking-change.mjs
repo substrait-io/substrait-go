@@ -6,6 +6,7 @@
  * Exits with status 1 if the title is missing.
  */
 
+import { isBreakingNote } from '@conventional-changelog/template';
 import conventionalCommits from 'conventional-changelog-conventionalcommits';
 import { CommitParser } from 'conventional-commits-parser';
 
@@ -18,4 +19,4 @@ if (!title) {
 const parser = new CommitParser(conventionalCommits().parser);
 const commit = parser.parse(`${title}\n\n${body}`);
 
-console.log(commit.notes.length > 0);
+console.log(commit.notes.some(isBreakingNote));
