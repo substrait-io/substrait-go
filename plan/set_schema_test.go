@@ -37,18 +37,44 @@ func TestSetOutputNullability(t *testing.T) {
 		op   plan.SetOp
 		want []types.Type
 	}{
-		{plan.SetOpMinusPrimary, []types.Type{r, r, r, r, n, n, n, n}},
-		{plan.SetOpMinusPrimaryAll, []types.Type{r, r, r, r, n, n, n, n}},
-		{plan.SetOpMinusMultiset, []types.Type{r, r, r, r, n, n, n, n}},
-		{plan.SetOpIntersectionPrimary, []types.Type{r, r, r, r, r, n, n, n}},
-		{plan.SetOpIntersectionMultiset, []types.Type{r, r, r, r, r, r, r, n}},
-		{plan.SetOpIntersectionMultisetAll, []types.Type{r, r, r, r, r, r, r, n}},
-		{plan.SetOpUnionDistinct, []types.Type{r, n, n, n, n, n, n, n}},
-		{plan.SetOpUnionAll, []types.Type{r, n, n, n, n, n, n, n}},
+		{op: plan.SetOpMinusPrimary, want: []types.Type{r, r, r, r, n, n, n, n}},
+		{op: plan.SetOpMinusPrimaryAll, want: []types.Type{r, r, r, r, n, n, n, n}},
+		{op: plan.SetOpMinusMultiset, want: []types.Type{r, r, r, r, n, n, n, n}},
+		{op: plan.SetOpIntersectionPrimary, want: []types.Type{r, r, r, r, r, n, n, n}},
+		{op: plan.SetOpIntersectionMultiset, want: []types.Type{r, r, r, r, r, r, r, n}},
+		{op: plan.SetOpIntersectionMultisetAll, want: []types.Type{r, r, r, r, r, r, r, n}},
+		{op: plan.SetOpUnionDistinct, want: []types.Type{r, n, n, n, n, n, n, n}},
+		{op: plan.SetOpUnionAll, want: []types.Type{r, n, n, n, n, n, n, n}},
 	} {
 		t.Run(tc.op.String(), func(t *testing.T) {
 			rel, err := plan.NewBuilderDefault().Set(tc.op, inputs...)
 			require.NoError(t, err)
+			assert.Equal(t, tc.want, rel.RecordType().Types())
+		})
+	}
+}
+
+func TestSetOutputWithUnresolvedFields(t *testing.T) {
+	required := &types.Int64Type{Nullability: types.NullabilityRequired}
+	nullable := &types.Int64Type{Nullability: types.NullabilityNullable}
+	for _, tc := range []struct {
+		op     plan.SetOp
+		inputs []plan.Rel
+		want   []types.Type
+	}{
+		{
+			op:     plan.SetOpUnionAll,
+			inputs: []plan.Rel{setScan(nil, required), setScan(nullable, nullable)},
+			want:   []types.Type{nil, nullable},
+		},
+		{
+			op:     plan.SetOpIntersectionMultiset,
+			inputs: []plan.Rel{setScan(nullable, nullable), setScan(nil, required)},
+			want:   []types.Type{nullable, required},
+		},
+	} {
+		t.Run(tc.op.String(), func(t *testing.T) {
+			rel := plan.NewSetRel(tc.inputs, tc.op, plan.RelCommon{}, nil)
 			assert.Equal(t, tc.want, rel.RecordType().Types())
 		})
 	}

@@ -1295,6 +1295,12 @@ func (s *SetRel) directOutputSchema() types.RecordType {
 	}
 	fields := slices.Clone(primary.Types())
 	for column, field := range fields {
+		// Keep the primary field until all input types for this column are known.
+		if slices.ContainsFunc(inputs, func(input types.RecordType) bool {
+			return input.Types()[column] == nil
+		}) {
+			continue
+		}
 		n := setColumnNullability(s.op, inputs, column)
 		if n != field.GetNullability() {
 			fields[column] = field.WithNullability(n)
