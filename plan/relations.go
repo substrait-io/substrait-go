@@ -1295,11 +1295,7 @@ func (s *SetRel) directOutputSchema() types.RecordType {
 	}
 	fields := slices.Clone(primary.Types())
 	for column, field := range fields {
-		// Keep the primary field until all input types for this column are known.
-		if slices.ContainsFunc(inputs, func(input types.RecordType) bool {
-			fields := input.Types()
-			return column >= len(fields) || fields[column] == nil
-		}) {
+		if field == nil {
 			continue
 		}
 		n := setColumnNullability(s.op, inputs, column)
@@ -1312,27 +1308,32 @@ func (s *SetRel) directOutputSchema() types.RecordType {
 
 func setColumnNullability(op SetOp, inputs []types.RecordType, column int) types.Nullability {
 	primary := inputs[0].Types()[column].GetNullability()
-	isNullable := func(input types.RecordType) bool {
-		return input.Types()[column].GetNullability() == types.NullabilityNullable
+	others := inputs[1:]
+	allKnown := true
+	nullableCount := 0
+	for _, input := range others {
+		fields := input.Types()
+		if column >= len(fields) || fields[column] == nil {
+			allKnown = false
+			continue
+		}
+		if fields[column].GetNullability() == types.NullabilityNullable {
+			nullableCount++
+		}
 	}
 
 	switch op {
 	case SetOpUnionAll, SetOpUnionDistinct:
-		if slices.ContainsFunc(inputs[1:], isNullable) {
+		if nullableCount > 0 {
 			return types.NullabilityNullable
 		}
 	case SetOpIntersectionPrimary:
-		if primary == types.NullabilityNullable && !slices.ContainsFunc(inputs[1:], isNullable) {
+		if primary == types.NullabilityNullable && allKnown && nullableCount == 0 {
 			return types.NullabilityRequired
 		}
 	case SetOpIntersectionMultiset, SetOpIntersectionMultisetAll:
-		if primary != types.NullabilityNullable {
-			return primary
-		}
-		for _, input := range inputs[1:] {
-			if !isNullable(input) {
-				return types.NullabilityRequired
-			}
+		if primary == types.NullabilityNullable && allKnown && nullableCount < len(others) {
+			return types.NullabilityRequired
 		}
 	}
 	return primary
