@@ -38,13 +38,15 @@ a PR so the next major includes fixes from the stable line.
 The `Breaking change routing` check rejects PRs into `main` when the PR title
 uses a Conventional Commit `!` marker or the body contains a `BREAKING CHANGE:`
 or `BREAKING-CHANGE:` footer. Declare breaking changes in the PR title or body.
-The check does not inspect individual commits or detect undeclared API or
-behavior changes; those still need review.
+The routing check uses simple substring matching, so mentioning these markers
+in ordinary prose also counts as a declaration. It does not inspect individual
+commits.
 
 Make `Breaking change routing` a required status check on `main` after this
-workflow is merged there and has run. The workflow alone does not block merges.
-Commit-metadata rulesets do not enforce this policy on the organization's
-current GitHub Free plan.
+workflow is merged there and has run. Also require `Go API compatibility (core)`
+and `Go API compatibility (substraitproto)` on both `main` and `alpha`. Workflows
+alone do not block merges. Commit-metadata rulesets do not enforce this policy
+on the organization's current GitHub Free plan.
 
 Squash merge individual feature and fix PRs into their target branch. Use
 regular merge commits for `main` into `alpha` syncs and `alpha` into `main`
@@ -57,6 +59,27 @@ repository admin manually bypasses the failing routing check. Confirm that the
 usual reviews and all other required CI checks pass before using the bypass.
 The existing admin bypass can also override other branch protections, so
 maintainers must reserve this use for reviewed promotions.
+
+## API compatibility
+
+The Go API compatibility checks compare core and `encoding/substraitproto`
+against the PR's target branch using Go's
+[`apidiff`](https://pkg.go.dev/golang.org/x/exp/apidiff) tool. Each module is
+loaded with its declared dependencies and `GOWORK=off`, as in CI. Changes to
+module major-version paths are compared by package paths relative to each
+module root.
+
+An incompatible public API change requires `!:` in the PR title or a
+`BREAKING CHANGE:` or `BREAKING-CHANGE:` marker in the PR body. The repository
+uses the PR title and body as the default squash commit message. Preserve the
+reviewed declaration when merging so Release Please recognizes the break.
+A declared break can pass the API check on `alpha`; the routing check blocks
+it on `main` until a reviewed promotion.
+
+The checks cover the exported Go API visible to a Linux build. They do not
+detect every source incompatibility, behavioral change, or wire-format break.
+Review is still required, and maintainers must declare breaking changes that
+the tool cannot detect.
 
 ## Alpha releases
 

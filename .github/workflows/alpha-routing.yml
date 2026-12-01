@@ -13,18 +13,19 @@ concurrency:
   group: alpha-routing-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  IS_BREAKING_CHANGE: >-
+    ${{ contains(github.event.pull_request.title, '!:') ||
+        contains(github.event.pull_request.body, 'BREAKING CHANGE:') ||
+        contains(github.event.pull_request.body, 'BREAKING-CHANGE:') }}
+
 jobs:
   alpha-routing:
     name: Breaking change routing
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/github-script@v8
-        with:
-          script: |
-            const pullRequest = context.payload.pull_request;
-            const hasBreakingTitle = /^[a-zA-Z][a-zA-Z0-9_-]*(\([^\r\n)]*\))?!:/.test(pullRequest.title);
-            const hasBreakingFooter = /^BREAKING[ -]CHANGE:/m.test(pullRequest.body || '');
-
-            if (hasBreakingTitle || hasBreakingFooter) {
-              core.setFailed('Breaking changes must target alpha. Only bypass this check for a reviewed promotion from the upstream alpha branch after other required checks pass.');
-            }
+      - name: Reject breaking changes targeting main
+        if: github.base_ref == 'main' && env.IS_BREAKING_CHANGE == 'true'
+        run: |
+          echo "::error::Breaking changes must target alpha. Only bypass this check for a reviewed promotion from the upstream alpha branch."
+          exit 1

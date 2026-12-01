@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+
+name: Go API Compatibility
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-compatibility-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  GOWORK: 'off'
+  IS_BREAKING_CHANGE: >-
+    ${{ contains(github.event.pull_request.title, '!:') ||
+        contains(github.event.pull_request.body, 'BREAKING CHANGE:') ||
+        contains(github.event.pull_request.body, 'BREAKING-CHANGE:') }}
+
+jobs:
+  api-compatibility:
+    name: Go API compatibility (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: core
+            module: .
+          - name: substraitproto
+            module: encoding/substraitproto
+    env:
+      MODULE_DIRECTORY: ${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: head/go.mod
+          cache-dependency-path: |
+            base/go.sum
+            base/encoding/substraitproto/go.sum
+            head/go.sum
+            head/encoding/substraitproto/go.sum
+      - name: Install apidiff
+        run: go install golang.org/x/exp/cmd/apidiff@v0.0.0-20250408133849-7e4ce0ab07d0
+      - name: Require a breaking-change declaration for incompatible APIs
+        shell: bash
+        run: |
+          for revision in base head; do
+            (
+              cd "$revision/$MODULE_DIRECTORY"
+              apidiff -m -w "$RUNNER_TEMP/$revision.api" "$(go list -m)"
+            )
+          done
+
+          apidiff -m -incompatible "$RUNNER_TEMP/base.api" "$RUNNER_TEMP/head.api" | tee "$RUNNER_TEMP/api-changes.txt"
+          if [[ -s "$RUNNER_TEMP/api-changes.txt" && "$IS_BREAKING_CHANGE" != 'true' ]]; then
+            echo "::error::Public Go API breaks require !: in the PR title or BREAKING CHANGE: in the PR body. Preserve the marker in the squash commit message."
+            exit 1
+          fi
