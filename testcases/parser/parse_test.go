@@ -229,7 +229,7 @@ func TestParseTestWithVariousTypes(t *testing.T) {
 		{testCaseStr: "f36('1991-01-01T01:02:03.456'::pts<3>, '1991-01-01T01:02:30.123123'::precision_timestamp<3>) = 123456::i64", expTestStr: "f36('1991-01-01T01:02:03.456'::precision_timestamp<3>, '1991-01-01T01:02:30.123'::precision_timestamp<3>) = 123456::i64"},
 		{testCaseStr: "f37('1991-01-01T01:02:03.123456'::pts<6>, '1991-01-01T04:05:06.456'::precision_timestamp<6>) = 123456::i64", expTestStr: "f37('1991-01-01T01:02:03.123456'::precision_timestamp<6>, '1991-01-01T04:05:06.456'::precision_timestamp<6>) = 123456::i64"},
 		{testCaseStr: "f38('1991-01-01T01:02:03.456+05:30'::ptstz<3>) = '1991-01-01T00:00:00+15:30'::precision_timestamp_tz<3>", expTestStr: "f38('1990-12-31T19:32:03.456+00:00'::precision_timestamp_tz<3>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<3>"},
-		{testCaseStr: "f39('1991-01-01T01:02:03.123456+05:30'::ptstz<6>) = '1991-01-01T00:00:00+15:30'::precision_timestamp_tz<6>", expTestStr: "f39('1990-12-31T19:32:03.123+00:00'::precision_timestamp_tz<6>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<6>"},
+		{testCaseStr: "f39('1991-01-01T01:02:03.123456+05:30'::ptstz<6>) = '1991-01-01T00:00:00+15:30'::precision_timestamp_tz<6>", expTestStr: "f39('1990-12-31T19:32:03.123456+00:00'::precision_timestamp_tz<6>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<6>"},
 	}
 	for _, test := range tests {
 		t.Run(test.testCaseStr, func(t *testing.T) {
@@ -960,7 +960,7 @@ count(t1.col0) = 4::fp64`, expTestStr: "(('cat'), ('bat'), ('rat'), (null)) coun
 		{testCaseStr: "f38(('1991-01-01T01:02:03.456+05:30')::ptstz?<3>) = '1991-01-01T00:00:00+15:30'::precision_timestamp_tz<3>",
 			expTestStr: "f38(('1990-12-31T19:32:03.456+00:00')::precision_timestamp_tz?<3>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<3>"},
 		{testCaseStr: "f39(('1991-01-01T01:02:03.456+05:30', '1991-01-01T01:02:03.123456+05:30')::ptstz<6>) = '1991-01-01T00:00:00+15:30'::ptstz<6>",
-			expTestStr: "f39(('1990-12-31T19:32:03.456+00:00', '1990-12-31T19:32:03.123+00:00')::precision_timestamp_tz<6>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<6>"},
+			expTestStr: "f39(('1990-12-31T19:32:03.456+00:00', '1990-12-31T19:32:03.123456+00:00')::precision_timestamp_tz<6>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<6>"},
 		{testCaseStr: "((1.0), (2.0), (3.0)) std_dev(SAMPLE::enum, col0::fp32) = 1.0::fp32?",
 			expTestStr: "((1), (2), (3)) std_dev(SAMPLE::enum, col0::fp32) = 1::fp32?"},
 	}
@@ -1031,10 +1031,6 @@ func TestLoadAllSubstraitTestFiles(t *testing.T) {
 				// Skipping: upstream test files use an invalid single-column compact format,
 				// fixed in substrait v0.88.0 (substrait-io/substrait#1043).
 				t.Skip("Skipping until substrait dependency is updated to v0.88.0+")
-			case "tests/cases/datetime/subtract_datetime.test":
-				// The test file subtracts a default-precision interval_day from a pts<6>, but the
-				// v0.88.0 YAML declares both arguments with the same precision parameter P.
-				t.Skip("Skipping: test file does not match the declared function signatures")
 			case "tests/cases/list/all_match.test",
 				"tests/cases/list/any_match.test",
 				"tests/cases/list/filter.test",
@@ -1048,6 +1044,11 @@ func TestLoadAllSubstraitTestFiles(t *testing.T) {
 			require.NotNil(t, testFile)
 			reg, funcRegistry := functions.NewExtensionAndFunctionRegistries(extensions.GetDefaultCollectionWithNoError())
 			for _, tc := range testFile.TestCases {
+				if filePath == "tests/cases/datetime/subtract_datetime.test" && tc.CompoundFunctionName() == "subtract:pts_iday" {
+					// The case subtracts a default-precision interval_day from a pts<6>, but the
+					// v0.88.0 YAML declares both arguments with the same precision parameter P.
+					continue
+				}
 				testGetFunctionInvocation(t, tc, &reg, funcRegistry)
 			}
 		})
@@ -1083,4 +1084,39 @@ func listFiles(embedFs embed.FS, root string) ([]string, error) {
 		return nil
 	})
 	return files, err
+}
+
+func TestParseAggregateTemporalColumns(t *testing.T) {
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# temporal \n"
+	expected, err := literal.NewPrecisionTimestampFromString(types.PrecisionMicroSeconds, "1991-01-01T01:02:03.456", false)
+	require.NoError(t, err)
+
+	for name, testCase := range map[string]string{
+		"compact": "(('1991-01-01T01:02:03.456')) count(col0::pts<6>) = 1::i64",
+		"define":  "DEFINE t1(pts<6>) = (('1991-01-01T01:02:03.456'))\ncount(t1.col0) = 1::i64",
+	} {
+		t.Run(name, func(t *testing.T) {
+			testFile, err := ParseTestCasesFromString(header + testCase)
+			require.NoError(t, err)
+			require.Len(t, testFile.TestCases, 1)
+			require.Len(t, testFile.TestCases[0].Columns, 1)
+			require.Len(t, testFile.TestCases[0].Columns[0], 1)
+			assert.Equal(t, expected, testFile.TestCases[0].Columns[0][0])
+		})
+	}
+}
+
+func TestParseTemporalLiteralShapeMismatch(t *testing.T) {
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# temporal \n"
+	for _, testCase := range []string{
+		"f8(('1991-01-01T13:01:01')::pt<3>) = 1::i64",
+		"f8(('13:01:01')::pts<3>) = 1::i64",
+		"f8(('1991-01-01T13:01:01')::ptstz<3>) = 1::i64",
+		"(('1991-01-01T13:01:01')) f8(col0::pt<3>) = 1::i64",
+	} {
+		t.Run(testCase, func(t *testing.T) {
+			_, err := ParseTestCasesFromString(header + testCase)
+			require.Error(t, err)
+		})
+	}
 }

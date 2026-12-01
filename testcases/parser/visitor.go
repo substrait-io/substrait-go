@@ -2,6 +2,7 @@ package parser
 
 import (
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -510,6 +511,18 @@ func (v *TestCaseVisitor) getLiteralFromString(ctx antlr.ParserRuleContext, valu
 			return nil
 		}
 		return typed
+	case *types.PrecisionTimeType:
+		return v.getTemporalLiteral(ctx, "precision time", timeLiteralPattern, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
+			return literal.NewPrecisionTimeFromString(elementType.Precision, value, nullable)
+		})
+	case *types.PrecisionTimestampType:
+		return v.getTemporalLiteral(ctx, "precision timestamp", timestampLiteralPattern, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
+			return literal.NewPrecisionTimestampFromString(elementType.Precision, value, nullable)
+		})
+	case *types.PrecisionTimestampTzType:
+		return v.getTemporalLiteral(ctx, "precision timestamp tz", timestampTzLiteralPattern, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
+			return literal.NewPrecisionTimestampTzFromString(elementType.Precision, value, nullable)
+		})
 	case *types.VarCharType:
 		varChar, err := literal.NewVarChar(value, elementType.GetNullability() == types.NullabilityNullable)
 		if err != nil {
@@ -525,6 +538,25 @@ func (v *TestCaseVisitor) getLiteralFromString(ctx antlr.ParserRuleContext, valu
 	default:
 		return nil
 	}
+}
+
+var (
+	timeLiteralPattern        = regexp.MustCompile(`^\d{2}:\d{2}:\d{2}(\.\d+)?$`)
+	timestampLiteralPattern   = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$`)
+	timestampTzLiteralPattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?[+-]\d{2}:\d{2}$`)
+)
+
+func (v *TestCaseVisitor) getTemporalLiteral(ctx antlr.ParserRuleContext, name string, pattern *regexp.Regexp, value string, nullability types.Nullability, build func(nullable bool) (expr.Literal, error)) expr.Literal {
+	if !pattern.MatchString(value) {
+		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid %s arg %q", name, value))
+		return nil
+	}
+	lit, err := build(nullability == types.NullabilityNullable)
+	if err != nil {
+		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid %s arg %v", name, err))
+		return nil
+	}
+	return lit
 }
 
 func getFloatLiteral(floatStr string, floatType types.Type) (expr.Literal, error) {
@@ -710,45 +742,6 @@ func (v *TestCaseVisitor) VisitListArg(ctx *baseparser.ListArgContext) interface
 	return &CaseLiteral{Value: value, Type: listType}
 }
 
-func temporalLiteralText(ctx *baseparser.LiteralContext) string {
-	switch {
-	case ctx.TimeLiteral() != nil:
-		return ctx.TimeLiteral().GetText()
-	case ctx.TimestampLiteral() != nil:
-		return ctx.TimestampLiteral().GetText()
-	case ctx.TimestampTzLiteral() != nil:
-		return ctx.TimestampTzLiteral().GetText()
-	}
-	return ""
-}
-
-func (v *TestCaseVisitor) visitTemporalLiteral(ctx *baseparser.LiteralContext, text string, nullable bool) interface{} {
-	value := getRawStringFromStringLiteral(text)
-	var (
-		lit expr.Literal
-		err error
-	)
-	switch t := v.getLiteralTypeInContext().(type) {
-	case *types.PrecisionTimeType:
-		lit, err = literal.NewPrecisionTimeFromString(t.Precision, value, nullable)
-	case *types.PrecisionTimestampType:
-		lit, err = literal.NewPrecisionTimestampFromString(t.Precision, value, nullable)
-	case *types.PrecisionTimestampTzType:
-		lit, err = literal.NewPrecisionTimestampTzFromString(t.Precision, value, nullable)
-	default:
-		if literalType := v.getLiteralTypeInContext(); literalType != nil {
-			if lit = v.getLiteralFromString(ctx, value, literalType); lit != nil {
-				return lit
-			}
-		}
-		return literal.NewString(value, false)
-	}
-	if err != nil {
-		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid time literal arg %v", err))
-	}
-	return lit
-}
-
 func (v *TestCaseVisitor) VisitLiteralList(ctx *baseparser.LiteralListContext) interface{} {
 	elements := ctx.AllListElement()
 	literals := make([]expr.Literal, 0, len(elements))
@@ -815,9 +808,6 @@ func (v *TestCaseVisitor) VisitLiteral(ctx *baseparser.LiteralContext) interface
 		}
 		return value
 	}
-	if text := temporalLiteralText(ctx); text != "" {
-		return v.visitTemporalLiteral(ctx, text, nullable)
-	}
 	if ctx.IntervalYearLiteral() != nil {
 		iyearStr := getRawStringFromStringLiteral(ctx.IntervalYearLiteral().GetText())
 		value, err := literal.NewIntervalYearsToMonthFromString(iyearStr, nullable)
@@ -851,7 +841,7 @@ func (v *TestCaseVisitor) VisitLiteral(ctx *baseparser.LiteralContext) interface
 		return value
 	}
 
-	if ctx.StringLiteral() != nil {
+	if ctx.StringLiteral() != nil || ctx.TimeLiteral() != nil || ctx.TimestampLiteral() != nil || ctx.TimestampTzLiteral() != nil {
 		valueStr := getRawStringFromStringLiteral(ctx.GetText())
 		if literalType := v.getLiteralTypeInContext(); literalType != nil {
 			if value := v.getLiteralFromString(ctx, valueStr, literalType); value != nil {

@@ -1399,6 +1399,8 @@ func (d Date) ToTimeString() string {
 }
 
 // TimeFromPrecisionUnits converts a count of precision units since the UNIX epoch into a time.Time.
+// It panics on an unsupported precision, including PrecisionUnknown. For PrecisionSeconds the units are
+// subject to the range limits of time.Unix, so callers must validate both inputs beforehand.
 func TimeFromPrecisionUnits(units int64, precision TimePrecision) time.Time {
 	var tm time.Time
 	switch precision {

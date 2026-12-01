@@ -333,6 +333,8 @@ func (v *TypeVisitor) VisitFunc(ctx *baseparser2.FuncContext) interface{} {
 			paramTypes = p
 		case types.FuncDefArgType:
 			paramTypes = []types.FuncDefArgType{p}
+		default:
+			panic(fmt.Sprintf("function parameter is not a FuncDefArgType, got %T", p))
 		}
 	}
 

@@ -139,6 +139,7 @@ scalar_functions:
 		{"varchar<10>", "VARCHAR(10)", &types.VarCharType{Nullability: types.NullabilityRequired, Length: 10}, true},
 		{"fixedchar<10>", "CHAR(10)", &types.FixedCharType{Nullability: types.NullabilityRequired, Length: 10}, true},
 		{"fixedbinary<10>", "BINARY(10)", &types.FixedBinaryType{Nullability: types.NullabilityRequired, Length: 10}, true},
+		{"pts<6>", "TIMESTAMP(6)", types.NewPrecisionTimestampType(types.PrecisionMicroSeconds).WithNullability(types.NullabilityRequired), true},
 
 		// short names
 
@@ -151,6 +152,7 @@ scalar_functions:
 		{"varchar?<10>", "VARCHAR(10)", &types.VarCharType{Nullability: types.NullabilityNullable, Length: 10}, true},
 		{"fixedchar?<10>", "CHAR(10)", &types.FixedCharType{Nullability: types.NullabilityNullable, Length: 10}, true},
 		{"fixedbinary?<10>", "BINARY(10)", &types.FixedBinaryType{Nullability: types.NullabilityNullable, Length: 10}, true},
+		{"pts?<6>", "TIMESTAMP(6)", types.NewPrecisionTimestampType(types.PrecisionMicroSeconds).WithNullability(types.NullabilityNullable), true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

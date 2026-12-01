@@ -349,7 +349,12 @@ func (t *ProtoLiteral) IsoValueString() string {
 		return tm.UTC().Format("2006-01-02T15:04:05.999999999")
 	case *types.PrecisionTimestampTzType:
 		tm := types.TimeFromPrecisionUnits(t.Value.(int64), literalType.Precision)
-		return tm.UTC().Format("2006-01-02T15:04:05.000-07:00")
+		tm = tm.UTC()
+		fraction := strings.TrimRight(fmt.Sprintf("%09d", tm.Nanosecond()), "0")
+		for len(fraction) < 3 {
+			fraction += "0"
+		}
+		return tm.Format("2006-01-02T15:04:05") + "." + fraction + tm.Format("-07:00")
 	case *types.IntervalYearType:
 		x, _ := t.Value.(*types.IntervalYearToMonth)
 		// Validity is required by construction.

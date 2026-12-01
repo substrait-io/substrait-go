@@ -142,6 +142,8 @@ func TestParseErrors(t *testing.T) {
 		{"timestamp_tz"},
 		{"ts"},
 		{"tstz"},
+		{"func<timestamp -> i32>"},
+		{"func<time -> i32>"},
 	}
 
 	for _, tt := range tests {
@@ -244,4 +246,12 @@ func TestParseOutputDerivation(t *testing.T) {
 			assert.Equal(t, tt.input, got.String())
 		})
 	}
+}
+
+func TestParseFuncWithPrecisionTimestampParameter(t *testing.T) {
+	got, err := ParseType("func<precision_timestamp<6> -> i32>")
+	require.NoError(t, err)
+	funcType, ok := got.(*types.ParameterizedFuncType)
+	require.True(t, ok)
+	assert.Len(t, funcType.Parameters, 1)
 }
