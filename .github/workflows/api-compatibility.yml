@@ -1,19 +1,22 @@
 # SPDX-License-Identifier: Apache-2.0
 
-# Uses apidiff to compare both modules' public Go APIs against the PR's target branch.
-# Requires detected breaks to have a Conventional Commit ! marker in the PR title.
+# Compares both modules' public Go APIs against the PR or merge group's base.
+# Requires detected breaks on PRs to have a Conventional Commit ! title marker.
 
 name: Go API Compatibility
 
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened, ready_for_review]
+  merge_group:
+    types: [checks_requested]
+    branches: [alpha]
 
 permissions:
   contents: read
 
 concurrency:
-  group: api-compatibility-${{ github.event.pull_request.number }}
+  group: api-compatibility-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -34,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           path: base
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -45,6 +48,7 @@ jobs:
         with:
           node-version: '24'
       - name: Parse breaking-change title
+        if: github.event_name == 'pull_request'
         id: breaking-change
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -66,15 +70,16 @@ jobs:
       - name: Save base API
         working-directory: base/${{ matrix.module }}
         run: apidiff -m -w "$RUNNER_TEMP/base.api" "$(go list -m)"
-      - name: Require a breaking-change declaration for incompatible APIs
+      - name: Compare APIs and require breaking-change declarations on PRs
         working-directory: head/${{ matrix.module }}
         shell: bash
         env:
+          EVENT_NAME: ${{ github.event_name }}
           IS_BREAKING_CHANGE: ${{ steps.breaking-change.outputs.is-breaking-change }}
         run: |
           changes=$(apidiff -m -incompatible "$RUNNER_TEMP/base.api" "$(go list -m)")
           printf '%s\n' "$changes"
-          if [[ -n "$changes" && "$IS_BREAKING_CHANGE" != 'true' ]]; then
+          if [[ "$EVENT_NAME" == 'pull_request' && -n "$changes" && "$IS_BREAKING_CHANGE" != 'true' ]]; then
             echo "::error::Public Go API breaks require a Conventional Commit ! marker in the PR title, such as feat(types)!: remove legacy types. A breaking-change footer in the body is optional and does not replace the title marker. Preserve the title marker when squash merging."
             exit 1
           fi

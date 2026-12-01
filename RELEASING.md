@@ -44,6 +44,17 @@ releases before retrying a failed workflow. Never delete or move published tags.
 
 ## Alpha releases
 
+To sync `main` into `alpha`, open a PR from `main` to `alpha`. Once alpha's merge
+queue is enabled, merge the PR through the queue using a regular merge commit.
+The queue tests the combined changes against the latest `alpha` without bringing
+alpha-only changes into `main`. PR checks enforce breaking-change title markers;
+queue checks compare APIs and run lint, isolation checks, and tests.
+
+Enable the queue only after these workflows exist on both branches. Configure it
+to use merge commits and require every PR to pass its checks. Replace alpha's
+up-to-date requirement with the queue requirement, keeping its required checks
+and review requirements. Leave `main` protection unchanged.
+
 Develop prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
 and marks its GitHub release as a prerelease. Core tags use
 `vX.Y.Z-alpha.N`; substraitproto tags use
