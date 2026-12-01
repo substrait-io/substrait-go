@@ -160,20 +160,8 @@ func (v *TypeVisitor) VisitBinary(*baseparser2.BinaryContext) interface{} {
 	return &types.BinaryType{}
 }
 
-func (v *TypeVisitor) VisitTimestamp(*baseparser2.TimestampContext) interface{} {
-	return &types.TimestampType{}
-}
-
-func (v *TypeVisitor) VisitTimestampTz(*baseparser2.TimestampTzContext) interface{} {
-	return &types.TimestampTzType{}
-}
-
 func (v *TypeVisitor) VisitDate(*baseparser2.DateContext) interface{} {
 	return &types.DateType{}
-}
-
-func (v *TypeVisitor) VisitTime(*baseparser2.TimeContext) interface{} {
-	return &types.TimeType{}
 }
 
 func (v *TypeVisitor) VisitIntervalYear(*baseparser2.IntervalYearContext) interface{} {

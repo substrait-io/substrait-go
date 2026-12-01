@@ -248,7 +248,7 @@ func TestDefaultCollection(t *testing.T) {
 		{scalarFunc, extensions.SubstraitDefaultURNPrefix + "functions_comparison",
 			"between", "between:any_any_any", 3, nil, nil},
 		{scalarFunc, extensions.SubstraitDefaultURNPrefix + "functions_datetime",
-			"add", "add:ts_iyear", 2, nil, nil},
+			"add", "add:pts_iyear", 2, nil, nil},
 		{scalarFunc, extensions.SubstraitDefaultURNPrefix + "functions_logarithmic",
 			"ln", "ln:fp32", 1, map[string]extensions.Option{
 				"rounding":        {Values: []string{"TIE_TO_EVEN", "TIE_AWAY_FROM_ZERO", "TRUNCATE", "CEILING", "FLOOR"}},

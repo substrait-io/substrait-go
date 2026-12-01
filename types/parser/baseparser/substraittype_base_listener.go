@@ -86,29 +86,11 @@ func (s *BaseSubstraitTypeListener) EnterBinary(ctx *BinaryContext) {}
 // ExitBinary is called when production binary is exited.
 func (s *BaseSubstraitTypeListener) ExitBinary(ctx *BinaryContext) {}
 
-// EnterTimestamp is called when production timestamp is entered.
-func (s *BaseSubstraitTypeListener) EnterTimestamp(ctx *TimestampContext) {}
-
-// ExitTimestamp is called when production timestamp is exited.
-func (s *BaseSubstraitTypeListener) ExitTimestamp(ctx *TimestampContext) {}
-
-// EnterTimestampTz is called when production timestampTz is entered.
-func (s *BaseSubstraitTypeListener) EnterTimestampTz(ctx *TimestampTzContext) {}
-
-// ExitTimestampTz is called when production timestampTz is exited.
-func (s *BaseSubstraitTypeListener) ExitTimestampTz(ctx *TimestampTzContext) {}
-
 // EnterDate is called when production date is entered.
 func (s *BaseSubstraitTypeListener) EnterDate(ctx *DateContext) {}
 
 // ExitDate is called when production date is exited.
 func (s *BaseSubstraitTypeListener) ExitDate(ctx *DateContext) {}
-
-// EnterTime is called when production time is entered.
-func (s *BaseSubstraitTypeListener) EnterTime(ctx *TimeContext) {}
-
-// ExitTime is called when production time is exited.
-func (s *BaseSubstraitTypeListener) ExitTime(ctx *TimeContext) {}
 
 // EnterIntervalYear is called when production intervalYear is entered.
 func (s *BaseSubstraitTypeListener) EnterIntervalYear(ctx *IntervalYearContext) {}

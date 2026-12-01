@@ -316,13 +316,13 @@ func (t *ProtoLiteral) WithType(newType types.Type) (Literal, error) {
 func (t *ProtoLiteral) ValueString() string {
 	switch literalType := t.Type.(type) {
 	case *types.PrecisionTimeType:
-		tm := types.Time(t.Value.(int64)).ToPrecisionTime(literalType.Precision)
+		tm := types.TimeFromPrecisionUnits(t.Value.(int64), literalType.Precision)
 		return tm.UTC().Format("15:04:05.999999999")
 	case *types.PrecisionTimestampType:
-		tm := types.Timestamp(t.Value.(int64)).ToPrecisionTime(literalType.Precision)
+		tm := types.TimeFromPrecisionUnits(t.Value.(int64), literalType.Precision)
 		return tm.UTC().Format("2006-01-02 15:04:05.999999999")
 	case *types.PrecisionTimestampTzType:
-		tm := types.TimestampTz(t.Value.(int64)).ToPrecisionTime(literalType.Precision)
+		tm := types.TimeFromPrecisionUnits(t.Value.(int64), literalType.Precision)
 		return tm.UTC().Format(time.RFC3339Nano)
 	case *types.DecimalType:
 		return decimalBytesToString([16]byte(t.Value.([]byte)), literalType.Scale)
@@ -342,13 +342,13 @@ func (t *ProtoLiteral) ValueString() string {
 func (t *ProtoLiteral) IsoValueString() string {
 	switch literalType := t.Type.(type) {
 	case *types.PrecisionTimeType:
-		tm := types.Time(t.Value.(int64)).ToPrecisionTime(literalType.Precision)
+		tm := types.TimeFromPrecisionUnits(t.Value.(int64), literalType.Precision)
 		return tm.UTC().Format("15:04:05.999999999")
 	case *types.PrecisionTimestampType:
-		tm := types.Timestamp(t.Value.(int64)).ToPrecisionTime(literalType.Precision)
+		tm := types.TimeFromPrecisionUnits(t.Value.(int64), literalType.Precision)
 		return tm.UTC().Format("2006-01-02T15:04:05.999999999")
 	case *types.PrecisionTimestampTzType:
-		tm := types.TimestampTz(t.Value.(int64)).ToPrecisionTime(literalType.Precision)
+		tm := types.TimeFromPrecisionUnits(t.Value.(int64), literalType.Precision)
 		return tm.UTC().Format("2006-01-02T15:04:05.000-07:00")
 	case *types.IntervalYearType:
 		x, _ := t.Value.(*types.IntervalYearToMonth)
@@ -414,7 +414,7 @@ func newVarCharWithType(literal *ProtoLiteral, vcharType *types.VarCharType) (Li
 
 func newPrecisionTimeWithType(literal *ProtoLiteral, ptType *types.PrecisionTimeType) (Literal, error) {
 	if litType, ok := literal.GetType().(*types.PrecisionTimeType); ok {
-		value := types.GetTimeValueByPrecision(types.Time(literal.Value.(int64)).ToPrecisionTime(litType.Precision), ptType.Precision)
+		value := types.GetTimeValueByPrecision(types.TimeFromPrecisionUnits(literal.Value.(int64), litType.Precision), ptType.Precision)
 		return &ProtoLiteral{Value: value, Type: ptType}, nil
 	}
 	return nil, fmt.Errorf("literal type is not precision time")
@@ -422,7 +422,7 @@ func newPrecisionTimeWithType(literal *ProtoLiteral, ptType *types.PrecisionTime
 
 func newPrecisionTimestampWithType(literal *ProtoLiteral, ptsType *types.PrecisionTimestampType) (Literal, error) {
 	if litType, ok := literal.GetType().(*types.PrecisionTimestampType); ok {
-		value := types.GetTimeValueByPrecision(types.Timestamp(literal.Value.(int64)).ToPrecisionTime(litType.Precision), ptsType.Precision)
+		value := types.GetTimeValueByPrecision(types.TimeFromPrecisionUnits(literal.Value.(int64), litType.Precision), ptsType.Precision)
 		return &ProtoLiteral{Value: value, Type: ptsType}, nil
 	}
 	return nil, fmt.Errorf("literal type is not precision timestamp")
@@ -430,7 +430,7 @@ func newPrecisionTimestampWithType(literal *ProtoLiteral, ptsType *types.Precisi
 
 func newPrecisionTimestampTzWithType(literal *ProtoLiteral, ptstzType *types.PrecisionTimestampTzType) (Literal, error) {
 	if litType, ok := literal.GetType().(*types.PrecisionTimestampTzType); ok {
-		value := types.GetTimeValueByPrecision(types.Timestamp(literal.Value.(int64)).ToPrecisionTime(litType.Precision), ptstzType.Precision)
+		value := types.GetTimeValueByPrecision(types.TimeFromPrecisionUnits(literal.Value.(int64), litType.Precision), ptstzType.Precision)
 		return &ProtoLiteral{Value: value, Type: ptstzType}, nil
 	}
 	return nil, fmt.Errorf("literal type is not precision timestamp tz")
@@ -605,13 +605,7 @@ func NewLiteral[T allLiteralTypes](val T, nullable bool) (Literal, error) {
 		return NewPrimitiveLiteral(v, nullable), nil
 	case string:
 		return NewPrimitiveLiteral(v, nullable), nil
-	case types.Timestamp:
-		return NewPrimitiveLiteral(v, nullable), nil
-	case types.TimestampTz:
-		return NewPrimitiveLiteral(v, nullable), nil
 	case types.Date:
-		return NewPrimitiveLiteral(v, nullable), nil
-	case types.Time:
 		return NewPrimitiveLiteral(v, nullable), nil
 	case types.FixedChar:
 		return NewFixedCharLiteral(v, nullable), nil

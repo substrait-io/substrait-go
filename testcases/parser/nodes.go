@@ -65,8 +65,7 @@ func literalToString(literal expr.Literal) string {
 		// for these types enclose in single quotes
 		case *types.IntervalYearType, *types.IntervalDayType,
 			*types.PrecisionTimeType, *types.PrecisionTimestampType,
-			*types.PrecisionTimestampTzType, *types.TimestampType,
-			*types.TimeType, *types.TimestampTzType:
+			*types.PrecisionTimestampTzType:
 			return fmt.Sprintf("'%s'", lit.IsoValueString())
 		}
 	}
@@ -332,16 +331,8 @@ func (tc *TestCase) CompoundFunctionName() string {
 }
 
 func (tc *TestCase) ID() extensions.FunctionID {
-	baseURN := tc.BaseURI
-	if strings.HasPrefix(baseURN, "/") {
-		// Convert from URI path format like "/extensions/functions_arithmetic.yaml"
-		// to URN format like "extension:io.substrait:functions_arithmetic"
-		path := strings.TrimPrefix(baseURN, "/extensions/")
-		path = strings.TrimSuffix(path, ".yaml")
-		baseURN = extensions.SubstraitDefaultURNPrefix + path
-	}
 	return extensions.FunctionID{
-		URN:  baseURN,
+		URN:  tc.BaseURI,
 		Name: tc.CompoundFunctionName(),
 	}
 }

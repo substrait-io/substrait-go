@@ -23,10 +23,7 @@ func TestTypeRegistry(t *testing.T) {
 		{"fp32", &types.Float32Type{Nullability: types.NullabilityRequired}},
 		{"fp64", &types.Float64Type{Nullability: types.NullabilityRequired}},
 		{"string", &types.StringType{Nullability: types.NullabilityRequired}},
-		{"timestamp", &types.TimestampType{Nullability: types.NullabilityRequired}},
 		{"date", &types.DateType{Nullability: types.NullabilityRequired}},
-		{"time", &types.TimeType{Nullability: types.NullabilityRequired}},
-		{"timestamp_tz", &types.TimestampTzType{Nullability: types.NullabilityRequired}},
 		{"interval_year", &types.IntervalYearType{Nullability: types.NullabilityRequired}},
 		{"interval_day", &types.IntervalDayType{Nullability: types.NullabilityRequired}},
 		{"uuid", &types.UUIDType{Nullability: types.NullabilityRequired}},
@@ -37,19 +34,14 @@ func TestTypeRegistry(t *testing.T) {
 		{"bool", &types.BooleanType{Nullability: types.NullabilityRequired}},
 		{"vbin", &types.BinaryType{Nullability: types.NullabilityRequired}},
 		{"str", &types.StringType{Nullability: types.NullabilityRequired}},
-		{"ts", &types.TimestampType{Nullability: types.NullabilityRequired}},
-		{"tstz", &types.TimestampTzType{Nullability: types.NullabilityRequired}},
 		{"iyear", &types.IntervalYearType{Nullability: types.NullabilityRequired}},
 		{"iday", &types.IntervalDayType{Nullability: types.NullabilityRequired}},
 
 		// nullable types
 		{"i8?", &types.Int8Type{Nullability: types.NullabilityNullable}},
-		{"timestamp_tz?", &types.TimestampTzType{Nullability: types.NullabilityNullable}},
 		{"bool?", &types.BooleanType{Nullability: types.NullabilityNullable}},
 		{"vbin?", &types.BinaryType{Nullability: types.NullabilityNullable}},
 		{"str?", &types.StringType{Nullability: types.NullabilityNullable}},
-		{"ts?", &types.TimestampType{Nullability: types.NullabilityNullable}},
-		{"tstz?", &types.TimestampTzType{Nullability: types.NullabilityNullable}},
 		{"iyear?", &types.IntervalYearType{Nullability: types.NullabilityNullable}},
 		{"iday?", &types.IntervalDayType{Nullability: types.NullabilityNullable}},
 
@@ -106,7 +98,7 @@ supported_types:
   iyear:
     sql_type_name: INTERVAL
     supported_as_column: false
-  ts:
+  pts:
     sql_type_name: TIMESTAMP
     supported_as_column: true
   dec:
@@ -143,21 +135,18 @@ scalar_functions:
 		{"i64", "int64", &types.Int64Type{Nullability: types.NullabilityRequired}, true},
 		{"date", "DATE", &types.DateType{Nullability: types.NullabilityRequired}, true},
 		{"iyear", "INTERVAL", &types.IntervalYearType{Nullability: types.NullabilityRequired}, false},
-		{"timestamp", "TIMESTAMP", &types.TimestampType{Nullability: types.NullabilityRequired}, true},
 		{"dec<10,2>", "NUMERIC(10,2)", &types.DecimalType{Nullability: types.NullabilityRequired, Precision: 10, Scale: 2}, true},
 		{"varchar<10>", "VARCHAR(10)", &types.VarCharType{Nullability: types.NullabilityRequired, Length: 10}, true},
 		{"fixedchar<10>", "CHAR(10)", &types.FixedCharType{Nullability: types.NullabilityRequired, Length: 10}, true},
 		{"fixedbinary<10>", "BINARY(10)", &types.FixedBinaryType{Nullability: types.NullabilityRequired, Length: 10}, true},
 
 		// short names
-		{"ts", "TIMESTAMP", &types.TimestampType{Nullability: types.NullabilityRequired}, true},
 
 		// nullable types
 		{"i32?", "int32", &types.Int32Type{Nullability: types.NullabilityNullable}, true},
 		{"i64?", "int64", &types.Int64Type{Nullability: types.NullabilityNullable}, true},
 		{"date?", "DATE", &types.DateType{Nullability: types.NullabilityNullable}, true},
 		{"iyear?", "INTERVAL", &types.IntervalYearType{Nullability: types.NullabilityNullable}, false},
-		{"timestamp?", "TIMESTAMP", &types.TimestampType{Nullability: types.NullabilityNullable}, true},
 		{"dec?<10,2>", "NUMERIC(10,2)", &types.DecimalType{Nullability: types.NullabilityNullable, Precision: 10, Scale: 2}, true},
 		{"varchar?<10>", "VARCHAR(10)", &types.VarCharType{Nullability: types.NullabilityNullable, Length: 10}, true},
 		{"fixedchar?<10>", "CHAR(10)", &types.FixedCharType{Nullability: types.NullabilityNullable, Length: 10}, true},

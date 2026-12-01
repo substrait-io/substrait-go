@@ -35,7 +35,7 @@ func TestUnknownNonValueOutcomeStringPanics(t *testing.T) {
 }
 
 func TestParseErrorResult(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	testFile, err := ParseTestCasesFromString(header + `# basic
 add(1::i8, 2::i8) = <!ERROR>`)
 	require.NoError(t, err)
@@ -46,7 +46,7 @@ add(1::i8, 2::i8) = <!ERROR>`)
 }
 
 func TestParseUndefinedResult(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	testFile, err := ParseTestCasesFromString(header + `# basic
 add(1::i8, 2::i8) = <!UNDEFINED>`)
 	require.NoError(t, err)
@@ -57,15 +57,15 @@ add(1::i8, 2::i8) = <!UNDEFINED>`)
 }
 
 func makeHeader(version, include string) string {
-	return fmt.Sprintf("### SUBSTRAIT_SCALAR_TEST: %s\n### SUBSTRAIT_INCLUDE: '%s'\n\n", version, include)
+	return fmt.Sprintf("### SUBSTRAIT_SCALAR_TEST: %s\n### SUBSTRAIT_INCLUDE: %s\n\n", version, include)
 }
 
 func makeAggregateTestHeader(version, include string) string {
-	return fmt.Sprintf("### SUBSTRAIT_AGGREGATE_TEST: %s\n### SUBSTRAIT_INCLUDE: '%s'\n\n", version, include)
+	return fmt.Sprintf("### SUBSTRAIT_AGGREGATE_TEST: %s\n### SUBSTRAIT_INCLUDE: %s\n\n", version, include)
 }
 
 func TestParseBasicExample(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	tests := `#  'Basic examples without any special cases'
 add(120::i8, 5::i8) = 125::i8
 add(100::i16, 100::i16) = 200::i16
@@ -113,9 +113,9 @@ add(120::i8, 10::i8) [overflow:ERROR] = <!ERROR>
 }
 
 func TestParseDataTimeExample(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_datetime.yaml")
-	tests := `#  timestamp examples using the timestamp type 
-lt('2016-12-31T13:30:15'::ts, '2017-12-31T13:30:15'::ts) = true::bool
+	header := makeHeader("v1.0", "extension:io.substrait:functions_datetime")
+	tests := `#  timestamp examples using the precision timestamp type 
+lt('2016-12-31T13:30:15'::pts<6>, '2017-12-31T13:30:15'::pts<6>) = true::bool
 `
 	testFile, err := ParseTestCasesFromString(header + tests)
 	require.NoError(t, err)
@@ -123,26 +123,26 @@ lt('2016-12-31T13:30:15'::ts, '2017-12-31T13:30:15'::ts) = true::bool
 	assert.Len(t, testFile.TestCases, 1)
 	assert.Equal(t, "lt", testFile.TestCases[0].FuncName)
 
-	assert.Equal(t, testFile.TestCases[0].BaseURI, "/extensions/functions_datetime.yaml")
-	assert.Equal(t, testFile.TestCases[0].GroupDesc, "timestamp examples using the timestamp type")
+	assert.Equal(t, testFile.TestCases[0].BaseURI, "extension:io.substrait:functions_datetime")
+	assert.Equal(t, testFile.TestCases[0].GroupDesc, "timestamp examples using the precision timestamp type")
 	assert.Len(t, testFile.TestCases[0].Args, 2)
-	tsLiteral, err := literal.NewTimestampFromString("2016-12-31T13:30:15", false)
+	tsLiteral, err := literal.NewPrecisionTimestampFromString(types.PrecisionMicroSeconds, "2016-12-31T13:30:15", false)
 	require.NoError(t, err)
 	assert.Equal(t, tsLiteral, testFile.TestCases[0].Args[0].Value)
-	tsLiteral, err = literal.NewTimestampFromString("2017-12-31T13:30:15", false)
+	tsLiteral, err = literal.NewPrecisionTimestampFromString(types.PrecisionMicroSeconds, "2017-12-31T13:30:15", false)
 	require.NoError(t, err)
 	assert.Equal(t, tsLiteral, testFile.TestCases[0].Args[1].Value)
 	boolLiteral := literal.NewBool(true, false)
 	assert.Equal(t, boolLiteral, resultLiteral(t, testFile.TestCases[0].Result).Value)
 	assert.Equal(t, &types.BooleanType{Nullability: types.NullabilityRequired}, resultLiteral(t, testFile.TestCases[0].Result).Type)
-	timestampType := &types.TimestampType{Nullability: types.NullabilityRequired}
+	timestampType := &types.PrecisionTimestampType{Nullability: types.NullabilityRequired, Precision: types.PrecisionMicroSeconds}
 	assert.Equal(t, timestampType, testFile.TestCases[0].Args[0].Type)
 	assert.Equal(t, timestampType, testFile.TestCases[0].Args[1].Type)
 	assert.Equal(t, ScalarFuncType, testFile.TestCases[0].FuncType)
 }
 
 func TestParseDecimalExample(t *testing.T) {
-	header := makeHeader("v1.0", "extensions/functions_arithmetic_decimal.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal")
 	tests := `# basic
 power(8::dec<38,0>, 2::dec<38, 0>) = 64::fp64
 power(1.0::dec<38, 5>, -1.0::dec<38, 5>) = 1.0::fp64
@@ -193,7 +193,7 @@ add(0.5::dec<1, 1>, 0.25::dec<2, 2>) = 0.75::dec<5, 2>
 }
 
 func TestParseTestWithVariousTypes(t *testing.T) {
-	header := makeHeader("v1.0", "extensions/functions_arithmetic_decimal.yaml") + "# basic \n"
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# basic \n"
 	tests := []struct {
 		testCaseStr string
 		expTestStr  string
@@ -206,11 +206,6 @@ func TestParseTestWithVariousTypes(t *testing.T) {
 		{testCaseStr: "f6(1.1::dec<38,10>, 2.2::dec<38,10>) = 3.3::dec<38,10>", expTestStr: "f6(1.1000000000::decimal<38,10>, 2.2000000000::decimal<38,10>) = 3.3000000000::decimal<38,10>"},
 		{testCaseStr: "f7(1.1::dec<38,1>, 2.2::decimal<38,1>) = 3.3::decimal<38,1>", expTestStr: "f7(1.1::decimal<38,1>, 2.2::decimal<38,1>) = 3.3::decimal<38,1>"},
 		{testCaseStr: "f8('1991-01-01'::date) = '2001-01-01'::date"},
-		{testCaseStr: "f8('13:01:01.2345678'::time) = 123456::i64", expTestStr: "f8('13:01:01.234567'::time) = 123456::i64"},
-		{testCaseStr: "f8('13:01:01.234'::time?) = 123::i32?", expTestStr: "f8('13:01:01.234000'::time?) = 123::i32?"},
-		{testCaseStr: "f8('1991-01-01T01:02:03.456'::ts, '1991-01-01T00:00:00'::timestamp) = '1991-01-01T22:33:44'::ts", expTestStr: "f8('1991-01-01T01:02:03.456'::timestamp, '1991-01-01T00:00:00'::timestamp) = '1991-01-01T22:33:44'::timestamp"},
-		{testCaseStr: "f8('1991-01-01T01:02:03.456+05:30'::tstz, '1991-01-01T00:00:00+15:30'::timestamp_tz) = 23::i32", expTestStr: "f8('1990-12-31T19:32:03.456'::timestamp_tz, '1990-12-31T08:30:00'::timestamp_tz) = 23::i32"},
-		{testCaseStr: "f9('1991-01-01'::date, 5::i64) = '1991-01-01T00:00:00+15:30'::timestamp_tz", expTestStr: "f9('1991-01-01'::date, 5::i64) = '1990-12-31T08:30:00'::timestamp_tz"},
 		{testCaseStr: "f10('P10Y5M'::interval_year, 5::i64) = 'P15Y5M'::interval_year"},
 		{testCaseStr: "f10('P10Y5M'::iyear, 5::i64) = 'P15Y5M'::iyear", expTestStr: "f10('P10Y5M'::interval_year, 5::i64) = 'P15Y5M'::interval_year"},
 		{testCaseStr: "f11('P10DT5H6M7S'::interval_day, 5::i64) = 'P10DT10H6M7S'::interval_day", expTestStr: "f11('P10DT5H6M7S'::interval_day<0>, 5::i64) = 'P10DT10H6M7S'::interval_day<0>"},
@@ -229,7 +224,7 @@ func TestParseTestWithVariousTypes(t *testing.T) {
 		{testCaseStr: "concat('abcd'::vchar<9>, Null::varchar?<9>) = Null::vchar?<9>", expTestStr: "concat('abcd'::varchar<9>, null::varchar?<9>) = null::varchar?<9>"},
 		{testCaseStr: "concat('abcd'::vchar<9>, Null::fixedchar?<9>) = Null::fchar?<9>", expTestStr: "concat('abcd'::varchar<9>, null::fixedchar?<9>) = null::fixedchar?<9>"},
 		{testCaseStr: "concat('abcd'::fbin<9>, Null::fixedbinary?<9>) = Null::fbin?<9>", expTestStr: "concat('0x61626364'::fixedbinary<9>, null::fixedbinary?<9>) = null::fixedbinary?<9>"},
-		{testCaseStr: "extract(YEAR::enum, '2016-12-31T13:30:15'::ts) = 2016::i64", expTestStr: "extract(YEAR::enum, '2016-12-31T13:30:15'::timestamp) = 2016::i64"},
+		{testCaseStr: "extract(YEAR::enum, '2016-12-31T13:30:15'::pts<0>) = 2016::i64", expTestStr: "extract(YEAR::enum, '2016-12-31T13:30:15'::precision_timestamp<0>) = 2016::i64"},
 		{testCaseStr: "f35('1991-01-01T01:02:03.456'::pts<3>) = '1991-01-01T01:02:30.123123'::precision_timestamp<3>", expTestStr: "f35('1991-01-01T01:02:03.456'::precision_timestamp<3>) = '1991-01-01T01:02:30.123'::precision_timestamp<3>"},
 		{testCaseStr: "f36('1991-01-01T01:02:03.456'::pts<3>, '1991-01-01T01:02:30.123123'::precision_timestamp<3>) = 123456::i64", expTestStr: "f36('1991-01-01T01:02:03.456'::precision_timestamp<3>, '1991-01-01T01:02:30.123'::precision_timestamp<3>) = 123456::i64"},
 		{testCaseStr: "f37('1991-01-01T01:02:03.123456'::pts<6>, '1991-01-01T04:05:06.456'::precision_timestamp<6>) = 123456::i64", expTestStr: "f37('1991-01-01T01:02:03.123456'::precision_timestamp<6>, '1991-01-01T04:05:06.456'::precision_timestamp<6>) = 123456::i64"},
@@ -275,7 +270,7 @@ func checkNullability(t *testing.T, lit expr.Literal, argType types.Type) {
 }
 
 func TestParseStringTestCases(t *testing.T) {
-	header := makeHeader("v1.0", "extensions/functions_arithmetic_decimal.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal")
 	tests := `# basic
 concat('abc'::str, 'def'::str) = 'abcdef'::str
 regexp_string_split('HHHelloooo'::str, 'Hel+'::str) = ['HH', 'oooo']::List<str>
@@ -322,7 +317,7 @@ starts_with('abcd'::str, 'AB'::str) [case_sensitivity:CASE_INSENSITIVE] = true::
 }
 
 func TestParseStringWithIntList(t *testing.T) {
-	header := makeHeader("v1.0", "extensions/functions_arithmetic_decimal.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal")
 	tests := `# basic
 some_func('abc'::str, 'def'::str) = [1, 2, 3, 4, 5, 6]::List<i8>`
 
@@ -346,7 +341,7 @@ some_func('abc'::str, 'def'::str) = [1, 2, 3, 4, 5, 6]::List<i8>`
 }
 
 func TestParseNestedListLiteral(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_list.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_list")
 	tests := `# basic
 some_func([[1, null, 2], [3, 4]]::list<list<i32?>>) = true::bool
 `
@@ -376,15 +371,15 @@ some_func([[1, null, 2], [3, 4]]::list<list<i32?>>) = true::bool
 }
 
 func TestParseNullablePrimitiveListLiterals(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_list.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_list")
 	tests := `# nullable primitive lists
 some_func([true, null]::list<bool?>) = true::bool
 some_func(['a', null]::list<string?>) = true::bool
 some_func(['a', null]::list<binary?>) = true::bool
 some_func(['1991-01-01', null]::list<date?>) = true::bool
-some_func(['13:01:01.234', null]::list<time?>) = true::bool
-some_func(['1991-01-01T01:02:03.456', null]::list<timestamp?>) = true::bool
-some_func(['1991-01-01T01:02:03.456+00:00', null]::list<timestamp_tz?>) = true::bool
+some_func(['13:01:01.234', null]::list<pt?<3>>) = true::bool
+some_func(['1991-01-01T01:02:03.456', null]::list<pts?<3>>) = true::bool
+some_func(['1991-01-01T01:02:03.456+00:00', null]::list<ptstz?<3>>) = true::bool
 some_func(['P10Y5M', null]::list<interval_year?>) = true::bool
 some_func(['P10DT5H6M7S', null]::list<interval_day?>) = true::bool
 `
@@ -395,7 +390,7 @@ some_func(['P10DT5H6M7S', null]::list<interval_day?>) = true::bool
 }
 
 func TestParseTriplyNestedListLiteral(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_list.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_list")
 	tests := `# basic
 some_func([[[1, 2], [3]], [[4]]]::list<list<list<i32>>>) = true::bool
 `
@@ -422,7 +417,7 @@ some_func([[[1, 2], [3]], [[4]]]::list<list<list<i32>>>) = true::bool
 }
 
 func TestParseEmptyListArg(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_list.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_list")
 	tests := `# basic
 some_func([]::list<i32>) = true::bool
 `
@@ -438,7 +433,7 @@ some_func([]::list<i32>) = true::bool
 }
 
 func TestScalarOptions(t *testing.T) {
-	header := makeHeader("v1.0", "extensions/functions_string.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_string")
 	tests := `# stuff
 contains('abba'::str, 'AB'::str) [case_sensitivity:CASE_INSENSITIVE] = true::bool`
 
@@ -451,7 +446,7 @@ contains('abba'::str, 'AB'::str) [case_sensitivity:CASE_INSENSITIVE] = true::boo
 }
 
 func TestMultipleScalarOptions(t *testing.T) {
-	header := makeHeader("v1.0", "extensions/functions_arithmetic.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	tests := `# stuff
 add(2::fp64, 2::fp64) [overflow:ERROR, rounding:TIE_TO_EVEN] = 4::fp64`
 
@@ -465,7 +460,7 @@ add(2::fp64, 2::fp64) [overflow:ERROR, rounding:TIE_TO_EVEN] = 4::fp64`
 }
 
 func TestParseAggregateFunc(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	tests := `# basic
 avg((1,2,3)::fp32) = 2::fp64
 avg((1,2,3, NULL)::fp32?) = 2::fp64?
@@ -480,7 +475,7 @@ sum((9223372036854775806, 1, 1, 1, 1, 10000000000)::i64) [overflow:ERROR] = <!ER
 	assert.Equal(t, "avg", testFile.TestCases[0].FuncName)
 	tc := testFile.TestCases[0]
 	assert.Equal(t, testFile.TestCases[0].GroupDesc, "basic")
-	assert.Equal(t, testFile.TestCases[0].BaseURI, "/extensions/functions_arithmetic.yaml")
+	assert.Equal(t, testFile.TestCases[0].BaseURI, "extension:io.substrait:functions_arithmetic")
 	assert.Len(t, testFile.TestCases[0].Args, 0)
 	assert.Len(t, testFile.TestCases[0].AggregateArgs, 1)
 	assert.Equal(t, "fp32", testFile.TestCases[0].AggregateArgs[0].ColumnType.String())
@@ -540,7 +535,7 @@ sum((9223372036854775806, 1, 1, 1, 1, 10000000000)::i64) [overflow:ERROR] = <!ER
 	tc = testFile.TestCases[2]
 	assert.Equal(t, "sum", tc.FuncName)
 	assert.Equal(t, testFile.TestCases[1].GroupDesc, "basic")
-	assert.Equal(t, testFile.TestCases[1].BaseURI, "/extensions/functions_arithmetic.yaml")
+	assert.Equal(t, testFile.TestCases[1].BaseURI, "extension:io.substrait:functions_arithmetic")
 	assert.Len(t, testFile.TestCases[1].Args, 0)
 	assert.Len(t, testFile.TestCases[1].AggregateArgs, 1)
 	assert.Equal(t, AggregateFuncType, tc.FuncType)
@@ -565,7 +560,7 @@ sum((9223372036854775806, 1, 1, 1, 1, 10000000000)::i64) [overflow:ERROR] = <!ER
 }
 
 func TestParseAggregateFuncDecimalPrecision(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic_decimal.yaml")
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal")
 	tests := `# basic
 max((20, -3, 1, -10, 0, 5)::dec<2, 0>) = 20::dec<2, 0>`
 
@@ -612,7 +607,7 @@ func newFloat32Values(nullable bool, values ...float32) []expr.Literal {
 }
 
 func TestParseAggregateFuncCompact(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	tests := `# basic
 ((20, 20), (-3, -3), (1, 1), (10,10), (5,5)) corr(col0::fp32, col1::fp32) = 1::fp64
 ((20, 20), (-3, -3), (1, 1), (10,10), (5,5)) corr(col0::fp32, col1::fp32?) = 1::fp64?
@@ -626,7 +621,7 @@ func TestParseAggregateFuncCompact(t *testing.T) {
 	tc := testFile.TestCases[0]
 	assert.Equal(t, "corr", tc.FuncName)
 	assert.Equal(t, tc.GroupDesc, "basic")
-	assert.Equal(t, tc.BaseURI, "/extensions/functions_arithmetic.yaml")
+	assert.Equal(t, tc.BaseURI, "extension:io.substrait:functions_arithmetic")
 	assert.Len(t, tc.Args, 0)
 	assert.Len(t, tc.AggregateArgs, 2)
 	assert.Equal(t, newFloat32Values(false, 20, -3, 1, 10, 5), tc.Columns[0])
@@ -654,7 +649,7 @@ func createAggregateArg(t *testing.T, tableName, columnName string, columnType t
 }
 
 func TestParseAggregateFuncWithMultipleArgs(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	tests := `#  basic 
 DEFINE t1(fp32, fp32) = ((20, 20), (-3, -3), (1, 1), (10,10), (5,5.5))
 corr(t1.col0, t1.col1) = 1::fp64
@@ -672,7 +667,7 @@ corr(t1.col1, t1.col0) = 1::fp64
 	assert.Len(t, testFile.TestCases, 2)
 	assert.Equal(t, "corr", testFile.TestCases[0].FuncName)
 	assert.Equal(t, testFile.TestCases[0].GroupDesc, "basic")
-	assert.Equal(t, testFile.TestCases[0].BaseURI, "/extensions/functions_arithmetic.yaml")
+	assert.Equal(t, testFile.TestCases[0].BaseURI, "extension:io.substrait:functions_arithmetic")
 	assert.Len(t, testFile.TestCases[0].Args, 0)
 	assert.Len(t, testFile.TestCases[0].AggregateArgs, 2)
 	assert.Equal(t, newFloat32Values(false, 20, -3, 1, 10, 5), testFile.TestCases[0].Columns[0])
@@ -683,7 +678,7 @@ corr(t1.col1, t1.col0) = 1::fp64
 
 	assert.Equal(t, "corr", testFile.TestCases[1].FuncName)
 	assert.Equal(t, testFile.TestCases[1].GroupDesc, "basic")
-	assert.Equal(t, testFile.TestCases[1].BaseURI, "/extensions/functions_arithmetic.yaml")
+	assert.Equal(t, testFile.TestCases[1].BaseURI, "extension:io.substrait:functions_arithmetic")
 	assert.Len(t, testFile.TestCases[1].Args, 0)
 	assert.Len(t, testFile.TestCases[1].AggregateArgs, 2)
 	assert.Equal(t, newInt64Values(20, -3, 1, 10, 5), testFile.TestCases[1].Columns[0])
@@ -694,7 +689,7 @@ corr(t1.col1, t1.col0) = 1::fp64
 }
 
 func TestParseAggregateFuncWithVariousTypes(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	header += "# basic\n"
 
 	tests := []struct {
@@ -713,7 +708,7 @@ func TestParseAggregateFuncWithVariousTypes(t *testing.T) {
 }
 
 func TestParseAggregateFuncAllFormats(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	header += "# basic\n"
 
 	tests := []struct {
@@ -741,7 +736,7 @@ func TestParseAggregateFuncAllFormats(t *testing.T) {
 			tc := testFile.TestCases[0]
 			assert.Contains(t, test.testCaseStr, tc.FuncName)
 			assert.Equal(t, tc.GroupDesc, "basic")
-			assert.Equal(t, tc.BaseURI, "/extensions/functions_arithmetic.yaml")
+			assert.Equal(t, tc.BaseURI, "extension:io.substrait:functions_arithmetic")
 			assert.Len(t, tc.Args, 0)
 
 			// check that the types are correct
@@ -803,7 +798,7 @@ func TestBadInputsToGetAggregateColumnsData(t *testing.T) {
 }
 
 func TestParseAggregateFuncWithMixedArgs(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	tests := `# basic
 ((20), (-3), (1), (10)) LIST_AGG(col0::fp32, ','::string) = 1::fp64
 DEFINE t1(fp32) = ((20), (-3), (1), (10))
@@ -823,7 +818,7 @@ LIST_AGG(t1.col0, ','::string) = 1::fp64
 		assert.Equal(t, testString, tc.String(), "unexpected string in test case %d", i)
 	}
 
-	header = makeAggregateTestHeader("v1.0", "/extensions/functions_string.yaml")
+	header = makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_string")
 	tests = `# basic
 (('ant'), ('bat'), ('cat')) string_agg(col0::str, ','::str) = 'ant,bat,cat'::str
 `
@@ -841,7 +836,7 @@ LIST_AGG(t1.col0, ','::string) = 1::fp64
 }
 
 func TestParseTestWithBadScalarTests(t *testing.T) {
-	header := makeHeader("v1.0", "extensions/functions_arithmetic_decimal.yaml") + "# basic \n"
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# basic \n"
 	tests := []struct {
 		testCaseStr string
 		position    int
@@ -880,7 +875,7 @@ func TestParseTestWithBadScalarTests(t *testing.T) {
 }
 
 func TestParseTestWithBadAggregateTests(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "extensions/functions_arithmetic_decimal.yaml") + "# basic \n"
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# basic \n"
 	tests := []struct {
 		testCaseStr string
 		errorMsg    string
@@ -895,7 +890,7 @@ corr(t1.col0, t2.col1) = 1::fp64`,
 		},
 		{"((20, 20), (-3, -3), (1, 1), (10,10), (5,5)) corr(my_col::fp32, col0::fp32) = 1::fp64", "mismatched input 'fp32' expecting 'enum'"},
 		{"((20, 20), (-3, -3), (1, 1), (10,10), (5,5)) corr(col0::fp32, column1::fp32) = 1::fp64", "mismatched input 'fp32' expecting 'enum'"},
-		{"f8('13:01:01.234'::time) = 123::i32", "expected aggregate testcase based on test file header, but got scalar function testcase"},
+		{"f8('1991-01-01'::date) = 123::i32", "expected aggregate testcase based on test file header, but got scalar function testcase"},
 	}
 	for _, test := range tests {
 		t.Run(test.testCaseStr, func(t *testing.T) {
@@ -907,7 +902,7 @@ corr(t1.col0, t2.col1) = 1::fp64`,
 }
 
 func TestParseAggregateTestWithVariousTypes(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "extensions/functions_arithmetic_decimal.yaml") + "# basic \n"
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# basic \n"
 	tests := []struct {
 		testCaseStr string
 		expTestStr  string
@@ -931,9 +926,6 @@ func TestParseAggregateTestWithVariousTypes(t *testing.T) {
 		{testCaseStr: "f6((1.1, 2.2, null)::dec?<38,10>) = 3.3::dec<38,10>", expTestStr: "f6((1.1000000000, 2.2000000000, null)::decimal?<38,10>) = 3.3000000000::decimal<38,10>"},
 		{testCaseStr: "f8(('1991-01-01', '1991-02-02')::date) = '2001-01-01'::date"},
 		{testCaseStr: "f8(('1991-01-01', '1991-02-02')::date?) = '2001-01-01'::date?"},
-		{testCaseStr: "f8(('13:01:01.2345678', '14:01:01.333')::time) = 123456::i64", expTestStr: "f8(('13:01:01.234567', '14:01:01.333000')::time) = 123456::i64"},
-		{testCaseStr: "f8(('1991-01-01T01:02:03.456', '1991-01-01T00:00:00')::timestamp) = '1991-01-01T22:33:44'::ts", expTestStr: "f8(('1991-01-01T01:02:03.456', '1991-01-01T00:00:00')::timestamp) = '1991-01-01T22:33:44'::timestamp"},
-		{testCaseStr: "f8(('1991-01-01T01:02:03.456+05:30', '1991-01-01T00:00:00+15:30')::tstz) = 23::i32", expTestStr: "f8(('1990-12-31T19:32:03.456', '1990-12-31T08:30:00')::timestamp_tz) = 23::i32"},
 		{testCaseStr: "f10(('P10Y5M', 'P11Y5M')::interval_year) = 'P21Y10M'::interval_year"},
 		{testCaseStr: "f10(('P10Y5M', null)::interval_year?) = null::interval_year?"},
 		{testCaseStr: "f10(('P10Y2M', 'P10Y7M')::iyear) = 'P20Y9M'::iyear", expTestStr: "f10(('P10Y2M', 'P10Y7M')::interval_year) = 'P20Y9M'::interval_year"},
@@ -958,14 +950,17 @@ count(t1.col0) = 4::fp64`, expTestStr: "(('cat'), ('bat'), ('rat'), (null)) coun
 		{testCaseStr: "f20(('abcd', null)::fixedchar?<9>) = Null::fixedchar?<9>", expTestStr: "f20(('abcd', null)::fixedchar?<9>) = null::fixedchar?<9>"},
 		{testCaseStr: "f20(('abcd', 'ef')::fixedbinary?<9>) = Null::fixedbinary?<9>", expTestStr: "f20(('0x61626364', '0x6566')::fixedbinary?<9>) = null::fixedbinary?<9>"},
 		{testCaseStr: "f20(('abcd', null)::fixedbinary?<9>) = Null::fixedbinary?<9>", expTestStr: "f20(('0x61626364', null)::fixedbinary?<9>) = null::fixedbinary?<9>"},
+		{testCaseStr: "f3(('13:01:01', '1991-01-01T01:02:03')::string) = 'c'::str", expTestStr: "f3(('13:01:01', '1991-01-01T01:02:03')::string) = 'c'::string"},
+		{testCaseStr: "f8(('13:01:01.234', '14:01:01.333')::pt<3>) = 123456::i64", expTestStr: "f8(('13:01:01.234', '14:01:01.333')::precision_time<3>) = 123456::i64"},
 		{testCaseStr: "f35(('1991-01-01T01:02:03.456')::pts?<3>) = '1991-01-01T01:02:30.123123'::precision_timestamp<3>",
 			expTestStr: "f35(('1991-01-01T01:02:03.456')::precision_timestamp?<3>) = '1991-01-01T01:02:30.123'::precision_timestamp<3>"},
-		{testCaseStr: "f36(('1991-01-01T01:02:03.456', '1991-01-01T01:02:30.123123')::precision_timestamp<3>) = 123456::i64"},
+		{testCaseStr: "f36(('1991-01-01T01:02:03.456', '1991-01-01T01:02:30.123123')::precision_timestamp<3>) = 123456::i64",
+			expTestStr: "f36(('1991-01-01T01:02:03.456', '1991-01-01T01:02:30.123')::precision_timestamp<3>) = 123456::i64"},
 		{testCaseStr: "f37(('1991-01-01T01:02:03.123456', '1991-01-01T04:05:06.456')::precision_timestamp<6>) = 123456::i64"},
 		{testCaseStr: "f38(('1991-01-01T01:02:03.456+05:30')::ptstz?<3>) = '1991-01-01T00:00:00+15:30'::precision_timestamp_tz<3>",
-			expTestStr: "f38(('1990-12-31T19:32:03.456')::precision_timestamp_tz?<3>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<3>"},
+			expTestStr: "f38(('1990-12-31T19:32:03.456+00:00')::precision_timestamp_tz?<3>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<3>"},
 		{testCaseStr: "f39(('1991-01-01T01:02:03.456+05:30', '1991-01-01T01:02:03.123456+05:30')::ptstz<6>) = '1991-01-01T00:00:00+15:30'::ptstz<6>",
-			expTestStr: "f39(('1990-12-31T19:32:03.456', '1990-12-31T19:32:03.123456')::precision_timestamp_tz<6>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<6>"},
+			expTestStr: "f39(('1990-12-31T19:32:03.456+00:00', '1990-12-31T19:32:03.123+00:00')::precision_timestamp_tz<6>) = '1990-12-31T08:30:00.000+00:00'::precision_timestamp_tz<6>"},
 		{testCaseStr: "((1.0), (2.0), (3.0)) std_dev(SAMPLE::enum, col0::fp32) = 1.0::fp32?",
 			expTestStr: "((1), (2), (3)) std_dev(SAMPLE::enum, col0::fp32) = 1::fp32?"},
 	}
@@ -1007,19 +1002,19 @@ func TestParseTestCaseFile(t *testing.T) {
 }
 
 func TestParseEnumArg(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_datetime.yaml")
-	testFile, err := ParseTestCasesFromString(header + "# timestamps\nextract(YEAR::enum, '2016-12-31T13:30:15'::ts) = 2016::i64\n")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_datetime")
+	testFile, err := ParseTestCasesFromString(header + "# timestamps\nextract(YEAR::enum, '2016-12-31T13:30:15'::pts<0>) = 2016::i64\n")
 	require.NoError(t, err)
 	require.Len(t, testFile.TestCases, 1)
 
 	tc := testFile.TestCases[0]
 	assert.Equal(t, types.CommonEnumType, tc.Args[0].Type)
-	assert.Equal(t, "extract(YEAR::enum, '2016-12-31T13:30:15'::timestamp) = 2016::i64", tc.String())
+	assert.Equal(t, "extract(YEAR::enum, '2016-12-31T13:30:15'::precision_timestamp<0>) = 2016::i64", tc.String())
 
 	reg, funcRegistry := functions.NewExtensionAndFunctionRegistries(extensions.GetDefaultCollectionWithNoError())
 	invocation, err := tc.GetScalarFunctionInvocation(&reg, funcRegistry)
 	require.NoError(t, err)
-	assert.Equal(t, []types.Type{types.CommonEnumType, &types.TimestampType{Nullability: types.NullabilityRequired}}, invocation.GetArgTypes())
+	assert.Equal(t, []types.Type{types.CommonEnumType, &types.PrecisionTimestampType{Nullability: types.NullabilityRequired, Precision: types.PrecisionSeconds}}, invocation.GetArgTypes())
 }
 
 func TestLoadAllSubstraitTestFiles(t *testing.T) {
@@ -1036,6 +1031,10 @@ func TestLoadAllSubstraitTestFiles(t *testing.T) {
 				// Skipping: upstream test files use an invalid single-column compact format,
 				// fixed in substrait v0.88.0 (substrait-io/substrait#1043).
 				t.Skip("Skipping until substrait dependency is updated to v0.88.0+")
+			case "tests/cases/datetime/subtract_datetime.test":
+				// The test file subtracts a default-precision interval_day from a pts<6>, but the
+				// v0.88.0 YAML declares both arguments with the same precision parameter P.
+				t.Skip("Skipping: test file does not match the declared function signatures")
 			case "tests/cases/list/all_match.test",
 				"tests/cases/list/any_match.test",
 				"tests/cases/list/filter.test",

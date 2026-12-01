@@ -143,18 +143,6 @@ func (v *BaseFuncTestCaseParserVisitor) VisitDateArg(ctx *DateArgContext) interf
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseFuncTestCaseParserVisitor) VisitTimeArg(ctx *TimeArgContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampArg(ctx *TimestampArgContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampTzArg(ctx *TimestampTzArgContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
 func (v *BaseFuncTestCaseParserVisitor) VisitIntervalYearArg(ctx *IntervalYearArgContext) interface{} {
 	return v.VisitChildren(ctx)
 }
@@ -251,19 +239,7 @@ func (v *BaseFuncTestCaseParserVisitor) VisitBinary(ctx *BinaryContext) interfac
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestamp(ctx *TimestampContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampTz(ctx *TimestampTzContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
 func (v *BaseFuncTestCaseParserVisitor) VisitDate(ctx *DateContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTime(ctx *TimeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -300,18 +276,6 @@ func (v *BaseFuncTestCaseParserVisitor) VisitFloatType(ctx *FloatTypeContext) in
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitDateType(ctx *DateTypeContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimeType(ctx *TimeTypeContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampType(ctx *TimestampTypeContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampTZType(ctx *TimestampTZTypeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 

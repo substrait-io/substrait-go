@@ -48,10 +48,7 @@ func TestTypeToString(t *testing.T) {
 		{&Float64Type{}, "fp64", "fp64"},
 		{&BinaryType{}, "binary", "vbin"},
 		{&StringType{}, "string", "str"},
-		{&TimestampType{}, "timestamp", "ts"},
 		{&DateType{}, "date", "date"},
-		{&TimeType{}, "time", "time"},
-		{&TimestampTzType{}, "timestamp_tz", "tstz"},
 		{&IntervalYearType{}, "interval_year", "iyear"},
 		{&IntervalDayType{Precision: 5}, "interval_day<5>", "iday"},
 		{&UUIDType{Nullability: NullabilityNullable}, "uuid?", "uuid"},
@@ -92,10 +89,7 @@ func TestWithNullabilityDoesNotMutateReceiver(t *testing.T) {
 		{"float64", &Float64Type{Nullability: NullabilityRequired}},
 		{"binary", &BinaryType{Nullability: NullabilityRequired}},
 		{"string", &StringType{Nullability: NullabilityRequired}},
-		{"timestamp", &TimestampType{Nullability: NullabilityRequired}},
 		{"date", &DateType{Nullability: NullabilityRequired}},
-		{"time", &TimeType{Nullability: NullabilityRequired}},
-		{"timestamp_tz", &TimestampTzType{Nullability: NullabilityRequired}},
 		{"interval_year", &IntervalYearType{Nullability: NullabilityRequired}},
 		{"uuid", &UUIDType{Nullability: NullabilityRequired}},
 		{"fixed_char", &FixedCharType{Nullability: NullabilityRequired, Length: 5}},
@@ -137,7 +131,6 @@ func TestGetTypeNameToTypeMap(t *testing.T) {
 	}{
 		{"boolean", &BooleanType{}, true, false, false},
 		{"i8", &Int8Type{}, true, false, false},
-		{"timestamp", &TimestampType{}, true, false, false},
 		{"uuid", &UUIDType{}, true, false, false},
 		{"fixedbinary", &FixedBinaryType{}, false, false, false},
 		{"fixedchar", &FixedCharType{}, false, false, false},
@@ -184,7 +177,7 @@ func TestGetShortTypeName(t *testing.T) {
 	}{
 		{"boolean", "bool"},
 		{"i8", "i8"},
-		{"timestamp", "ts"},
+		{"precision_timestamp", "pts"},
 		{"uuid", "uuid"},
 		{"binary", "vbin"},
 		{"fixedbinary", "fbin"},
@@ -244,10 +237,7 @@ func TestMatchForBasicTypeResultMatch(t *testing.T) {
 		{"float32Type", &Float32Type{}, &Float32Type{}},
 		{"float64Type", &Float64Type{}, &Float64Type{}},
 		{"stringType", &StringType{}, &StringType{}},
-		{"timestampType", &TimestampType{}, &TimestampType{}},
 		{"dateType", &DateType{}, &DateType{}},
-		{"timeType", &TimeType{}, &TimeType{}},
-		{"timestampTzType", &TimestampTzType{}, &TimestampTzType{}},
 		{"intervalYearType", &IntervalYearType{}, &IntervalYearType{}},
 		{"uuidType", &UUIDType{}, &UUIDType{}},
 		{"enumType", &EnumType{Options: []string{"A", "B", "C"}, Name: "ABC"}, &EnumType{Options: []string{"A", "B", "C"}, Name: "ABC"}},
@@ -283,10 +273,7 @@ func TestMatchForBasicTypeResultMisMatch(t *testing.T) {
 		{"float32Type", &Float32Type{}, &BinaryType{}},
 		{"float64Type", &Float64Type{}, &BinaryType{}},
 		{"stringType", &StringType{}, &BinaryType{}},
-		{"timestampType", &TimestampType{}, &BinaryType{}},
 		{"dateType", &DateType{}, &BinaryType{}},
-		{"timeType", &TimeType{}, &BinaryType{}},
-		{"timestampTzType", &TimestampTzType{}, &BinaryType{}},
 		{"intervalYearType", &IntervalYearType{}, &BinaryType{}},
 		{"uuidType", &UUIDType{}, &BinaryType{}},
 		{"enumType", &EnumType{Options: []string{"A", "B", "C"}, Name: "ABC"}, &BinaryType{}},
@@ -313,10 +300,7 @@ func TestTypesHaveNoParameterizedParams(t *testing.T) {
 		{"float32Type", &Float32Type{}, &BinaryType{}},
 		{"float64Type", &Float64Type{}, &BinaryType{}},
 		{"stringType", &StringType{}, &BinaryType{}},
-		{"timestampType", &TimestampType{}, &BinaryType{}},
 		{"dateType", &DateType{}, &BinaryType{}},
-		{"timeType", &TimeType{}, &BinaryType{}},
-		{"timestampTzType", &TimestampTzType{}, &BinaryType{}},
 		{"intervalYearType", &IntervalYearType{}, &BinaryType{}},
 		{"uuidType", &UUIDType{}, &BinaryType{}},
 		{"enumType", &EnumType{Options: []string{"A", "B", "C"}, Name: "ABC"}, &BinaryType{}},
@@ -571,7 +555,7 @@ supported_types:
     sql_type_name: varchar
   date:
     sql_type_name: date
-  time:
+  pt:
     sql_type_name: time
   pts:
     sql_type_name: timestamp

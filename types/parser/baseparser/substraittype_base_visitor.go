@@ -51,19 +51,7 @@ func (v *BaseSubstraitTypeVisitor) VisitBinary(ctx *BinaryContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseSubstraitTypeVisitor) VisitTimestamp(ctx *TimestampContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseSubstraitTypeVisitor) VisitTimestampTz(ctx *TimestampTzContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
 func (v *BaseSubstraitTypeVisitor) VisitDate(ctx *DateContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseSubstraitTypeVisitor) VisitTime(ctx *TimeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 

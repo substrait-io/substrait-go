@@ -28,10 +28,7 @@ func TestParseSimpleTypes(t *testing.T) {
 		{"fp64", "fp64", "fp64", &types.Float64Type{Nullability: types.NullabilityRequired}},
 		{"string", "string", "str", &types.StringType{Nullability: types.NullabilityRequired}},
 		{"binary", "binary", "bin", &types.BinaryType{Nullability: types.NullabilityRequired}},
-		{"timestamp", "timestamp", "ts", &types.TimestampType{Nullability: types.NullabilityRequired}},
-		{"timestamp_tz", "timestamp_tz", "tstz", &types.TimestampTzType{Nullability: types.NullabilityRequired}},
 		{"date", "date", "date", &types.DateType{Nullability: types.NullabilityRequired}},
-		{"time", "time", "time", &types.TimeType{Nullability: types.NullabilityRequired}},
 		{"uuid", "uuid", "uuid", &types.UUIDType{Nullability: types.NullabilityRequired}},
 		{"interval_year", "interval_year", "iyear", &types.IntervalYearType{Nullability: types.NullabilityRequired}},
 
@@ -44,10 +41,7 @@ func TestParseSimpleTypes(t *testing.T) {
 		{"FP64", "fp64", "fp64", &types.Float64Type{Nullability: types.NullabilityRequired}},
 		{"STRING", "string", "str", &types.StringType{Nullability: types.NullabilityRequired}},
 		{"BINARY", "binary", "bin", &types.BinaryType{Nullability: types.NullabilityRequired}},
-		{"TIMESTAMP", "timestamp", "ts", &types.TimestampType{Nullability: types.NullabilityRequired}},
-		{"TIMESTAMP_TZ", "timestamp_tz", "tstz", &types.TimestampTzType{Nullability: types.NullabilityRequired}},
 		{"DATE", "date", "date", &types.DateType{Nullability: types.NullabilityRequired}},
-		{"TIME", "time", "time", &types.TimeType{Nullability: types.NullabilityRequired}},
 		{"UUID", "uuid", "uuid", &types.UUIDType{Nullability: types.NullabilityRequired}},
 		{"interval_year", "interval_year", "iyear", &types.IntervalYearType{Nullability: types.NullabilityRequired}},
 	}
@@ -143,6 +137,11 @@ func TestParseErrors(t *testing.T) {
 		{"decimal<38>"},
 		{"decimal(38,10)"},
 		{"map<i16, 42i>"},
+		{"time"},
+		{"timestamp"},
+		{"timestamp_tz"},
+		{"ts"},
+		{"tstz"},
 	}
 
 	for _, tt := range tests {

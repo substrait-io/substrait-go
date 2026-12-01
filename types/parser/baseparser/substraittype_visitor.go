@@ -40,17 +40,8 @@ type SubstraitTypeVisitor interface {
 	// Visit a parse tree produced by SubstraitTypeParser#binary.
 	VisitBinary(ctx *BinaryContext) interface{}
 
-	// Visit a parse tree produced by SubstraitTypeParser#timestamp.
-	VisitTimestamp(ctx *TimestampContext) interface{}
-
-	// Visit a parse tree produced by SubstraitTypeParser#timestampTz.
-	VisitTimestampTz(ctx *TimestampTzContext) interface{}
-
 	// Visit a parse tree produced by SubstraitTypeParser#date.
 	VisitDate(ctx *DateContext) interface{}
-
-	// Visit a parse tree produced by SubstraitTypeParser#time.
-	VisitTime(ctx *TimeContext) interface{}
 
 	// Visit a parse tree produced by SubstraitTypeParser#intervalYear.
 	VisitIntervalYear(ctx *IntervalYearContext) interface{}

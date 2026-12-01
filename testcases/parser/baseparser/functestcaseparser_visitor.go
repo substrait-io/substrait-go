@@ -109,15 +109,6 @@ type FuncTestCaseParserVisitor interface {
 	// Visit a parse tree produced by FuncTestCaseParser#dateArg.
 	VisitDateArg(ctx *DateArgContext) interface{}
 
-	// Visit a parse tree produced by FuncTestCaseParser#timeArg.
-	VisitTimeArg(ctx *TimeArgContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampArg.
-	VisitTimestampArg(ctx *TimestampArgContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampTzArg.
-	VisitTimestampTzArg(ctx *TimestampTzArgContext) interface{}
-
 	// Visit a parse tree produced by FuncTestCaseParser#intervalYearArg.
 	VisitIntervalYearArg(ctx *IntervalYearArgContext) interface{}
 
@@ -190,17 +181,8 @@ type FuncTestCaseParserVisitor interface {
 	// Visit a parse tree produced by FuncTestCaseParser#binary.
 	VisitBinary(ctx *BinaryContext) interface{}
 
-	// Visit a parse tree produced by FuncTestCaseParser#timestamp.
-	VisitTimestamp(ctx *TimestampContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampTz.
-	VisitTimestampTz(ctx *TimestampTzContext) interface{}
-
 	// Visit a parse tree produced by FuncTestCaseParser#date.
 	VisitDate(ctx *DateContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#time.
-	VisitTime(ctx *TimeContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#intervalYear.
 	VisitIntervalYear(ctx *IntervalYearContext) interface{}
@@ -228,15 +210,6 @@ type FuncTestCaseParserVisitor interface {
 
 	// Visit a parse tree produced by FuncTestCaseParser#dateType.
 	VisitDateType(ctx *DateTypeContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timeType.
-	VisitTimeType(ctx *TimeTypeContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampType.
-	VisitTimestampType(ctx *TimestampTypeContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampTZType.
-	VisitTimestampTZType(ctx *TimestampTZTypeContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#intervalYearType.
 	VisitIntervalYearType(ctx *IntervalYearTypeContext) interface{}

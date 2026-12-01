@@ -34,27 +34,26 @@ func substraittypeParserInit() {
 	staticData.LiteralNames = []string{
 		"", "", "", "", "'IF'", "'THEN'", "'ELSE'", "'FUNC'", "'BOOLEAN'", "'I8'",
 		"'I16'", "'I32'", "'I64'", "'FP32'", "'FP64'", "'STRING'", "'BINARY'",
-		"'TIMESTAMP'", "'TIMESTAMP_TZ'", "'DATE'", "'TIME'", "'INTERVAL_YEAR'",
-		"'INTERVAL_DAY'", "'INTERVAL_COMPOUND'", "'UUID'", "'DECIMAL'", "'PRECISION_TIME'",
-		"'PRECISION_TIMESTAMP'", "'PRECISION_TIMESTAMP_TZ'", "'FIXEDCHAR'",
-		"'VARCHAR'", "'FIXEDBINARY'", "'STRUCT'", "'NSTRUCT'", "'LIST'", "'MAP'",
-		"'U!'", "'BOOL'", "'STR'", "'VBIN'", "'TS'", "'TSTZ'", "'IYEAR'", "'IDAY'",
-		"'ICOMPOUND'", "'DEC'", "'PT'", "'PTS'", "'PTSTZ'", "'FCHAR'", "'VCHAR'",
-		"'FBIN'", "'ANY'", "", "'::'", "'+'", "'-'", "'*'", "'/'", "'%'", "'='",
-		"'!='", "'>='", "'<='", "'>'", "'<'", "'!'", "", "", "'('", "')'", "'['",
-		"']'", "','", "':'", "'?'", "'#'", "'.'", "'AND'", "'OR'", "':='", "'->'",
+		"'DATE'", "'INTERVAL_YEAR'", "'INTERVAL_DAY'", "'INTERVAL_COMPOUND'",
+		"'UUID'", "'DECIMAL'", "'PRECISION_TIME'", "'PRECISION_TIMESTAMP'",
+		"'PRECISION_TIMESTAMP_TZ'", "'FIXEDCHAR'", "'VARCHAR'", "'FIXEDBINARY'",
+		"'STRUCT'", "'NSTRUCT'", "'LIST'", "'MAP'", "'U!'", "'BOOL'", "'STR'",
+		"'VBIN'", "'IYEAR'", "'IDAY'", "'ICOMPOUND'", "'DEC'", "'PT'", "'PTS'",
+		"'PTSTZ'", "'FCHAR'", "'VCHAR'", "'FBIN'", "'ANY'", "", "'::'", "'+'",
+		"'-'", "'*'", "'/'", "'%'", "'='", "'!='", "'>='", "'<='", "'>'", "'<'",
+		"'!'", "", "", "'('", "')'", "'['", "']'", "','", "':'", "'?'", "'#'",
+		"'.'", "'AND'", "'OR'", "':='", "'->'",
 	}
 	staticData.SymbolicNames = []string{
 		"", "LineComment", "BlockComment", "Whitespace", "If", "Then", "Else",
 		"Func", "Boolean", "I8", "I16", "I32", "I64", "FP32", "FP64", "String",
-		"Binary", "Timestamp", "Timestamp_TZ", "Date", "Time", "Interval_Year",
-		"Interval_Day", "Interval_Compound", "UUID", "Decimal", "Precision_Time",
-		"Precision_Timestamp", "Precision_Timestamp_TZ", "FixedChar", "VarChar",
-		"FixedBinary", "Struct", "NStruct", "List", "Map", "UserDefined", "Bool",
-		"Str", "VBin", "Ts", "TsTZ", "IYear", "IDay", "ICompound", "Dec", "PT",
-		"PTs", "PTsTZ", "FChar", "VChar", "FBin", "Any", "AnyVar", "DoubleColon",
-		"Plus", "Minus", "Asterisk", "ForwardSlash", "Percent", "Eq", "Ne",
-		"Gte", "Lte", "Gt", "Lt", "Bang", "OAngleBracket", "CAngleBracket",
+		"Binary", "Date", "Interval_Year", "Interval_Day", "Interval_Compound",
+		"UUID", "Decimal", "Precision_Time", "Precision_Timestamp", "Precision_Timestamp_TZ",
+		"FixedChar", "VarChar", "FixedBinary", "Struct", "NStruct", "List",
+		"Map", "UserDefined", "Bool", "Str", "VBin", "IYear", "IDay", "ICompound",
+		"Dec", "PT", "PTs", "PTsTZ", "FChar", "VChar", "FBin", "Any", "AnyVar",
+		"DoubleColon", "Plus", "Minus", "Asterisk", "ForwardSlash", "Percent",
+		"Eq", "Ne", "Gte", "Lte", "Gt", "Lt", "Bang", "OAngleBracket", "CAngleBracket",
 		"OParen", "CParen", "OBracket", "CBracket", "Comma", "Colon", "QMark",
 		"Hash", "Dot", "And", "Or", "Assign", "Arrow", "Number", "Identifier",
 		"Newline",
@@ -65,152 +64,150 @@ func substraittypeParserInit() {
 	}
 	staticData.PredictionContextCache = antlr.NewPredictionContextCache()
 	staticData.serializedATN = []int32{
-		4, 1, 84, 310, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3, 2, 4, 7,
+		4, 1, 79, 307, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3, 2, 4, 7,
 		4, 2, 5, 7, 5, 2, 6, 7, 6, 2, 7, 7, 7, 2, 8, 7, 8, 1, 0, 1, 0, 1, 0, 1,
 		1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,
-		2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 2, 40, 8, 2, 1, 3, 1, 3, 3, 3, 44,
-		8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 52, 8, 3, 1, 3, 1, 3, 1,
-		3, 1, 3, 1, 3, 1, 3, 3, 3, 60, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3,
-		3, 3, 68, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 78,
-		8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 86, 8, 3, 1, 3, 1, 3, 1,
-		3, 1, 3, 1, 3, 1, 3, 3, 3, 94, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3,
-		3, 3, 102, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 110, 8, 3, 1,
-		3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 118, 8, 3, 1, 3, 1, 3, 1, 3, 1,
-		3, 5, 3, 124, 8, 3, 10, 3, 12, 3, 127, 9, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3,
-		3, 133, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 5, 3, 141, 8, 3, 10,
-		3, 12, 3, 144, 9, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 150, 8, 3, 1, 3, 1,
-		3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 158, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1,
-		3, 1, 3, 1, 3, 1, 3, 3, 3, 168, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1,
-		3, 1, 3, 1, 3, 1, 3, 3, 3, 179, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 5, 3, 185,
-		8, 3, 10, 3, 12, 3, 188, 9, 3, 1, 3, 1, 3, 3, 3, 192, 8, 3, 3, 3, 194,
-		8, 3, 1, 4, 1, 4, 1, 4, 1, 4, 1, 4, 5, 4, 201, 8, 4, 10, 4, 12, 4, 204,
-		9, 4, 1, 4, 1, 4, 3, 4, 208, 8, 4, 1, 5, 1, 5, 1, 5, 3, 5, 213, 8, 5, 1,
-		6, 1, 6, 3, 6, 217, 8, 6, 1, 6, 1, 6, 3, 6, 221, 8, 6, 3, 6, 223, 8, 6,
-		1, 7, 1, 7, 3, 7, 227, 8, 7, 1, 7, 1, 7, 3, 7, 231, 8, 7, 1, 8, 1, 8, 1,
-		8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 4, 8, 242, 8, 8, 11, 8, 12, 8, 243,
-		1, 8, 1, 8, 1, 8, 1, 8, 4, 8, 250, 8, 8, 11, 8, 12, 8, 251, 5, 8, 254,
-		8, 8, 10, 8, 12, 8, 257, 9, 8, 1, 8, 1, 8, 5, 8, 261, 8, 8, 10, 8, 12,
-		8, 264, 9, 8, 1, 8, 1, 8, 1, 8, 1, 8, 3, 8, 270, 8, 8, 1, 8, 1, 8, 1, 8,
-		1, 8, 1, 8, 5, 8, 277, 8, 8, 10, 8, 12, 8, 280, 9, 8, 3, 8, 282, 8, 8,
-		1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 3, 8, 294,
-		8, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 5, 8, 305,
-		8, 8, 10, 8, 12, 8, 308, 9, 8, 1, 8, 0, 1, 16, 9, 0, 2, 4, 6, 8, 10, 12,
-		14, 16, 0, 1, 3, 0, 55, 58, 60, 65, 78, 79, 373, 0, 18, 1, 0, 0, 0, 2,
-		21, 1, 0, 0, 0, 4, 39, 1, 0, 0, 0, 6, 193, 1, 0, 0, 0, 8, 207, 1, 0, 0,
-		0, 10, 212, 1, 0, 0, 0, 12, 222, 1, 0, 0, 0, 14, 230, 1, 0, 0, 0, 16, 293,
-		1, 0, 0, 0, 18, 19, 3, 16, 8, 0, 19, 20, 5, 0, 0, 1, 20, 1, 1, 0, 0, 0,
-		21, 22, 3, 14, 7, 0, 22, 23, 5, 0, 0, 1, 23, 3, 1, 0, 0, 0, 24, 40, 5,
-		8, 0, 0, 25, 40, 5, 9, 0, 0, 26, 40, 5, 10, 0, 0, 27, 40, 5, 11, 0, 0,
-		28, 40, 5, 12, 0, 0, 29, 40, 5, 13, 0, 0, 30, 40, 5, 14, 0, 0, 31, 40,
-		5, 15, 0, 0, 32, 40, 5, 16, 0, 0, 33, 40, 5, 17, 0, 0, 34, 40, 5, 18, 0,
-		0, 35, 40, 5, 19, 0, 0, 36, 40, 5, 20, 0, 0, 37, 40, 5, 21, 0, 0, 38, 40,
-		5, 24, 0, 0, 39, 24, 1, 0, 0, 0, 39, 25, 1, 0, 0, 0, 39, 26, 1, 0, 0, 0,
-		39, 27, 1, 0, 0, 0, 39, 28, 1, 0, 0, 0, 39, 29, 1, 0, 0, 0, 39, 30, 1,
-		0, 0, 0, 39, 31, 1, 0, 0, 0, 39, 32, 1, 0, 0, 0, 39, 33, 1, 0, 0, 0, 39,
-		34, 1, 0, 0, 0, 39, 35, 1, 0, 0, 0, 39, 36, 1, 0, 0, 0, 39, 37, 1, 0, 0,
-		0, 39, 38, 1, 0, 0, 0, 40, 5, 1, 0, 0, 0, 41, 43, 5, 29, 0, 0, 42, 44,
-		5, 75, 0, 0, 43, 42, 1, 0, 0, 0, 43, 44, 1, 0, 0, 0, 44, 45, 1, 0, 0, 0,
-		45, 46, 5, 65, 0, 0, 46, 47, 3, 10, 5, 0, 47, 48, 5, 64, 0, 0, 48, 194,
-		1, 0, 0, 0, 49, 51, 5, 30, 0, 0, 50, 52, 5, 75, 0, 0, 51, 50, 1, 0, 0,
-		0, 51, 52, 1, 0, 0, 0, 52, 53, 1, 0, 0, 0, 53, 54, 5, 65, 0, 0, 54, 55,
-		3, 10, 5, 0, 55, 56, 5, 64, 0, 0, 56, 194, 1, 0, 0, 0, 57, 59, 5, 31, 0,
-		0, 58, 60, 5, 75, 0, 0, 59, 58, 1, 0, 0, 0, 59, 60, 1, 0, 0, 0, 60, 61,
-		1, 0, 0, 0, 61, 62, 5, 65, 0, 0, 62, 63, 3, 10, 5, 0, 63, 64, 5, 64, 0,
-		0, 64, 194, 1, 0, 0, 0, 65, 67, 5, 25, 0, 0, 66, 68, 5, 75, 0, 0, 67, 66,
-		1, 0, 0, 0, 67, 68, 1, 0, 0, 0, 68, 69, 1, 0, 0, 0, 69, 70, 5, 65, 0, 0,
-		70, 71, 3, 10, 5, 0, 71, 72, 5, 73, 0, 0, 72, 73, 3, 10, 5, 0, 73, 74,
-		5, 64, 0, 0, 74, 194, 1, 0, 0, 0, 75, 77, 5, 22, 0, 0, 76, 78, 5, 75, 0,
-		0, 77, 76, 1, 0, 0, 0, 77, 78, 1, 0, 0, 0, 78, 79, 1, 0, 0, 0, 79, 80,
-		5, 65, 0, 0, 80, 81, 3, 10, 5, 0, 81, 82, 5, 64, 0, 0, 82, 194, 1, 0, 0,
-		0, 83, 85, 5, 23, 0, 0, 84, 86, 5, 75, 0, 0, 85, 84, 1, 0, 0, 0, 85, 86,
-		1, 0, 0, 0, 86, 87, 1, 0, 0, 0, 87, 88, 5, 65, 0, 0, 88, 89, 3, 10, 5,
-		0, 89, 90, 5, 64, 0, 0, 90, 194, 1, 0, 0, 0, 91, 93, 5, 26, 0, 0, 92, 94,
-		5, 75, 0, 0, 93, 92, 1, 0, 0, 0, 93, 94, 1, 0, 0, 0, 94, 95, 1, 0, 0, 0,
-		95, 96, 5, 65, 0, 0, 96, 97, 3, 10, 5, 0, 97, 98, 5, 64, 0, 0, 98, 194,
-		1, 0, 0, 0, 99, 101, 5, 27, 0, 0, 100, 102, 5, 75, 0, 0, 101, 100, 1, 0,
-		0, 0, 101, 102, 1, 0, 0, 0, 102, 103, 1, 0, 0, 0, 103, 104, 5, 65, 0, 0,
-		104, 105, 3, 10, 5, 0, 105, 106, 5, 64, 0, 0, 106, 194, 1, 0, 0, 0, 107,
-		109, 5, 28, 0, 0, 108, 110, 5, 75, 0, 0, 109, 108, 1, 0, 0, 0, 109, 110,
-		1, 0, 0, 0, 110, 111, 1, 0, 0, 0, 111, 112, 5, 65, 0, 0, 112, 113, 3, 10,
-		5, 0, 113, 114, 5, 64, 0, 0, 114, 194, 1, 0, 0, 0, 115, 117, 5, 32, 0,
-		0, 116, 118, 5, 75, 0, 0, 117, 116, 1, 0, 0, 0, 117, 118, 1, 0, 0, 0, 118,
-		119, 1, 0, 0, 0, 119, 120, 5, 65, 0, 0, 120, 125, 3, 16, 8, 0, 121, 122,
-		5, 73, 0, 0, 122, 124, 3, 16, 8, 0, 123, 121, 1, 0, 0, 0, 124, 127, 1,
-		0, 0, 0, 125, 123, 1, 0, 0, 0, 125, 126, 1, 0, 0, 0, 126, 128, 1, 0, 0,
-		0, 127, 125, 1, 0, 0, 0, 128, 129, 5, 64, 0, 0, 129, 194, 1, 0, 0, 0, 130,
-		132, 5, 33, 0, 0, 131, 133, 5, 75, 0, 0, 132, 131, 1, 0, 0, 0, 132, 133,
-		1, 0, 0, 0, 133, 134, 1, 0, 0, 0, 134, 135, 5, 65, 0, 0, 135, 136, 5, 83,
-		0, 0, 136, 142, 3, 16, 8, 0, 137, 138, 5, 73, 0, 0, 138, 139, 5, 83, 0,
-		0, 139, 141, 3, 16, 8, 0, 140, 137, 1, 0, 0, 0, 141, 144, 1, 0, 0, 0, 142,
-		140, 1, 0, 0, 0, 142, 143, 1, 0, 0, 0, 143, 145, 1, 0, 0, 0, 144, 142,
-		1, 0, 0, 0, 145, 146, 5, 64, 0, 0, 146, 194, 1, 0, 0, 0, 147, 149, 5, 34,
-		0, 0, 148, 150, 5, 75, 0, 0, 149, 148, 1, 0, 0, 0, 149, 150, 1, 0, 0, 0,
-		150, 151, 1, 0, 0, 0, 151, 152, 5, 65, 0, 0, 152, 153, 3, 16, 8, 0, 153,
-		154, 5, 64, 0, 0, 154, 194, 1, 0, 0, 0, 155, 157, 5, 35, 0, 0, 156, 158,
-		5, 75, 0, 0, 157, 156, 1, 0, 0, 0, 157, 158, 1, 0, 0, 0, 158, 159, 1, 0,
-		0, 0, 159, 160, 5, 65, 0, 0, 160, 161, 3, 16, 8, 0, 161, 162, 5, 73, 0,
-		0, 162, 163, 3, 16, 8, 0, 163, 164, 5, 64, 0, 0, 164, 194, 1, 0, 0, 0,
-		165, 167, 5, 7, 0, 0, 166, 168, 5, 75, 0, 0, 167, 166, 1, 0, 0, 0, 167,
-		168, 1, 0, 0, 0, 168, 169, 1, 0, 0, 0, 169, 170, 5, 65, 0, 0, 170, 171,
-		3, 8, 4, 0, 171, 172, 5, 81, 0, 0, 172, 173, 3, 16, 8, 0, 173, 174, 5,
-		64, 0, 0, 174, 194, 1, 0, 0, 0, 175, 176, 5, 36, 0, 0, 176, 178, 5, 83,
-		0, 0, 177, 179, 5, 75, 0, 0, 178, 177, 1, 0, 0, 0, 178, 179, 1, 0, 0, 0,
-		179, 191, 1, 0, 0, 0, 180, 181, 5, 65, 0, 0, 181, 186, 3, 16, 8, 0, 182,
-		183, 5, 73, 0, 0, 183, 185, 3, 16, 8, 0, 184, 182, 1, 0, 0, 0, 185, 188,
-		1, 0, 0, 0, 186, 184, 1, 0, 0, 0, 186, 187, 1, 0, 0, 0, 187, 189, 1, 0,
-		0, 0, 188, 186, 1, 0, 0, 0, 189, 190, 5, 64, 0, 0, 190, 192, 1, 0, 0, 0,
-		191, 180, 1, 0, 0, 0, 191, 192, 1, 0, 0, 0, 192, 194, 1, 0, 0, 0, 193,
-		41, 1, 0, 0, 0, 193, 49, 1, 0, 0, 0, 193, 57, 1, 0, 0, 0, 193, 65, 1, 0,
-		0, 0, 193, 75, 1, 0, 0, 0, 193, 83, 1, 0, 0, 0, 193, 91, 1, 0, 0, 0, 193,
-		99, 1, 0, 0, 0, 193, 107, 1, 0, 0, 0, 193, 115, 1, 0, 0, 0, 193, 130, 1,
-		0, 0, 0, 193, 147, 1, 0, 0, 0, 193, 155, 1, 0, 0, 0, 193, 165, 1, 0, 0,
-		0, 193, 175, 1, 0, 0, 0, 194, 7, 1, 0, 0, 0, 195, 208, 3, 16, 8, 0, 196,
-		197, 5, 69, 0, 0, 197, 202, 3, 16, 8, 0, 198, 199, 5, 73, 0, 0, 199, 201,
-		3, 16, 8, 0, 200, 198, 1, 0, 0, 0, 201, 204, 1, 0, 0, 0, 202, 200, 1, 0,
-		0, 0, 202, 203, 1, 0, 0, 0, 203, 205, 1, 0, 0, 0, 204, 202, 1, 0, 0, 0,
-		205, 206, 5, 70, 0, 0, 206, 208, 1, 0, 0, 0, 207, 195, 1, 0, 0, 0, 207,
-		196, 1, 0, 0, 0, 208, 9, 1, 0, 0, 0, 209, 213, 5, 82, 0, 0, 210, 213, 5,
-		83, 0, 0, 211, 213, 3, 16, 8, 0, 212, 209, 1, 0, 0, 0, 212, 210, 1, 0,
-		0, 0, 212, 211, 1, 0, 0, 0, 213, 11, 1, 0, 0, 0, 214, 216, 5, 52, 0, 0,
-		215, 217, 5, 75, 0, 0, 216, 215, 1, 0, 0, 0, 216, 217, 1, 0, 0, 0, 217,
-		223, 1, 0, 0, 0, 218, 220, 5, 53, 0, 0, 219, 221, 5, 75, 0, 0, 220, 219,
-		1, 0, 0, 0, 220, 221, 1, 0, 0, 0, 221, 223, 1, 0, 0, 0, 222, 214, 1, 0,
-		0, 0, 222, 218, 1, 0, 0, 0, 223, 13, 1, 0, 0, 0, 224, 226, 3, 4, 2, 0,
-		225, 227, 5, 75, 0, 0, 226, 225, 1, 0, 0, 0, 226, 227, 1, 0, 0, 0, 227,
-		231, 1, 0, 0, 0, 228, 231, 3, 6, 3, 0, 229, 231, 3, 12, 6, 0, 230, 224,
-		1, 0, 0, 0, 230, 228, 1, 0, 0, 0, 230, 229, 1, 0, 0, 0, 231, 15, 1, 0,
-		0, 0, 232, 233, 6, 8, -1, 0, 233, 234, 5, 69, 0, 0, 234, 235, 3, 16, 8,
-		0, 235, 236, 5, 70, 0, 0, 236, 294, 1, 0, 0, 0, 237, 238, 5, 83, 0, 0,
-		238, 239, 5, 60, 0, 0, 239, 241, 3, 16, 8, 0, 240, 242, 5, 84, 0, 0, 241,
-		240, 1, 0, 0, 0, 242, 243, 1, 0, 0, 0, 243, 241, 1, 0, 0, 0, 243, 244,
-		1, 0, 0, 0, 244, 255, 1, 0, 0, 0, 245, 246, 5, 83, 0, 0, 246, 247, 5, 60,
-		0, 0, 247, 249, 3, 16, 8, 0, 248, 250, 5, 84, 0, 0, 249, 248, 1, 0, 0,
-		0, 250, 251, 1, 0, 0, 0, 251, 249, 1, 0, 0, 0, 251, 252, 1, 0, 0, 0, 252,
-		254, 1, 0, 0, 0, 253, 245, 1, 0, 0, 0, 254, 257, 1, 0, 0, 0, 255, 253,
-		1, 0, 0, 0, 255, 256, 1, 0, 0, 0, 256, 258, 1, 0, 0, 0, 257, 255, 1, 0,
-		0, 0, 258, 262, 3, 14, 7, 0, 259, 261, 5, 84, 0, 0, 260, 259, 1, 0, 0,
-		0, 261, 264, 1, 0, 0, 0, 262, 260, 1, 0, 0, 0, 262, 263, 1, 0, 0, 0, 263,
-		294, 1, 0, 0, 0, 264, 262, 1, 0, 0, 0, 265, 294, 3, 14, 7, 0, 266, 294,
-		5, 82, 0, 0, 267, 269, 5, 83, 0, 0, 268, 270, 5, 75, 0, 0, 269, 268, 1,
-		0, 0, 0, 269, 270, 1, 0, 0, 0, 270, 294, 1, 0, 0, 0, 271, 272, 5, 83, 0,
-		0, 272, 281, 5, 69, 0, 0, 273, 278, 3, 16, 8, 0, 274, 275, 5, 73, 0, 0,
-		275, 277, 3, 16, 8, 0, 276, 274, 1, 0, 0, 0, 277, 280, 1, 0, 0, 0, 278,
-		276, 1, 0, 0, 0, 278, 279, 1, 0, 0, 0, 279, 282, 1, 0, 0, 0, 280, 278,
-		1, 0, 0, 0, 281, 273, 1, 0, 0, 0, 281, 282, 1, 0, 0, 0, 282, 283, 1, 0,
-		0, 0, 283, 294, 5, 70, 0, 0, 284, 285, 5, 4, 0, 0, 285, 286, 3, 16, 8,
-		0, 286, 287, 5, 5, 0, 0, 287, 288, 3, 16, 8, 0, 288, 289, 5, 6, 0, 0, 289,
-		290, 3, 16, 8, 3, 290, 294, 1, 0, 0, 0, 291, 292, 5, 66, 0, 0, 292, 294,
-		3, 16, 8, 2, 293, 232, 1, 0, 0, 0, 293, 237, 1, 0, 0, 0, 293, 265, 1, 0,
-		0, 0, 293, 266, 1, 0, 0, 0, 293, 267, 1, 0, 0, 0, 293, 271, 1, 0, 0, 0,
-		293, 284, 1, 0, 0, 0, 293, 291, 1, 0, 0, 0, 294, 306, 1, 0, 0, 0, 295,
-		296, 10, 4, 0, 0, 296, 297, 7, 0, 0, 0, 297, 305, 3, 16, 8, 5, 298, 299,
-		10, 1, 0, 0, 299, 300, 5, 75, 0, 0, 300, 301, 3, 16, 8, 0, 301, 302, 5,
-		74, 0, 0, 302, 303, 3, 16, 8, 2, 303, 305, 1, 0, 0, 0, 304, 295, 1, 0,
-		0, 0, 304, 298, 1, 0, 0, 0, 305, 308, 1, 0, 0, 0, 306, 304, 1, 0, 0, 0,
-		306, 307, 1, 0, 0, 0, 307, 17, 1, 0, 0, 0, 308, 306, 1, 0, 0, 0, 39, 39,
-		43, 51, 59, 67, 77, 85, 93, 101, 109, 117, 125, 132, 142, 149, 157, 167,
-		178, 186, 191, 193, 202, 207, 212, 216, 220, 222, 226, 230, 243, 251, 255,
-		262, 269, 278, 281, 293, 304, 306,
+		2, 1, 2, 1, 2, 3, 2, 37, 8, 2, 1, 3, 1, 3, 3, 3, 41, 8, 3, 1, 3, 1, 3,
+		1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 49, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1,
+		3, 3, 3, 57, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 65, 8, 3,
+		1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 75, 8, 3, 1, 3, 1,
+		3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 83, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3,
+		1, 3, 3, 3, 91, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 99, 8,
+		3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 107, 8, 3, 1, 3, 1, 3, 1,
+		3, 1, 3, 1, 3, 1, 3, 3, 3, 115, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 5, 3, 121,
+		8, 3, 10, 3, 12, 3, 124, 9, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 130, 8, 3,
+		1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 5, 3, 138, 8, 3, 10, 3, 12, 3, 141,
+		9, 3, 1, 3, 1, 3, 1, 3, 1, 3, 3, 3, 147, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3,
+		1, 3, 1, 3, 3, 3, 155, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3,
+		1, 3, 3, 3, 165, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3,
+		1, 3, 3, 3, 176, 8, 3, 1, 3, 1, 3, 1, 3, 1, 3, 5, 3, 182, 8, 3, 10, 3,
+		12, 3, 185, 9, 3, 1, 3, 1, 3, 3, 3, 189, 8, 3, 3, 3, 191, 8, 3, 1, 4, 1,
+		4, 1, 4, 1, 4, 1, 4, 5, 4, 198, 8, 4, 10, 4, 12, 4, 201, 9, 4, 1, 4, 1,
+		4, 3, 4, 205, 8, 4, 1, 5, 1, 5, 1, 5, 3, 5, 210, 8, 5, 1, 6, 1, 6, 3, 6,
+		214, 8, 6, 1, 6, 1, 6, 3, 6, 218, 8, 6, 3, 6, 220, 8, 6, 1, 7, 1, 7, 3,
+		7, 224, 8, 7, 1, 7, 1, 7, 3, 7, 228, 8, 7, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8,
+		1, 8, 1, 8, 1, 8, 1, 8, 4, 8, 239, 8, 8, 11, 8, 12, 8, 240, 1, 8, 1, 8,
+		1, 8, 1, 8, 4, 8, 247, 8, 8, 11, 8, 12, 8, 248, 5, 8, 251, 8, 8, 10, 8,
+		12, 8, 254, 9, 8, 1, 8, 1, 8, 5, 8, 258, 8, 8, 10, 8, 12, 8, 261, 9, 8,
+		1, 8, 1, 8, 1, 8, 1, 8, 3, 8, 267, 8, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8,
+		5, 8, 274, 8, 8, 10, 8, 12, 8, 277, 9, 8, 3, 8, 279, 8, 8, 1, 8, 1, 8,
+		1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 3, 8, 291, 8, 8, 1, 8,
+		1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 1, 8, 5, 8, 302, 8, 8, 10, 8,
+		12, 8, 305, 9, 8, 1, 8, 0, 1, 16, 9, 0, 2, 4, 6, 8, 10, 12, 14, 16, 0,
+		1, 3, 0, 50, 53, 55, 60, 73, 74, 367, 0, 18, 1, 0, 0, 0, 2, 21, 1, 0, 0,
+		0, 4, 36, 1, 0, 0, 0, 6, 190, 1, 0, 0, 0, 8, 204, 1, 0, 0, 0, 10, 209,
+		1, 0, 0, 0, 12, 219, 1, 0, 0, 0, 14, 227, 1, 0, 0, 0, 16, 290, 1, 0, 0,
+		0, 18, 19, 3, 16, 8, 0, 19, 20, 5, 0, 0, 1, 20, 1, 1, 0, 0, 0, 21, 22,
+		3, 14, 7, 0, 22, 23, 5, 0, 0, 1, 23, 3, 1, 0, 0, 0, 24, 37, 5, 8, 0, 0,
+		25, 37, 5, 9, 0, 0, 26, 37, 5, 10, 0, 0, 27, 37, 5, 11, 0, 0, 28, 37, 5,
+		12, 0, 0, 29, 37, 5, 13, 0, 0, 30, 37, 5, 14, 0, 0, 31, 37, 5, 15, 0, 0,
+		32, 37, 5, 16, 0, 0, 33, 37, 5, 17, 0, 0, 34, 37, 5, 18, 0, 0, 35, 37,
+		5, 21, 0, 0, 36, 24, 1, 0, 0, 0, 36, 25, 1, 0, 0, 0, 36, 26, 1, 0, 0, 0,
+		36, 27, 1, 0, 0, 0, 36, 28, 1, 0, 0, 0, 36, 29, 1, 0, 0, 0, 36, 30, 1,
+		0, 0, 0, 36, 31, 1, 0, 0, 0, 36, 32, 1, 0, 0, 0, 36, 33, 1, 0, 0, 0, 36,
+		34, 1, 0, 0, 0, 36, 35, 1, 0, 0, 0, 37, 5, 1, 0, 0, 0, 38, 40, 5, 26, 0,
+		0, 39, 41, 5, 70, 0, 0, 40, 39, 1, 0, 0, 0, 40, 41, 1, 0, 0, 0, 41, 42,
+		1, 0, 0, 0, 42, 43, 5, 60, 0, 0, 43, 44, 3, 10, 5, 0, 44, 45, 5, 59, 0,
+		0, 45, 191, 1, 0, 0, 0, 46, 48, 5, 27, 0, 0, 47, 49, 5, 70, 0, 0, 48, 47,
+		1, 0, 0, 0, 48, 49, 1, 0, 0, 0, 49, 50, 1, 0, 0, 0, 50, 51, 5, 60, 0, 0,
+		51, 52, 3, 10, 5, 0, 52, 53, 5, 59, 0, 0, 53, 191, 1, 0, 0, 0, 54, 56,
+		5, 28, 0, 0, 55, 57, 5, 70, 0, 0, 56, 55, 1, 0, 0, 0, 56, 57, 1, 0, 0,
+		0, 57, 58, 1, 0, 0, 0, 58, 59, 5, 60, 0, 0, 59, 60, 3, 10, 5, 0, 60, 61,
+		5, 59, 0, 0, 61, 191, 1, 0, 0, 0, 62, 64, 5, 22, 0, 0, 63, 65, 5, 70, 0,
+		0, 64, 63, 1, 0, 0, 0, 64, 65, 1, 0, 0, 0, 65, 66, 1, 0, 0, 0, 66, 67,
+		5, 60, 0, 0, 67, 68, 3, 10, 5, 0, 68, 69, 5, 68, 0, 0, 69, 70, 3, 10, 5,
+		0, 70, 71, 5, 59, 0, 0, 71, 191, 1, 0, 0, 0, 72, 74, 5, 19, 0, 0, 73, 75,
+		5, 70, 0, 0, 74, 73, 1, 0, 0, 0, 74, 75, 1, 0, 0, 0, 75, 76, 1, 0, 0, 0,
+		76, 77, 5, 60, 0, 0, 77, 78, 3, 10, 5, 0, 78, 79, 5, 59, 0, 0, 79, 191,
+		1, 0, 0, 0, 80, 82, 5, 20, 0, 0, 81, 83, 5, 70, 0, 0, 82, 81, 1, 0, 0,
+		0, 82, 83, 1, 0, 0, 0, 83, 84, 1, 0, 0, 0, 84, 85, 5, 60, 0, 0, 85, 86,
+		3, 10, 5, 0, 86, 87, 5, 59, 0, 0, 87, 191, 1, 0, 0, 0, 88, 90, 5, 23, 0,
+		0, 89, 91, 5, 70, 0, 0, 90, 89, 1, 0, 0, 0, 90, 91, 1, 0, 0, 0, 91, 92,
+		1, 0, 0, 0, 92, 93, 5, 60, 0, 0, 93, 94, 3, 10, 5, 0, 94, 95, 5, 59, 0,
+		0, 95, 191, 1, 0, 0, 0, 96, 98, 5, 24, 0, 0, 97, 99, 5, 70, 0, 0, 98, 97,
+		1, 0, 0, 0, 98, 99, 1, 0, 0, 0, 99, 100, 1, 0, 0, 0, 100, 101, 5, 60, 0,
+		0, 101, 102, 3, 10, 5, 0, 102, 103, 5, 59, 0, 0, 103, 191, 1, 0, 0, 0,
+		104, 106, 5, 25, 0, 0, 105, 107, 5, 70, 0, 0, 106, 105, 1, 0, 0, 0, 106,
+		107, 1, 0, 0, 0, 107, 108, 1, 0, 0, 0, 108, 109, 5, 60, 0, 0, 109, 110,
+		3, 10, 5, 0, 110, 111, 5, 59, 0, 0, 111, 191, 1, 0, 0, 0, 112, 114, 5,
+		29, 0, 0, 113, 115, 5, 70, 0, 0, 114, 113, 1, 0, 0, 0, 114, 115, 1, 0,
+		0, 0, 115, 116, 1, 0, 0, 0, 116, 117, 5, 60, 0, 0, 117, 122, 3, 16, 8,
+		0, 118, 119, 5, 68, 0, 0, 119, 121, 3, 16, 8, 0, 120, 118, 1, 0, 0, 0,
+		121, 124, 1, 0, 0, 0, 122, 120, 1, 0, 0, 0, 122, 123, 1, 0, 0, 0, 123,
+		125, 1, 0, 0, 0, 124, 122, 1, 0, 0, 0, 125, 126, 5, 59, 0, 0, 126, 191,
+		1, 0, 0, 0, 127, 129, 5, 30, 0, 0, 128, 130, 5, 70, 0, 0, 129, 128, 1,
+		0, 0, 0, 129, 130, 1, 0, 0, 0, 130, 131, 1, 0, 0, 0, 131, 132, 5, 60, 0,
+		0, 132, 133, 5, 78, 0, 0, 133, 139, 3, 16, 8, 0, 134, 135, 5, 68, 0, 0,
+		135, 136, 5, 78, 0, 0, 136, 138, 3, 16, 8, 0, 137, 134, 1, 0, 0, 0, 138,
+		141, 1, 0, 0, 0, 139, 137, 1, 0, 0, 0, 139, 140, 1, 0, 0, 0, 140, 142,
+		1, 0, 0, 0, 141, 139, 1, 0, 0, 0, 142, 143, 5, 59, 0, 0, 143, 191, 1, 0,
+		0, 0, 144, 146, 5, 31, 0, 0, 145, 147, 5, 70, 0, 0, 146, 145, 1, 0, 0,
+		0, 146, 147, 1, 0, 0, 0, 147, 148, 1, 0, 0, 0, 148, 149, 5, 60, 0, 0, 149,
+		150, 3, 16, 8, 0, 150, 151, 5, 59, 0, 0, 151, 191, 1, 0, 0, 0, 152, 154,
+		5, 32, 0, 0, 153, 155, 5, 70, 0, 0, 154, 153, 1, 0, 0, 0, 154, 155, 1,
+		0, 0, 0, 155, 156, 1, 0, 0, 0, 156, 157, 5, 60, 0, 0, 157, 158, 3, 16,
+		8, 0, 158, 159, 5, 68, 0, 0, 159, 160, 3, 16, 8, 0, 160, 161, 5, 59, 0,
+		0, 161, 191, 1, 0, 0, 0, 162, 164, 5, 7, 0, 0, 163, 165, 5, 70, 0, 0, 164,
+		163, 1, 0, 0, 0, 164, 165, 1, 0, 0, 0, 165, 166, 1, 0, 0, 0, 166, 167,
+		5, 60, 0, 0, 167, 168, 3, 8, 4, 0, 168, 169, 5, 76, 0, 0, 169, 170, 3,
+		16, 8, 0, 170, 171, 5, 59, 0, 0, 171, 191, 1, 0, 0, 0, 172, 173, 5, 33,
+		0, 0, 173, 175, 5, 78, 0, 0, 174, 176, 5, 70, 0, 0, 175, 174, 1, 0, 0,
+		0, 175, 176, 1, 0, 0, 0, 176, 188, 1, 0, 0, 0, 177, 178, 5, 60, 0, 0, 178,
+		183, 3, 16, 8, 0, 179, 180, 5, 68, 0, 0, 180, 182, 3, 16, 8, 0, 181, 179,
+		1, 0, 0, 0, 182, 185, 1, 0, 0, 0, 183, 181, 1, 0, 0, 0, 183, 184, 1, 0,
+		0, 0, 184, 186, 1, 0, 0, 0, 185, 183, 1, 0, 0, 0, 186, 187, 5, 59, 0, 0,
+		187, 189, 1, 0, 0, 0, 188, 177, 1, 0, 0, 0, 188, 189, 1, 0, 0, 0, 189,
+		191, 1, 0, 0, 0, 190, 38, 1, 0, 0, 0, 190, 46, 1, 0, 0, 0, 190, 54, 1,
+		0, 0, 0, 190, 62, 1, 0, 0, 0, 190, 72, 1, 0, 0, 0, 190, 80, 1, 0, 0, 0,
+		190, 88, 1, 0, 0, 0, 190, 96, 1, 0, 0, 0, 190, 104, 1, 0, 0, 0, 190, 112,
+		1, 0, 0, 0, 190, 127, 1, 0, 0, 0, 190, 144, 1, 0, 0, 0, 190, 152, 1, 0,
+		0, 0, 190, 162, 1, 0, 0, 0, 190, 172, 1, 0, 0, 0, 191, 7, 1, 0, 0, 0, 192,
+		205, 3, 16, 8, 0, 193, 194, 5, 64, 0, 0, 194, 199, 3, 16, 8, 0, 195, 196,
+		5, 68, 0, 0, 196, 198, 3, 16, 8, 0, 197, 195, 1, 0, 0, 0, 198, 201, 1,
+		0, 0, 0, 199, 197, 1, 0, 0, 0, 199, 200, 1, 0, 0, 0, 200, 202, 1, 0, 0,
+		0, 201, 199, 1, 0, 0, 0, 202, 203, 5, 65, 0, 0, 203, 205, 1, 0, 0, 0, 204,
+		192, 1, 0, 0, 0, 204, 193, 1, 0, 0, 0, 205, 9, 1, 0, 0, 0, 206, 210, 5,
+		77, 0, 0, 207, 210, 5, 78, 0, 0, 208, 210, 3, 16, 8, 0, 209, 206, 1, 0,
+		0, 0, 209, 207, 1, 0, 0, 0, 209, 208, 1, 0, 0, 0, 210, 11, 1, 0, 0, 0,
+		211, 213, 5, 47, 0, 0, 212, 214, 5, 70, 0, 0, 213, 212, 1, 0, 0, 0, 213,
+		214, 1, 0, 0, 0, 214, 220, 1, 0, 0, 0, 215, 217, 5, 48, 0, 0, 216, 218,
+		5, 70, 0, 0, 217, 216, 1, 0, 0, 0, 217, 218, 1, 0, 0, 0, 218, 220, 1, 0,
+		0, 0, 219, 211, 1, 0, 0, 0, 219, 215, 1, 0, 0, 0, 220, 13, 1, 0, 0, 0,
+		221, 223, 3, 4, 2, 0, 222, 224, 5, 70, 0, 0, 223, 222, 1, 0, 0, 0, 223,
+		224, 1, 0, 0, 0, 224, 228, 1, 0, 0, 0, 225, 228, 3, 6, 3, 0, 226, 228,
+		3, 12, 6, 0, 227, 221, 1, 0, 0, 0, 227, 225, 1, 0, 0, 0, 227, 226, 1, 0,
+		0, 0, 228, 15, 1, 0, 0, 0, 229, 230, 6, 8, -1, 0, 230, 231, 5, 64, 0, 0,
+		231, 232, 3, 16, 8, 0, 232, 233, 5, 65, 0, 0, 233, 291, 1, 0, 0, 0, 234,
+		235, 5, 78, 0, 0, 235, 236, 5, 55, 0, 0, 236, 238, 3, 16, 8, 0, 237, 239,
+		5, 79, 0, 0, 238, 237, 1, 0, 0, 0, 239, 240, 1, 0, 0, 0, 240, 238, 1, 0,
+		0, 0, 240, 241, 1, 0, 0, 0, 241, 252, 1, 0, 0, 0, 242, 243, 5, 78, 0, 0,
+		243, 244, 5, 55, 0, 0, 244, 246, 3, 16, 8, 0, 245, 247, 5, 79, 0, 0, 246,
+		245, 1, 0, 0, 0, 247, 248, 1, 0, 0, 0, 248, 246, 1, 0, 0, 0, 248, 249,
+		1, 0, 0, 0, 249, 251, 1, 0, 0, 0, 250, 242, 1, 0, 0, 0, 251, 254, 1, 0,
+		0, 0, 252, 250, 1, 0, 0, 0, 252, 253, 1, 0, 0, 0, 253, 255, 1, 0, 0, 0,
+		254, 252, 1, 0, 0, 0, 255, 259, 3, 14, 7, 0, 256, 258, 5, 79, 0, 0, 257,
+		256, 1, 0, 0, 0, 258, 261, 1, 0, 0, 0, 259, 257, 1, 0, 0, 0, 259, 260,
+		1, 0, 0, 0, 260, 291, 1, 0, 0, 0, 261, 259, 1, 0, 0, 0, 262, 291, 3, 14,
+		7, 0, 263, 291, 5, 77, 0, 0, 264, 266, 5, 78, 0, 0, 265, 267, 5, 70, 0,
+		0, 266, 265, 1, 0, 0, 0, 266, 267, 1, 0, 0, 0, 267, 291, 1, 0, 0, 0, 268,
+		269, 5, 78, 0, 0, 269, 278, 5, 64, 0, 0, 270, 275, 3, 16, 8, 0, 271, 272,
+		5, 68, 0, 0, 272, 274, 3, 16, 8, 0, 273, 271, 1, 0, 0, 0, 274, 277, 1,
+		0, 0, 0, 275, 273, 1, 0, 0, 0, 275, 276, 1, 0, 0, 0, 276, 279, 1, 0, 0,
+		0, 277, 275, 1, 0, 0, 0, 278, 270, 1, 0, 0, 0, 278, 279, 1, 0, 0, 0, 279,
+		280, 1, 0, 0, 0, 280, 291, 5, 65, 0, 0, 281, 282, 5, 4, 0, 0, 282, 283,
+		3, 16, 8, 0, 283, 284, 5, 5, 0, 0, 284, 285, 3, 16, 8, 0, 285, 286, 5,
+		6, 0, 0, 286, 287, 3, 16, 8, 3, 287, 291, 1, 0, 0, 0, 288, 289, 5, 61,
+		0, 0, 289, 291, 3, 16, 8, 2, 290, 229, 1, 0, 0, 0, 290, 234, 1, 0, 0, 0,
+		290, 262, 1, 0, 0, 0, 290, 263, 1, 0, 0, 0, 290, 264, 1, 0, 0, 0, 290,
+		268, 1, 0, 0, 0, 290, 281, 1, 0, 0, 0, 290, 288, 1, 0, 0, 0, 291, 303,
+		1, 0, 0, 0, 292, 293, 10, 4, 0, 0, 293, 294, 7, 0, 0, 0, 294, 302, 3, 16,
+		8, 5, 295, 296, 10, 1, 0, 0, 296, 297, 5, 70, 0, 0, 297, 298, 3, 16, 8,
+		0, 298, 299, 5, 69, 0, 0, 299, 300, 3, 16, 8, 2, 300, 302, 1, 0, 0, 0,
+		301, 292, 1, 0, 0, 0, 301, 295, 1, 0, 0, 0, 302, 305, 1, 0, 0, 0, 303,
+		301, 1, 0, 0, 0, 303, 304, 1, 0, 0, 0, 304, 17, 1, 0, 0, 0, 305, 303, 1,
+		0, 0, 0, 39, 36, 40, 48, 56, 64, 74, 82, 90, 98, 106, 114, 122, 129, 139,
+		146, 154, 164, 175, 183, 188, 190, 199, 204, 209, 213, 217, 219, 223, 227,
+		240, 248, 252, 259, 266, 275, 278, 290, 301, 303,
 	}
 	deserializer := antlr.NewATNDeserializer(nil)
 	staticData.atn = deserializer.Deserialize(staticData.serializedATN)
@@ -265,74 +262,69 @@ const (
 	SubstraitTypeParserFP64                   = 14
 	SubstraitTypeParserString_                = 15
 	SubstraitTypeParserBinary                 = 16
-	SubstraitTypeParserTimestamp              = 17
-	SubstraitTypeParserTimestamp_TZ           = 18
-	SubstraitTypeParserDate                   = 19
-	SubstraitTypeParserTime                   = 20
-	SubstraitTypeParserInterval_Year          = 21
-	SubstraitTypeParserInterval_Day           = 22
-	SubstraitTypeParserInterval_Compound      = 23
-	SubstraitTypeParserUUID                   = 24
-	SubstraitTypeParserDecimal                = 25
-	SubstraitTypeParserPrecision_Time         = 26
-	SubstraitTypeParserPrecision_Timestamp    = 27
-	SubstraitTypeParserPrecision_Timestamp_TZ = 28
-	SubstraitTypeParserFixedChar              = 29
-	SubstraitTypeParserVarChar                = 30
-	SubstraitTypeParserFixedBinary            = 31
-	SubstraitTypeParserStruct                 = 32
-	SubstraitTypeParserNStruct                = 33
-	SubstraitTypeParserList                   = 34
-	SubstraitTypeParserMap                    = 35
-	SubstraitTypeParserUserDefined            = 36
-	SubstraitTypeParserBool                   = 37
-	SubstraitTypeParserStr                    = 38
-	SubstraitTypeParserVBin                   = 39
-	SubstraitTypeParserTs                     = 40
-	SubstraitTypeParserTsTZ                   = 41
-	SubstraitTypeParserIYear                  = 42
-	SubstraitTypeParserIDay                   = 43
-	SubstraitTypeParserICompound              = 44
-	SubstraitTypeParserDec                    = 45
-	SubstraitTypeParserPT                     = 46
-	SubstraitTypeParserPTs                    = 47
-	SubstraitTypeParserPTsTZ                  = 48
-	SubstraitTypeParserFChar                  = 49
-	SubstraitTypeParserVChar                  = 50
-	SubstraitTypeParserFBin                   = 51
-	SubstraitTypeParserAny                    = 52
-	SubstraitTypeParserAnyVar                 = 53
-	SubstraitTypeParserDoubleColon            = 54
-	SubstraitTypeParserPlus                   = 55
-	SubstraitTypeParserMinus                  = 56
-	SubstraitTypeParserAsterisk               = 57
-	SubstraitTypeParserForwardSlash           = 58
-	SubstraitTypeParserPercent                = 59
-	SubstraitTypeParserEq                     = 60
-	SubstraitTypeParserNe                     = 61
-	SubstraitTypeParserGte                    = 62
-	SubstraitTypeParserLte                    = 63
-	SubstraitTypeParserGt                     = 64
-	SubstraitTypeParserLt                     = 65
-	SubstraitTypeParserBang                   = 66
-	SubstraitTypeParserOAngleBracket          = 67
-	SubstraitTypeParserCAngleBracket          = 68
-	SubstraitTypeParserOParen                 = 69
-	SubstraitTypeParserCParen                 = 70
-	SubstraitTypeParserOBracket               = 71
-	SubstraitTypeParserCBracket               = 72
-	SubstraitTypeParserComma                  = 73
-	SubstraitTypeParserColon                  = 74
-	SubstraitTypeParserQMark                  = 75
-	SubstraitTypeParserHash                   = 76
-	SubstraitTypeParserDot                    = 77
-	SubstraitTypeParserAnd                    = 78
-	SubstraitTypeParserOr                     = 79
-	SubstraitTypeParserAssign                 = 80
-	SubstraitTypeParserArrow                  = 81
-	SubstraitTypeParserNumber                 = 82
-	SubstraitTypeParserIdentifier             = 83
-	SubstraitTypeParserNewline                = 84
+	SubstraitTypeParserDate                   = 17
+	SubstraitTypeParserInterval_Year          = 18
+	SubstraitTypeParserInterval_Day           = 19
+	SubstraitTypeParserInterval_Compound      = 20
+	SubstraitTypeParserUUID                   = 21
+	SubstraitTypeParserDecimal                = 22
+	SubstraitTypeParserPrecision_Time         = 23
+	SubstraitTypeParserPrecision_Timestamp    = 24
+	SubstraitTypeParserPrecision_Timestamp_TZ = 25
+	SubstraitTypeParserFixedChar              = 26
+	SubstraitTypeParserVarChar                = 27
+	SubstraitTypeParserFixedBinary            = 28
+	SubstraitTypeParserStruct                 = 29
+	SubstraitTypeParserNStruct                = 30
+	SubstraitTypeParserList                   = 31
+	SubstraitTypeParserMap                    = 32
+	SubstraitTypeParserUserDefined            = 33
+	SubstraitTypeParserBool                   = 34
+	SubstraitTypeParserStr                    = 35
+	SubstraitTypeParserVBin                   = 36
+	SubstraitTypeParserIYear                  = 37
+	SubstraitTypeParserIDay                   = 38
+	SubstraitTypeParserICompound              = 39
+	SubstraitTypeParserDec                    = 40
+	SubstraitTypeParserPT                     = 41
+	SubstraitTypeParserPTs                    = 42
+	SubstraitTypeParserPTsTZ                  = 43
+	SubstraitTypeParserFChar                  = 44
+	SubstraitTypeParserVChar                  = 45
+	SubstraitTypeParserFBin                   = 46
+	SubstraitTypeParserAny                    = 47
+	SubstraitTypeParserAnyVar                 = 48
+	SubstraitTypeParserDoubleColon            = 49
+	SubstraitTypeParserPlus                   = 50
+	SubstraitTypeParserMinus                  = 51
+	SubstraitTypeParserAsterisk               = 52
+	SubstraitTypeParserForwardSlash           = 53
+	SubstraitTypeParserPercent                = 54
+	SubstraitTypeParserEq                     = 55
+	SubstraitTypeParserNe                     = 56
+	SubstraitTypeParserGte                    = 57
+	SubstraitTypeParserLte                    = 58
+	SubstraitTypeParserGt                     = 59
+	SubstraitTypeParserLt                     = 60
+	SubstraitTypeParserBang                   = 61
+	SubstraitTypeParserOAngleBracket          = 62
+	SubstraitTypeParserCAngleBracket          = 63
+	SubstraitTypeParserOParen                 = 64
+	SubstraitTypeParserCParen                 = 65
+	SubstraitTypeParserOBracket               = 66
+	SubstraitTypeParserCBracket               = 67
+	SubstraitTypeParserComma                  = 68
+	SubstraitTypeParserColon                  = 69
+	SubstraitTypeParserQMark                  = 70
+	SubstraitTypeParserHash                   = 71
+	SubstraitTypeParserDot                    = 72
+	SubstraitTypeParserAnd                    = 73
+	SubstraitTypeParserOr                     = 74
+	SubstraitTypeParserAssign                 = 75
+	SubstraitTypeParserArrow                  = 76
+	SubstraitTypeParserNumber                 = 77
+	SubstraitTypeParserIdentifier             = 78
+	SubstraitTypeParserNewline                = 79
 )
 
 // SubstraitTypeParser rules.
@@ -700,6 +692,50 @@ func (s *DateContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
 	}
 }
 
+type BooleanContext struct {
+	ScalarTypeContext
+}
+
+func NewBooleanContext(parser antlr.Parser, ctx antlr.ParserRuleContext) *BooleanContext {
+	var p = new(BooleanContext)
+
+	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
+	p.parser = parser
+	p.CopyAll(ctx.(*ScalarTypeContext))
+
+	return p
+}
+
+func (s *BooleanContext) GetRuleContext() antlr.RuleContext {
+	return s
+}
+
+func (s *BooleanContext) Boolean() antlr.TerminalNode {
+	return s.GetToken(SubstraitTypeParserBoolean, 0)
+}
+
+func (s *BooleanContext) EnterRule(listener antlr.ParseTreeListener) {
+	if listenerT, ok := listener.(SubstraitTypeListener); ok {
+		listenerT.EnterBoolean(s)
+	}
+}
+
+func (s *BooleanContext) ExitRule(listener antlr.ParseTreeListener) {
+	if listenerT, ok := listener.(SubstraitTypeListener); ok {
+		listenerT.ExitBoolean(s)
+	}
+}
+
+func (s *BooleanContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
+	switch t := visitor.(type) {
+	case SubstraitTypeVisitor:
+		return t.VisitBoolean(s)
+
+	default:
+		return t.VisitChildren(s)
+	}
+}
+
 type StringContext struct {
 	ScalarTypeContext
 }
@@ -788,6 +824,94 @@ func (s *I64Context) Accept(visitor antlr.ParseTreeVisitor) interface{} {
 	}
 }
 
+type BinaryContext struct {
+	ScalarTypeContext
+}
+
+func NewBinaryContext(parser antlr.Parser, ctx antlr.ParserRuleContext) *BinaryContext {
+	var p = new(BinaryContext)
+
+	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
+	p.parser = parser
+	p.CopyAll(ctx.(*ScalarTypeContext))
+
+	return p
+}
+
+func (s *BinaryContext) GetRuleContext() antlr.RuleContext {
+	return s
+}
+
+func (s *BinaryContext) Binary() antlr.TerminalNode {
+	return s.GetToken(SubstraitTypeParserBinary, 0)
+}
+
+func (s *BinaryContext) EnterRule(listener antlr.ParseTreeListener) {
+	if listenerT, ok := listener.(SubstraitTypeListener); ok {
+		listenerT.EnterBinary(s)
+	}
+}
+
+func (s *BinaryContext) ExitRule(listener antlr.ParseTreeListener) {
+	if listenerT, ok := listener.(SubstraitTypeListener); ok {
+		listenerT.ExitBinary(s)
+	}
+}
+
+func (s *BinaryContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
+	switch t := visitor.(type) {
+	case SubstraitTypeVisitor:
+		return t.VisitBinary(s)
+
+	default:
+		return t.VisitChildren(s)
+	}
+}
+
+type Fp64Context struct {
+	ScalarTypeContext
+}
+
+func NewFp64Context(parser antlr.Parser, ctx antlr.ParserRuleContext) *Fp64Context {
+	var p = new(Fp64Context)
+
+	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
+	p.parser = parser
+	p.CopyAll(ctx.(*ScalarTypeContext))
+
+	return p
+}
+
+func (s *Fp64Context) GetRuleContext() antlr.RuleContext {
+	return s
+}
+
+func (s *Fp64Context) FP64() antlr.TerminalNode {
+	return s.GetToken(SubstraitTypeParserFP64, 0)
+}
+
+func (s *Fp64Context) EnterRule(listener antlr.ParseTreeListener) {
+	if listenerT, ok := listener.(SubstraitTypeListener); ok {
+		listenerT.EnterFp64(s)
+	}
+}
+
+func (s *Fp64Context) ExitRule(listener antlr.ParseTreeListener) {
+	if listenerT, ok := listener.(SubstraitTypeListener); ok {
+		listenerT.ExitFp64(s)
+	}
+}
+
+func (s *Fp64Context) Accept(visitor antlr.ParseTreeVisitor) interface{} {
+	switch t := visitor.(type) {
+	case SubstraitTypeVisitor:
+		return t.VisitFp64(s)
+
+	default:
+		return t.VisitChildren(s)
+	}
+}
+
 type I32Context struct {
 	ScalarTypeContext
 }
@@ -826,6 +950,50 @@ func (s *I32Context) Accept(visitor antlr.ParseTreeVisitor) interface{} {
 	switch t := visitor.(type) {
 	case SubstraitTypeVisitor:
 		return t.VisitI32(s)
+
+	default:
+		return t.VisitChildren(s)
+	}
+}
+
+type Fp32Context struct {
+	ScalarTypeContext
+}
+
+func NewFp32Context(parser antlr.Parser, ctx antlr.ParserRuleContext) *Fp32Context {
+	var p = new(Fp32Context)
+
+	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
+	p.parser = parser
+	p.CopyAll(ctx.(*ScalarTypeContext))
+
+	return p
+}
+
+func (s *Fp32Context) GetRuleContext() antlr.RuleContext {
+	return s
+}
+
+func (s *Fp32Context) FP32() antlr.TerminalNode {
+	return s.GetToken(SubstraitTypeParserFP32, 0)
+}
+
+func (s *Fp32Context) EnterRule(listener antlr.ParseTreeListener) {
+	if listenerT, ok := listener.(SubstraitTypeListener); ok {
+		listenerT.EnterFp32(s)
+	}
+}
+
+func (s *Fp32Context) ExitRule(listener antlr.ParseTreeListener) {
+	if listenerT, ok := listener.(SubstraitTypeListener); ok {
+		listenerT.ExitFp32(s)
+	}
+}
+
+func (s *Fp32Context) Accept(visitor antlr.ParseTreeVisitor) interface{} {
+	switch t := visitor.(type) {
+	case SubstraitTypeVisitor:
+		return t.VisitFp32(s)
 
 	default:
 		return t.VisitChildren(s)
@@ -1008,318 +1176,10 @@ func (s *I16Context) Accept(visitor antlr.ParseTreeVisitor) interface{} {
 	}
 }
 
-type BooleanContext struct {
-	ScalarTypeContext
-}
-
-func NewBooleanContext(parser antlr.Parser, ctx antlr.ParserRuleContext) *BooleanContext {
-	var p = new(BooleanContext)
-
-	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
-	p.parser = parser
-	p.CopyAll(ctx.(*ScalarTypeContext))
-
-	return p
-}
-
-func (s *BooleanContext) GetRuleContext() antlr.RuleContext {
-	return s
-}
-
-func (s *BooleanContext) Boolean() antlr.TerminalNode {
-	return s.GetToken(SubstraitTypeParserBoolean, 0)
-}
-
-func (s *BooleanContext) EnterRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.EnterBoolean(s)
-	}
-}
-
-func (s *BooleanContext) ExitRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.ExitBoolean(s)
-	}
-}
-
-func (s *BooleanContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
-	switch t := visitor.(type) {
-	case SubstraitTypeVisitor:
-		return t.VisitBoolean(s)
-
-	default:
-		return t.VisitChildren(s)
-	}
-}
-
-type BinaryContext struct {
-	ScalarTypeContext
-}
-
-func NewBinaryContext(parser antlr.Parser, ctx antlr.ParserRuleContext) *BinaryContext {
-	var p = new(BinaryContext)
-
-	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
-	p.parser = parser
-	p.CopyAll(ctx.(*ScalarTypeContext))
-
-	return p
-}
-
-func (s *BinaryContext) GetRuleContext() antlr.RuleContext {
-	return s
-}
-
-func (s *BinaryContext) Binary() antlr.TerminalNode {
-	return s.GetToken(SubstraitTypeParserBinary, 0)
-}
-
-func (s *BinaryContext) EnterRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.EnterBinary(s)
-	}
-}
-
-func (s *BinaryContext) ExitRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.ExitBinary(s)
-	}
-}
-
-func (s *BinaryContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
-	switch t := visitor.(type) {
-	case SubstraitTypeVisitor:
-		return t.VisitBinary(s)
-
-	default:
-		return t.VisitChildren(s)
-	}
-}
-
-type Fp64Context struct {
-	ScalarTypeContext
-}
-
-func NewFp64Context(parser antlr.Parser, ctx antlr.ParserRuleContext) *Fp64Context {
-	var p = new(Fp64Context)
-
-	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
-	p.parser = parser
-	p.CopyAll(ctx.(*ScalarTypeContext))
-
-	return p
-}
-
-func (s *Fp64Context) GetRuleContext() antlr.RuleContext {
-	return s
-}
-
-func (s *Fp64Context) FP64() antlr.TerminalNode {
-	return s.GetToken(SubstraitTypeParserFP64, 0)
-}
-
-func (s *Fp64Context) EnterRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.EnterFp64(s)
-	}
-}
-
-func (s *Fp64Context) ExitRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.ExitFp64(s)
-	}
-}
-
-func (s *Fp64Context) Accept(visitor antlr.ParseTreeVisitor) interface{} {
-	switch t := visitor.(type) {
-	case SubstraitTypeVisitor:
-		return t.VisitFp64(s)
-
-	default:
-		return t.VisitChildren(s)
-	}
-}
-
-type Fp32Context struct {
-	ScalarTypeContext
-}
-
-func NewFp32Context(parser antlr.Parser, ctx antlr.ParserRuleContext) *Fp32Context {
-	var p = new(Fp32Context)
-
-	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
-	p.parser = parser
-	p.CopyAll(ctx.(*ScalarTypeContext))
-
-	return p
-}
-
-func (s *Fp32Context) GetRuleContext() antlr.RuleContext {
-	return s
-}
-
-func (s *Fp32Context) FP32() antlr.TerminalNode {
-	return s.GetToken(SubstraitTypeParserFP32, 0)
-}
-
-func (s *Fp32Context) EnterRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.EnterFp32(s)
-	}
-}
-
-func (s *Fp32Context) ExitRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.ExitFp32(s)
-	}
-}
-
-func (s *Fp32Context) Accept(visitor antlr.ParseTreeVisitor) interface{} {
-	switch t := visitor.(type) {
-	case SubstraitTypeVisitor:
-		return t.VisitFp32(s)
-
-	default:
-		return t.VisitChildren(s)
-	}
-}
-
-type TimeContext struct {
-	ScalarTypeContext
-}
-
-func NewTimeContext(parser antlr.Parser, ctx antlr.ParserRuleContext) *TimeContext {
-	var p = new(TimeContext)
-
-	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
-	p.parser = parser
-	p.CopyAll(ctx.(*ScalarTypeContext))
-
-	return p
-}
-
-func (s *TimeContext) GetRuleContext() antlr.RuleContext {
-	return s
-}
-
-func (s *TimeContext) Time() antlr.TerminalNode {
-	return s.GetToken(SubstraitTypeParserTime, 0)
-}
-
-func (s *TimeContext) EnterRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.EnterTime(s)
-	}
-}
-
-func (s *TimeContext) ExitRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.ExitTime(s)
-	}
-}
-
-func (s *TimeContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
-	switch t := visitor.(type) {
-	case SubstraitTypeVisitor:
-		return t.VisitTime(s)
-
-	default:
-		return t.VisitChildren(s)
-	}
-}
-
-type TimestampContext struct {
-	ScalarTypeContext
-}
-
-func NewTimestampContext(parser antlr.Parser, ctx antlr.ParserRuleContext) *TimestampContext {
-	var p = new(TimestampContext)
-
-	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
-	p.parser = parser
-	p.CopyAll(ctx.(*ScalarTypeContext))
-
-	return p
-}
-
-func (s *TimestampContext) GetRuleContext() antlr.RuleContext {
-	return s
-}
-
-func (s *TimestampContext) Timestamp() antlr.TerminalNode {
-	return s.GetToken(SubstraitTypeParserTimestamp, 0)
-}
-
-func (s *TimestampContext) EnterRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.EnterTimestamp(s)
-	}
-}
-
-func (s *TimestampContext) ExitRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.ExitTimestamp(s)
-	}
-}
-
-func (s *TimestampContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
-	switch t := visitor.(type) {
-	case SubstraitTypeVisitor:
-		return t.VisitTimestamp(s)
-
-	default:
-		return t.VisitChildren(s)
-	}
-}
-
-type TimestampTzContext struct {
-	ScalarTypeContext
-}
-
-func NewTimestampTzContext(parser antlr.Parser, ctx antlr.ParserRuleContext) *TimestampTzContext {
-	var p = new(TimestampTzContext)
-
-	InitEmptyScalarTypeContext(&p.ScalarTypeContext)
-	p.parser = parser
-	p.CopyAll(ctx.(*ScalarTypeContext))
-
-	return p
-}
-
-func (s *TimestampTzContext) GetRuleContext() antlr.RuleContext {
-	return s
-}
-
-func (s *TimestampTzContext) Timestamp_TZ() antlr.TerminalNode {
-	return s.GetToken(SubstraitTypeParserTimestamp_TZ, 0)
-}
-
-func (s *TimestampTzContext) EnterRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.EnterTimestampTz(s)
-	}
-}
-
-func (s *TimestampTzContext) ExitRule(listener antlr.ParseTreeListener) {
-	if listenerT, ok := listener.(SubstraitTypeListener); ok {
-		listenerT.ExitTimestampTz(s)
-	}
-}
-
-func (s *TimestampTzContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
-	switch t := visitor.(type) {
-	case SubstraitTypeVisitor:
-		return t.VisitTimestampTz(s)
-
-	default:
-		return t.VisitChildren(s)
-	}
-}
-
 func (p *SubstraitTypeParser) ScalarType() (localctx IScalarTypeContext) {
 	localctx = NewScalarTypeContext(p, p.GetParserRuleContext(), p.GetState())
 	p.EnterRule(localctx, 4, SubstraitTypeParserRULE_scalarType)
-	p.SetState(39)
+	p.SetState(36)
 	p.GetErrorHandler().Sync(p)
 	if p.HasError() {
 		goto errorExit
@@ -1434,48 +1294,12 @@ func (p *SubstraitTypeParser) ScalarType() (localctx IScalarTypeContext) {
 			}
 		}
 
-	case SubstraitTypeParserTimestamp:
-		localctx = NewTimestampContext(p, localctx)
+	case SubstraitTypeParserDate:
+		localctx = NewDateContext(p, localctx)
 		p.EnterOuterAlt(localctx, 10)
 		{
 			p.SetState(33)
-			p.Match(SubstraitTypeParserTimestamp)
-			if p.HasError() {
-				// Recognition error - abort rule
-				goto errorExit
-			}
-		}
-
-	case SubstraitTypeParserTimestamp_TZ:
-		localctx = NewTimestampTzContext(p, localctx)
-		p.EnterOuterAlt(localctx, 11)
-		{
-			p.SetState(34)
-			p.Match(SubstraitTypeParserTimestamp_TZ)
-			if p.HasError() {
-				// Recognition error - abort rule
-				goto errorExit
-			}
-		}
-
-	case SubstraitTypeParserDate:
-		localctx = NewDateContext(p, localctx)
-		p.EnterOuterAlt(localctx, 12)
-		{
-			p.SetState(35)
 			p.Match(SubstraitTypeParserDate)
-			if p.HasError() {
-				// Recognition error - abort rule
-				goto errorExit
-			}
-		}
-
-	case SubstraitTypeParserTime:
-		localctx = NewTimeContext(p, localctx)
-		p.EnterOuterAlt(localctx, 13)
-		{
-			p.SetState(36)
-			p.Match(SubstraitTypeParserTime)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
@@ -1484,9 +1308,9 @@ func (p *SubstraitTypeParser) ScalarType() (localctx IScalarTypeContext) {
 
 	case SubstraitTypeParserInterval_Year:
 		localctx = NewIntervalYearContext(p, localctx)
-		p.EnterOuterAlt(localctx, 14)
+		p.EnterOuterAlt(localctx, 11)
 		{
-			p.SetState(37)
+			p.SetState(34)
 			p.Match(SubstraitTypeParserInterval_Year)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -1496,9 +1320,9 @@ func (p *SubstraitTypeParser) ScalarType() (localctx IScalarTypeContext) {
 
 	case SubstraitTypeParserUUID:
 		localctx = NewUuidContext(p, localctx)
-		p.EnterOuterAlt(localctx, 15)
+		p.EnterOuterAlt(localctx, 12)
 		{
-			p.SetState(38)
+			p.SetState(35)
 			p.Match(SubstraitTypeParserUUID)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -2999,7 +2823,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 	p.EnterRule(localctx, 6, SubstraitTypeParserRULE_parameterizedType)
 	var _la int
 
-	p.SetState(193)
+	p.SetState(190)
 	p.GetErrorHandler().Sync(p)
 	if p.HasError() {
 		goto errorExit
@@ -3010,14 +2834,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewFixedCharContext(p, localctx)
 		p.EnterOuterAlt(localctx, 1)
 		{
-			p.SetState(41)
+			p.SetState(38)
 			p.Match(SubstraitTypeParserFixedChar)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(43)
+		p.SetState(40)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3026,7 +2850,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(42)
+				p.SetState(39)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3039,7 +2863,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(45)
+			p.SetState(42)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3047,14 +2871,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(46)
+			p.SetState(43)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*FixedCharContext).length = _x
 		}
 		{
-			p.SetState(47)
+			p.SetState(44)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3066,14 +2890,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewVarCharContext(p, localctx)
 		p.EnterOuterAlt(localctx, 2)
 		{
-			p.SetState(49)
+			p.SetState(46)
 			p.Match(SubstraitTypeParserVarChar)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(51)
+		p.SetState(48)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3082,7 +2906,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(50)
+				p.SetState(47)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3095,7 +2919,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(53)
+			p.SetState(50)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3103,14 +2927,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(54)
+			p.SetState(51)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*VarCharContext).length = _x
 		}
 		{
-			p.SetState(55)
+			p.SetState(52)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3122,14 +2946,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewFixedBinaryContext(p, localctx)
 		p.EnterOuterAlt(localctx, 3)
 		{
-			p.SetState(57)
+			p.SetState(54)
 			p.Match(SubstraitTypeParserFixedBinary)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(59)
+		p.SetState(56)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3138,7 +2962,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(58)
+				p.SetState(55)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3151,7 +2975,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(61)
+			p.SetState(58)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3159,14 +2983,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(62)
+			p.SetState(59)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*FixedBinaryContext).length = _x
 		}
 		{
-			p.SetState(63)
+			p.SetState(60)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3178,14 +3002,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewDecimalContext(p, localctx)
 		p.EnterOuterAlt(localctx, 4)
 		{
-			p.SetState(65)
+			p.SetState(62)
 			p.Match(SubstraitTypeParserDecimal)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(67)
+		p.SetState(64)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3194,7 +3018,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(66)
+				p.SetState(63)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3207,7 +3031,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(69)
+			p.SetState(66)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3215,14 +3039,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(70)
+			p.SetState(67)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*DecimalContext).precision = _x
 		}
 		{
-			p.SetState(71)
+			p.SetState(68)
 			p.Match(SubstraitTypeParserComma)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3230,14 +3054,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(72)
+			p.SetState(69)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*DecimalContext).scale = _x
 		}
 		{
-			p.SetState(73)
+			p.SetState(70)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3249,14 +3073,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewPrecisionIntervalDayContext(p, localctx)
 		p.EnterOuterAlt(localctx, 5)
 		{
-			p.SetState(75)
+			p.SetState(72)
 			p.Match(SubstraitTypeParserInterval_Day)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(77)
+		p.SetState(74)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3265,7 +3089,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(76)
+				p.SetState(73)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3278,7 +3102,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(79)
+			p.SetState(76)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3286,14 +3110,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(80)
+			p.SetState(77)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*PrecisionIntervalDayContext).precision = _x
 		}
 		{
-			p.SetState(81)
+			p.SetState(78)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3305,14 +3129,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewPrecisionIntervalCompoundContext(p, localctx)
 		p.EnterOuterAlt(localctx, 6)
 		{
-			p.SetState(83)
+			p.SetState(80)
 			p.Match(SubstraitTypeParserInterval_Compound)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(85)
+		p.SetState(82)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3321,7 +3145,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(84)
+				p.SetState(81)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3334,7 +3158,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(87)
+			p.SetState(84)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3342,14 +3166,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(88)
+			p.SetState(85)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*PrecisionIntervalCompoundContext).precision = _x
 		}
 		{
-			p.SetState(89)
+			p.SetState(86)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3361,14 +3185,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewPrecisionTimeContext(p, localctx)
 		p.EnterOuterAlt(localctx, 7)
 		{
-			p.SetState(91)
+			p.SetState(88)
 			p.Match(SubstraitTypeParserPrecision_Time)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(93)
+		p.SetState(90)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3377,7 +3201,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(92)
+				p.SetState(89)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3390,7 +3214,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(95)
+			p.SetState(92)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3398,14 +3222,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(96)
+			p.SetState(93)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*PrecisionTimeContext).precision = _x
 		}
 		{
-			p.SetState(97)
+			p.SetState(94)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3417,14 +3241,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewPrecisionTimestampContext(p, localctx)
 		p.EnterOuterAlt(localctx, 8)
 		{
-			p.SetState(99)
+			p.SetState(96)
 			p.Match(SubstraitTypeParserPrecision_Timestamp)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(101)
+		p.SetState(98)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3433,7 +3257,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(100)
+				p.SetState(97)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3446,7 +3270,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(103)
+			p.SetState(100)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3454,14 +3278,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(104)
+			p.SetState(101)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*PrecisionTimestampContext).precision = _x
 		}
 		{
-			p.SetState(105)
+			p.SetState(102)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3473,14 +3297,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewPrecisionTimestampTZContext(p, localctx)
 		p.EnterOuterAlt(localctx, 9)
 		{
-			p.SetState(107)
+			p.SetState(104)
 			p.Match(SubstraitTypeParserPrecision_Timestamp_TZ)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(109)
+		p.SetState(106)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3489,7 +3313,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(108)
+				p.SetState(105)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3502,7 +3326,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(111)
+			p.SetState(108)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3510,14 +3334,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(112)
+			p.SetState(109)
 
 			var _x = p.NumericParameter()
 
 			localctx.(*PrecisionTimestampTZContext).precision = _x
 		}
 		{
-			p.SetState(113)
+			p.SetState(110)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3529,14 +3353,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewStructContext(p, localctx)
 		p.EnterOuterAlt(localctx, 10)
 		{
-			p.SetState(115)
+			p.SetState(112)
 			p.Match(SubstraitTypeParserStruct)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(117)
+		p.SetState(114)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3545,7 +3369,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(116)
+				p.SetState(113)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3558,7 +3382,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(119)
+			p.SetState(116)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3566,10 +3390,10 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(120)
+			p.SetState(117)
 			p.expr(0)
 		}
-		p.SetState(125)
+		p.SetState(122)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3578,7 +3402,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		for _la == SubstraitTypeParserComma {
 			{
-				p.SetState(121)
+				p.SetState(118)
 				p.Match(SubstraitTypeParserComma)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -3586,11 +3410,11 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 				}
 			}
 			{
-				p.SetState(122)
+				p.SetState(119)
 				p.expr(0)
 			}
 
-			p.SetState(127)
+			p.SetState(124)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -3598,7 +3422,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			_la = p.GetTokenStream().LA(1)
 		}
 		{
-			p.SetState(128)
+			p.SetState(125)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3610,14 +3434,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewNStructContext(p, localctx)
 		p.EnterOuterAlt(localctx, 11)
 		{
-			p.SetState(130)
+			p.SetState(127)
 			p.Match(SubstraitTypeParserNStruct)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(132)
+		p.SetState(129)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3626,7 +3450,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(131)
+				p.SetState(128)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3639,7 +3463,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(134)
+			p.SetState(131)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3647,7 +3471,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(135)
+			p.SetState(132)
 			p.Match(SubstraitTypeParserIdentifier)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3655,10 +3479,10 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(136)
+			p.SetState(133)
 			p.expr(0)
 		}
-		p.SetState(142)
+		p.SetState(139)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3667,7 +3491,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		for _la == SubstraitTypeParserComma {
 			{
-				p.SetState(137)
+				p.SetState(134)
 				p.Match(SubstraitTypeParserComma)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -3675,7 +3499,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 				}
 			}
 			{
-				p.SetState(138)
+				p.SetState(135)
 				p.Match(SubstraitTypeParserIdentifier)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -3683,11 +3507,11 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 				}
 			}
 			{
-				p.SetState(139)
+				p.SetState(136)
 				p.expr(0)
 			}
 
-			p.SetState(144)
+			p.SetState(141)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -3695,7 +3519,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			_la = p.GetTokenStream().LA(1)
 		}
 		{
-			p.SetState(145)
+			p.SetState(142)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3707,14 +3531,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewListContext(p, localctx)
 		p.EnterOuterAlt(localctx, 12)
 		{
-			p.SetState(147)
+			p.SetState(144)
 			p.Match(SubstraitTypeParserList)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(149)
+		p.SetState(146)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3723,7 +3547,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(148)
+				p.SetState(145)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3736,7 +3560,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(151)
+			p.SetState(148)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3744,11 +3568,11 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(152)
+			p.SetState(149)
 			p.expr(0)
 		}
 		{
-			p.SetState(153)
+			p.SetState(150)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3760,14 +3584,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewMapContext(p, localctx)
 		p.EnterOuterAlt(localctx, 13)
 		{
-			p.SetState(155)
+			p.SetState(152)
 			p.Match(SubstraitTypeParserMap)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(157)
+		p.SetState(154)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3776,7 +3600,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(156)
+				p.SetState(153)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3789,7 +3613,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(159)
+			p.SetState(156)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3797,14 +3621,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(160)
+			p.SetState(157)
 
 			var _x = p.expr(0)
 
 			localctx.(*MapContext).key = _x
 		}
 		{
-			p.SetState(161)
+			p.SetState(158)
 			p.Match(SubstraitTypeParserComma)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3812,14 +3636,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(162)
+			p.SetState(159)
 
 			var _x = p.expr(0)
 
 			localctx.(*MapContext).value = _x
 		}
 		{
-			p.SetState(163)
+			p.SetState(160)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3831,14 +3655,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewFuncContext(p, localctx)
 		p.EnterOuterAlt(localctx, 14)
 		{
-			p.SetState(165)
+			p.SetState(162)
 			p.Match(SubstraitTypeParserFunc)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(167)
+		p.SetState(164)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -3847,7 +3671,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		if _la == SubstraitTypeParserQMark {
 			{
-				p.SetState(166)
+				p.SetState(163)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3860,7 +3684,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 		}
 		{
-			p.SetState(169)
+			p.SetState(166)
 			p.Match(SubstraitTypeParserLt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3868,14 +3692,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(170)
+			p.SetState(167)
 
 			var _x = p.FuncParams()
 
 			localctx.(*FuncContext).params = _x
 		}
 		{
-			p.SetState(171)
+			p.SetState(168)
 			p.Match(SubstraitTypeParserArrow)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3883,14 +3707,14 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(172)
+			p.SetState(169)
 
 			var _x = p.expr(0)
 
 			localctx.(*FuncContext).returnType = _x
 		}
 		{
-			p.SetState(173)
+			p.SetState(170)
 			p.Match(SubstraitTypeParserGt)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3902,7 +3726,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		localctx = NewUserDefinedContext(p, localctx)
 		p.EnterOuterAlt(localctx, 15)
 		{
-			p.SetState(175)
+			p.SetState(172)
 			p.Match(SubstraitTypeParserUserDefined)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -3910,19 +3734,19 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 			}
 		}
 		{
-			p.SetState(176)
+			p.SetState(173)
 			p.Match(SubstraitTypeParserIdentifier)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(178)
+		p.SetState(175)
 		p.GetErrorHandler().Sync(p)
 
 		if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 17, p.GetParserRuleContext()) == 1 {
 			{
-				p.SetState(177)
+				p.SetState(174)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -3936,12 +3760,12 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 		} else if p.HasError() { // JIM
 			goto errorExit
 		}
-		p.SetState(191)
+		p.SetState(188)
 		p.GetErrorHandler().Sync(p)
 
 		if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 19, p.GetParserRuleContext()) == 1 {
 			{
-				p.SetState(180)
+				p.SetState(177)
 				p.Match(SubstraitTypeParserLt)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -3949,10 +3773,10 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 				}
 			}
 			{
-				p.SetState(181)
+				p.SetState(178)
 				p.expr(0)
 			}
-			p.SetState(186)
+			p.SetState(183)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -3961,7 +3785,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 
 			for _la == SubstraitTypeParserComma {
 				{
-					p.SetState(182)
+					p.SetState(179)
 					p.Match(SubstraitTypeParserComma)
 					if p.HasError() {
 						// Recognition error - abort rule
@@ -3969,11 +3793,11 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 					}
 				}
 				{
-					p.SetState(183)
+					p.SetState(180)
 					p.expr(0)
 				}
 
-				p.SetState(188)
+				p.SetState(185)
 				p.GetErrorHandler().Sync(p)
 				if p.HasError() {
 					goto errorExit
@@ -3981,7 +3805,7 @@ func (p *SubstraitTypeParser) ParameterizedType() (localctx IParameterizedTypeCo
 				_la = p.GetTokenStream().LA(1)
 			}
 			{
-				p.SetState(189)
+				p.SetState(186)
 				p.Match(SubstraitTypeParserGt)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -4223,7 +4047,7 @@ func (p *SubstraitTypeParser) FuncParams() (localctx IFuncParamsContext) {
 	p.EnterRule(localctx, 8, SubstraitTypeParserRULE_funcParams)
 	var _la int
 
-	p.SetState(207)
+	p.SetState(204)
 	p.GetErrorHandler().Sync(p)
 	if p.HasError() {
 		goto errorExit
@@ -4234,7 +4058,7 @@ func (p *SubstraitTypeParser) FuncParams() (localctx IFuncParamsContext) {
 		localctx = NewSingleFuncParamContext(p, localctx)
 		p.EnterOuterAlt(localctx, 1)
 		{
-			p.SetState(195)
+			p.SetState(192)
 			p.expr(0)
 		}
 
@@ -4242,7 +4066,7 @@ func (p *SubstraitTypeParser) FuncParams() (localctx IFuncParamsContext) {
 		localctx = NewFuncParamsWithParensContext(p, localctx)
 		p.EnterOuterAlt(localctx, 2)
 		{
-			p.SetState(196)
+			p.SetState(193)
 			p.Match(SubstraitTypeParserOParen)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -4250,10 +4074,10 @@ func (p *SubstraitTypeParser) FuncParams() (localctx IFuncParamsContext) {
 			}
 		}
 		{
-			p.SetState(197)
+			p.SetState(194)
 			p.expr(0)
 		}
-		p.SetState(202)
+		p.SetState(199)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -4262,7 +4086,7 @@ func (p *SubstraitTypeParser) FuncParams() (localctx IFuncParamsContext) {
 
 		for _la == SubstraitTypeParserComma {
 			{
-				p.SetState(198)
+				p.SetState(195)
 				p.Match(SubstraitTypeParserComma)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -4270,11 +4094,11 @@ func (p *SubstraitTypeParser) FuncParams() (localctx IFuncParamsContext) {
 				}
 			}
 			{
-				p.SetState(199)
+				p.SetState(196)
 				p.expr(0)
 			}
 
-			p.SetState(204)
+			p.SetState(201)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -4282,7 +4106,7 @@ func (p *SubstraitTypeParser) FuncParams() (localctx IFuncParamsContext) {
 			_la = p.GetTokenStream().LA(1)
 		}
 		{
-			p.SetState(205)
+			p.SetState(202)
 			p.Match(SubstraitTypeParserCParen)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -4508,7 +4332,7 @@ func (s *NumericExpressionContext) Accept(visitor antlr.ParseTreeVisitor) interf
 func (p *SubstraitTypeParser) NumericParameter() (localctx INumericParameterContext) {
 	localctx = NewNumericParameterContext(p, p.GetParserRuleContext(), p.GetState())
 	p.EnterRule(localctx, 10, SubstraitTypeParserRULE_numericParameter)
-	p.SetState(212)
+	p.SetState(209)
 	p.GetErrorHandler().Sync(p)
 	if p.HasError() {
 		goto errorExit
@@ -4519,7 +4343,7 @@ func (p *SubstraitTypeParser) NumericParameter() (localctx INumericParameterCont
 		localctx = NewNumericLiteralContext(p, localctx)
 		p.EnterOuterAlt(localctx, 1)
 		{
-			p.SetState(209)
+			p.SetState(206)
 			p.Match(SubstraitTypeParserNumber)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -4531,7 +4355,7 @@ func (p *SubstraitTypeParser) NumericParameter() (localctx INumericParameterCont
 		localctx = NewNumericParameterNameContext(p, localctx)
 		p.EnterOuterAlt(localctx, 2)
 		{
-			p.SetState(210)
+			p.SetState(207)
 			p.Match(SubstraitTypeParserIdentifier)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -4543,7 +4367,7 @@ func (p *SubstraitTypeParser) NumericParameter() (localctx INumericParameterCont
 		localctx = NewNumericExpressionContext(p, localctx)
 		p.EnterOuterAlt(localctx, 3)
 		{
-			p.SetState(211)
+			p.SetState(208)
 			p.expr(0)
 		}
 
@@ -4668,7 +4492,7 @@ func (s *AnyTypeContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
 func (p *SubstraitTypeParser) AnyType() (localctx IAnyTypeContext) {
 	localctx = NewAnyTypeContext(p, p.GetParserRuleContext(), p.GetState())
 	p.EnterRule(localctx, 12, SubstraitTypeParserRULE_anyType)
-	p.SetState(222)
+	p.SetState(219)
 	p.GetErrorHandler().Sync(p)
 	if p.HasError() {
 		goto errorExit
@@ -4678,19 +4502,19 @@ func (p *SubstraitTypeParser) AnyType() (localctx IAnyTypeContext) {
 	case SubstraitTypeParserAny:
 		p.EnterOuterAlt(localctx, 1)
 		{
-			p.SetState(214)
+			p.SetState(211)
 			p.Match(SubstraitTypeParserAny)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(216)
+		p.SetState(213)
 		p.GetErrorHandler().Sync(p)
 
 		if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 24, p.GetParserRuleContext()) == 1 {
 			{
-				p.SetState(215)
+				p.SetState(212)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -4708,19 +4532,19 @@ func (p *SubstraitTypeParser) AnyType() (localctx IAnyTypeContext) {
 	case SubstraitTypeParserAnyVar:
 		p.EnterOuterAlt(localctx, 2)
 		{
-			p.SetState(218)
+			p.SetState(215)
 			p.Match(SubstraitTypeParserAnyVar)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(220)
+		p.SetState(217)
 		p.GetErrorHandler().Sync(p)
 
 		if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 25, p.GetParserRuleContext()) == 1 {
 			{
-				p.SetState(219)
+				p.SetState(216)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -4898,25 +4722,25 @@ func (s *TypeDefContext) Accept(visitor antlr.ParseTreeVisitor) interface{} {
 func (p *SubstraitTypeParser) TypeDef() (localctx ITypeDefContext) {
 	localctx = NewTypeDefContext(p, p.GetParserRuleContext(), p.GetState())
 	p.EnterRule(localctx, 14, SubstraitTypeParserRULE_typeDef)
-	p.SetState(230)
+	p.SetState(227)
 	p.GetErrorHandler().Sync(p)
 	if p.HasError() {
 		goto errorExit
 	}
 
 	switch p.GetTokenStream().LA(1) {
-	case SubstraitTypeParserBoolean, SubstraitTypeParserI8, SubstraitTypeParserI16, SubstraitTypeParserI32, SubstraitTypeParserI64, SubstraitTypeParserFP32, SubstraitTypeParserFP64, SubstraitTypeParserString_, SubstraitTypeParserBinary, SubstraitTypeParserTimestamp, SubstraitTypeParserTimestamp_TZ, SubstraitTypeParserDate, SubstraitTypeParserTime, SubstraitTypeParserInterval_Year, SubstraitTypeParserUUID:
+	case SubstraitTypeParserBoolean, SubstraitTypeParserI8, SubstraitTypeParserI16, SubstraitTypeParserI32, SubstraitTypeParserI64, SubstraitTypeParserFP32, SubstraitTypeParserFP64, SubstraitTypeParserString_, SubstraitTypeParserBinary, SubstraitTypeParserDate, SubstraitTypeParserInterval_Year, SubstraitTypeParserUUID:
 		p.EnterOuterAlt(localctx, 1)
 		{
-			p.SetState(224)
+			p.SetState(221)
 			p.ScalarType()
 		}
-		p.SetState(226)
+		p.SetState(223)
 		p.GetErrorHandler().Sync(p)
 
 		if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 27, p.GetParserRuleContext()) == 1 {
 			{
-				p.SetState(225)
+				p.SetState(222)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -4934,14 +4758,14 @@ func (p *SubstraitTypeParser) TypeDef() (localctx ITypeDefContext) {
 	case SubstraitTypeParserFunc, SubstraitTypeParserInterval_Day, SubstraitTypeParserInterval_Compound, SubstraitTypeParserDecimal, SubstraitTypeParserPrecision_Time, SubstraitTypeParserPrecision_Timestamp, SubstraitTypeParserPrecision_Timestamp_TZ, SubstraitTypeParserFixedChar, SubstraitTypeParserVarChar, SubstraitTypeParserFixedBinary, SubstraitTypeParserStruct, SubstraitTypeParserNStruct, SubstraitTypeParserList, SubstraitTypeParserMap, SubstraitTypeParserUserDefined:
 		p.EnterOuterAlt(localctx, 2)
 		{
-			p.SetState(228)
+			p.SetState(225)
 			p.ParameterizedType()
 		}
 
 	case SubstraitTypeParserAny, SubstraitTypeParserAnyVar:
 		p.EnterOuterAlt(localctx, 3)
 		{
-			p.SetState(229)
+			p.SetState(226)
 			p.AnyType()
 		}
 
@@ -5895,7 +5719,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 	var _alt int
 
 	p.EnterOuterAlt(localctx, 1)
-	p.SetState(293)
+	p.SetState(290)
 	p.GetErrorHandler().Sync(p)
 	if p.HasError() {
 		goto errorExit
@@ -5908,7 +5732,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		_prevctx = localctx
 
 		{
-			p.SetState(233)
+			p.SetState(230)
 			p.Match(SubstraitTypeParserOParen)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -5916,11 +5740,11 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			}
 		}
 		{
-			p.SetState(234)
+			p.SetState(231)
 			p.expr(0)
 		}
 		{
-			p.SetState(235)
+			p.SetState(232)
 			p.Match(SubstraitTypeParserCParen)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -5933,7 +5757,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		p.SetParserRuleContext(localctx)
 		_prevctx = localctx
 		{
-			p.SetState(237)
+			p.SetState(234)
 			p.Match(SubstraitTypeParserIdentifier)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -5941,7 +5765,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			}
 		}
 		{
-			p.SetState(238)
+			p.SetState(235)
 			p.Match(SubstraitTypeParserEq)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -5949,10 +5773,10 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			}
 		}
 		{
-			p.SetState(239)
+			p.SetState(236)
 			p.expr(0)
 		}
-		p.SetState(241)
+		p.SetState(238)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -5961,7 +5785,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 
 		for ok := true; ok; ok = _la == SubstraitTypeParserNewline {
 			{
-				p.SetState(240)
+				p.SetState(237)
 				p.Match(SubstraitTypeParserNewline)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -5969,14 +5793,14 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 				}
 			}
 
-			p.SetState(243)
+			p.SetState(240)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
 			}
 			_la = p.GetTokenStream().LA(1)
 		}
-		p.SetState(255)
+		p.SetState(252)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -5985,7 +5809,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 
 		for _la == SubstraitTypeParserIdentifier {
 			{
-				p.SetState(245)
+				p.SetState(242)
 				p.Match(SubstraitTypeParserIdentifier)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -5993,7 +5817,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 				}
 			}
 			{
-				p.SetState(246)
+				p.SetState(243)
 				p.Match(SubstraitTypeParserEq)
 				if p.HasError() {
 					// Recognition error - abort rule
@@ -6001,10 +5825,10 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 				}
 			}
 			{
-				p.SetState(247)
+				p.SetState(244)
 				p.expr(0)
 			}
-			p.SetState(249)
+			p.SetState(246)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -6013,7 +5837,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 
 			for ok := true; ok; ok = _la == SubstraitTypeParserNewline {
 				{
-					p.SetState(248)
+					p.SetState(245)
 					p.Match(SubstraitTypeParserNewline)
 					if p.HasError() {
 						// Recognition error - abort rule
@@ -6021,7 +5845,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 					}
 				}
 
-				p.SetState(251)
+				p.SetState(248)
 				p.GetErrorHandler().Sync(p)
 				if p.HasError() {
 					goto errorExit
@@ -6029,7 +5853,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 				_la = p.GetTokenStream().LA(1)
 			}
 
-			p.SetState(257)
+			p.SetState(254)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -6037,13 +5861,13 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			_la = p.GetTokenStream().LA(1)
 		}
 		{
-			p.SetState(258)
+			p.SetState(255)
 
 			var _x = p.TypeDef()
 
 			localctx.(*MultilineDefinitionContext).finalType = _x
 		}
-		p.SetState(262)
+		p.SetState(259)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
@@ -6055,7 +5879,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		for _alt != 2 && _alt != antlr.ATNInvalidAltNumber {
 			if _alt == 1 {
 				{
-					p.SetState(259)
+					p.SetState(256)
 					p.Match(SubstraitTypeParserNewline)
 					if p.HasError() {
 						// Recognition error - abort rule
@@ -6064,7 +5888,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 				}
 
 			}
-			p.SetState(264)
+			p.SetState(261)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -6080,7 +5904,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		p.SetParserRuleContext(localctx)
 		_prevctx = localctx
 		{
-			p.SetState(265)
+			p.SetState(262)
 			p.TypeDef()
 		}
 
@@ -6089,7 +5913,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		p.SetParserRuleContext(localctx)
 		_prevctx = localctx
 		{
-			p.SetState(266)
+			p.SetState(263)
 			p.Match(SubstraitTypeParserNumber)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -6102,19 +5926,19 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		p.SetParserRuleContext(localctx)
 		_prevctx = localctx
 		{
-			p.SetState(267)
+			p.SetState(264)
 			p.Match(SubstraitTypeParserIdentifier)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(269)
+		p.SetState(266)
 		p.GetErrorHandler().Sync(p)
 
 		if p.GetInterpreter().AdaptivePredict(p.BaseParser, p.GetTokenStream(), 33, p.GetParserRuleContext()) == 1 {
 			{
-				p.SetState(268)
+				p.SetState(265)
 
 				var _m = p.Match(SubstraitTypeParserQMark)
 
@@ -6134,7 +5958,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		p.SetParserRuleContext(localctx)
 		_prevctx = localctx
 		{
-			p.SetState(271)
+			p.SetState(268)
 			p.Match(SubstraitTypeParserIdentifier)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -6142,26 +5966,26 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			}
 		}
 		{
-			p.SetState(272)
+			p.SetState(269)
 			p.Match(SubstraitTypeParserOParen)
 			if p.HasError() {
 				// Recognition error - abort rule
 				goto errorExit
 			}
 		}
-		p.SetState(281)
+		p.SetState(278)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit
 		}
 		_la = p.GetTokenStream().LA(1)
 
-		if ((int64(_la) & ^0x3f) == 0 && ((int64(1)<<_la)&13510936321064848) != 0) || ((int64((_la-66)) & ^0x3f) == 0 && ((int64(1)<<(_la-66))&196617) != 0) {
+		if ((int64(_la) & ^0x3f) == 0 && ((int64(1)<<_la)&2306265238858629008) != 0) || ((int64((_la-64)) & ^0x3f) == 0 && ((int64(1)<<(_la-64))&24577) != 0) {
 			{
-				p.SetState(273)
+				p.SetState(270)
 				p.expr(0)
 			}
-			p.SetState(278)
+			p.SetState(275)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -6170,7 +5994,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 
 			for _la == SubstraitTypeParserComma {
 				{
-					p.SetState(274)
+					p.SetState(271)
 					p.Match(SubstraitTypeParserComma)
 					if p.HasError() {
 						// Recognition error - abort rule
@@ -6178,11 +6002,11 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 					}
 				}
 				{
-					p.SetState(275)
+					p.SetState(272)
 					p.expr(0)
 				}
 
-				p.SetState(280)
+				p.SetState(277)
 				p.GetErrorHandler().Sync(p)
 				if p.HasError() {
 					goto errorExit
@@ -6192,7 +6016,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 
 		}
 		{
-			p.SetState(283)
+			p.SetState(280)
 			p.Match(SubstraitTypeParserCParen)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -6205,7 +6029,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		p.SetParserRuleContext(localctx)
 		_prevctx = localctx
 		{
-			p.SetState(284)
+			p.SetState(281)
 			p.Match(SubstraitTypeParserIf)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -6213,14 +6037,14 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			}
 		}
 		{
-			p.SetState(285)
+			p.SetState(282)
 
 			var _x = p.expr(0)
 
 			localctx.(*IfExprContext).ifExpr = _x
 		}
 		{
-			p.SetState(286)
+			p.SetState(283)
 			p.Match(SubstraitTypeParserThen)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -6228,14 +6052,14 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			}
 		}
 		{
-			p.SetState(287)
+			p.SetState(284)
 
 			var _x = p.expr(0)
 
 			localctx.(*IfExprContext).thenExpr = _x
 		}
 		{
-			p.SetState(288)
+			p.SetState(285)
 			p.Match(SubstraitTypeParserElse)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -6243,7 +6067,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			}
 		}
 		{
-			p.SetState(289)
+			p.SetState(286)
 
 			var _x = p.expr(3)
 
@@ -6256,7 +6080,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		_prevctx = localctx
 
 		{
-			p.SetState(291)
+			p.SetState(288)
 			p.Match(SubstraitTypeParserBang)
 			if p.HasError() {
 				// Recognition error - abort rule
@@ -6265,7 +6089,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		}
 
 		{
-			p.SetState(292)
+			p.SetState(289)
 			p.expr(2)
 		}
 
@@ -6273,7 +6097,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 		goto errorExit
 	}
 	p.GetParserRuleContext().SetStop(p.GetTokenStream().LT(-1))
-	p.SetState(306)
+	p.SetState(303)
 	p.GetErrorHandler().Sync(p)
 	if p.HasError() {
 		goto errorExit
@@ -6288,7 +6112,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 				p.TriggerExitRuleEvent()
 			}
 			_prevctx = localctx
-			p.SetState(304)
+			p.SetState(301)
 			p.GetErrorHandler().Sync(p)
 			if p.HasError() {
 				goto errorExit
@@ -6300,14 +6124,14 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 				localctx.(*BinaryExprContext).left = _prevctx
 
 				p.PushNewRecursionContext(localctx, _startState, SubstraitTypeParserRULE_expr)
-				p.SetState(295)
+				p.SetState(292)
 
 				if !(p.Precpred(p.GetParserRuleContext(), 4)) {
 					p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 4)", ""))
 					goto errorExit
 				}
 				{
-					p.SetState(296)
+					p.SetState(293)
 
 					var _lt = p.GetTokenStream().LT(1)
 
@@ -6315,7 +6139,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 
 					_la = p.GetTokenStream().LA(1)
 
-					if !((int64((_la-55)) & ^0x3f) == 0 && ((int64(1)<<(_la-55))&25167855) != 0) {
+					if !((int64((_la-50)) & ^0x3f) == 0 && ((int64(1)<<(_la-50))&25167855) != 0) {
 						var _ri = p.GetErrorHandler().RecoverInline(p)
 
 						localctx.(*BinaryExprContext).op = _ri
@@ -6325,7 +6149,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 					}
 				}
 				{
-					p.SetState(297)
+					p.SetState(294)
 
 					var _x = p.expr(5)
 
@@ -6337,14 +6161,14 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 				localctx.(*TernaryContext).ifExpr = _prevctx
 
 				p.PushNewRecursionContext(localctx, _startState, SubstraitTypeParserRULE_expr)
-				p.SetState(298)
+				p.SetState(295)
 
 				if !(p.Precpred(p.GetParserRuleContext(), 1)) {
 					p.SetError(antlr.NewFailedPredicateException(p, "p.Precpred(p.GetParserRuleContext(), 1)", ""))
 					goto errorExit
 				}
 				{
-					p.SetState(299)
+					p.SetState(296)
 					p.Match(SubstraitTypeParserQMark)
 					if p.HasError() {
 						// Recognition error - abort rule
@@ -6352,14 +6176,14 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 					}
 				}
 				{
-					p.SetState(300)
+					p.SetState(297)
 
 					var _x = p.expr(0)
 
 					localctx.(*TernaryContext).thenExpr = _x
 				}
 				{
-					p.SetState(301)
+					p.SetState(298)
 					p.Match(SubstraitTypeParserColon)
 					if p.HasError() {
 						// Recognition error - abort rule
@@ -6367,7 +6191,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 					}
 				}
 				{
-					p.SetState(302)
+					p.SetState(299)
 
 					var _x = p.expr(2)
 
@@ -6379,7 +6203,7 @@ func (p *SubstraitTypeParser) expr(_p int) (localctx IExprContext) {
 			}
 
 		}
-		p.SetState(308)
+		p.SetState(305)
 		p.GetErrorHandler().Sync(p)
 		if p.HasError() {
 			goto errorExit

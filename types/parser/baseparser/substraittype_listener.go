@@ -40,17 +40,8 @@ type SubstraitTypeListener interface {
 	// EnterBinary is called when entering the binary production.
 	EnterBinary(c *BinaryContext)
 
-	// EnterTimestamp is called when entering the timestamp production.
-	EnterTimestamp(c *TimestampContext)
-
-	// EnterTimestampTz is called when entering the timestampTz production.
-	EnterTimestampTz(c *TimestampTzContext)
-
 	// EnterDate is called when entering the date production.
 	EnterDate(c *DateContext)
-
-	// EnterTime is called when entering the time production.
-	EnterTime(c *TimeContext)
 
 	// EnterIntervalYear is called when entering the intervalYear production.
 	EnterIntervalYear(c *IntervalYearContext)
@@ -187,17 +178,8 @@ type SubstraitTypeListener interface {
 	// ExitBinary is called when exiting the binary production.
 	ExitBinary(c *BinaryContext)
 
-	// ExitTimestamp is called when exiting the timestamp production.
-	ExitTimestamp(c *TimestampContext)
-
-	// ExitTimestampTz is called when exiting the timestampTz production.
-	ExitTimestampTz(c *TimestampTzContext)
-
 	// ExitDate is called when exiting the date production.
 	ExitDate(c *DateContext)
-
-	// ExitTime is called when exiting the time production.
-	ExitTime(c *TimeContext)
 
 	// ExitIntervalYear is called when exiting the intervalYear production.
 	ExitIntervalYear(c *IntervalYearContext)
