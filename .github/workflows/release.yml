@@ -2,10 +2,10 @@ name: Release
 
 on:
   push:
-    branches: [main, alpha]
+    branches: [main]
   workflow_dispatch:
 
-# Serialize releases within each channel and never cancel an in-progress publication.
+# Never cancel an in-progress publication.
 concurrency:
   group: release-${{ github.ref_name }}
   cancel-in-progress: false
@@ -17,12 +17,12 @@ permissions:
 
 jobs:
   release:
-    if: github.repository == 'substrait-io/substrait-go' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/alpha')
+    if: github.repository == 'substrait-io/substrait-go' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Prepare or publish releases
         uses: googleapis/release-please-action@v4
         with:
-          target-branch: ${{ github.ref_name }}
-          config-file: ${{ github.ref_name == 'alpha' && 'release-please-config-alpha.json' || 'release-please-config.json' }}
-          manifest-file: ${{ github.ref_name == 'alpha' && '.release-please-manifest-alpha.json' || '.release-please-manifest.json' }}
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
