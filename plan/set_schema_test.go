@@ -80,6 +80,14 @@ func TestSetOutputWithUnresolvedFields(t *testing.T) {
 	}
 }
 
+func TestSetWithUndecodedExtensionKeepsPrimaryField(t *testing.T) {
+	required := &types.Int64Type{Nullability: types.NullabilityRequired}
+	extension := plan.NewExtensionLeafRel(plan.NewUndecodedExtension(nil), plan.RelCommon{})
+	rel := plan.NewSetRel([]plan.Rel{setScan(required), extension}, plan.SetOpUnionAll, plan.RelCommon{}, nil)
+
+	assert.Equal(t, []types.Type{required}, rel.RecordType().Types())
+}
+
 func TestSetRemapsDerivedSchema(t *testing.T) {
 	r := &types.Int64Type{Nullability: types.NullabilityRequired}
 	n := &types.Int64Type{Nullability: types.NullabilityNullable}

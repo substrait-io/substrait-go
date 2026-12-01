@@ -1297,7 +1297,8 @@ func (s *SetRel) directOutputSchema() types.RecordType {
 	for column, field := range fields {
 		// Keep the primary field until all input types for this column are known.
 		if slices.ContainsFunc(inputs, func(input types.RecordType) bool {
-			return input.Types()[column] == nil
+			fields := input.Types()
+			return column >= len(fields) || fields[column] == nil
 		}) {
 			continue
 		}
