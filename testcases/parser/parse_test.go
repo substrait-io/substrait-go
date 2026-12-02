@@ -1116,6 +1116,27 @@ func TestAggregateCompactTableInconsistentRowWidths(t *testing.T) {
 	}
 }
 
+func TestAggregateNullInNullableColumn(t *testing.T) {
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_aggregate_generic")
+	tests := []struct {
+		name  string
+		input string
+	}{
+		{name: "compact", input: "((1), (null)) count(col0::i32?) = 1::i64"},
+		{name: "define", input: "DEFINE t1(i32?) = ((1), (null))\ncount(t1.col0) = 1::i64"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			file, err := ParseTestCasesFromString(header + tt.input)
+			require.NoError(t, err)
+			testCase := file.TestCases[0]
+			expectedTypes := []types.Type{&types.Int32Type{Nullability: types.NullabilityNullable}}
+			require.Equal(t, expectedTypes, testCase.ColumnTypes)
+			require.Equal(t, expectedTypes, testCase.GetArgTypes())
+		})
+	}
+}
+
 func TestAggregateNullInRequiredColumn(t *testing.T) {
 	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_aggregate_generic")
 	tests := []struct {

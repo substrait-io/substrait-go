@@ -280,22 +280,19 @@ func (v *TestCaseVisitor) VisitTableData(ctx *baseparser.TableDataContext) inter
 
 func (v *TestCaseVisitor) getColumnsFromRows(ctx antlr.ParserRuleContext, rows [][]expr.Literal, columnTypes []types.Type) ([][]expr.Literal, []types.Type) {
 	columns := make([][]expr.Literal, 0, len(columnTypes))
-	retColumnTypes := make([]types.Type, 0, len(columnTypes))
 	for i, columnType := range columnTypes {
-		newColumnType := columnType
 		column := make([]expr.Literal, 0, len(rows))
 		for _, row := range rows {
 			cell := v.getLiteral(ctx, row[i], columnType)
 			if _, ok := cell.(*expr.NullLiteral); ok {
-				newColumnType = columnType.WithNullability(types.NullabilityNullable)
-				cell = expr.NewNullLiteral(newColumnType)
+				v.validateNullLiteralType(ctx, columnType)
+				cell = expr.NewNullLiteral(columnType)
 			}
 			column = append(column, cell)
 		}
-		retColumnTypes = append(retColumnTypes, newColumnType)
 		columns = append(columns, column)
 	}
-	return columns, retColumnTypes
+	return columns, columnTypes
 }
 
 func (v *TestCaseVisitor) VisitDataColumn(ctx *baseparser.DataColumnContext) interface{} {
