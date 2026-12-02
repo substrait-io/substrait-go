@@ -245,6 +245,18 @@ func TestTypeExpressionPrecedence(t *testing.T) {
 	}
 }
 
+func TestTernaryConditionYAMLRoundTrip(t *testing.T) {
+	original, err := ParseType("result = (a ? b : c) ? 2 : 3\ni32")
+	require.NoError(t, err)
+
+	data, err := yaml.Marshal(&TypeExpression{ValueType: original})
+	require.NoError(t, err)
+
+	var restored TypeExpression
+	require.NoError(t, yaml.Unmarshal(data, &restored))
+	require.Equal(t, original, restored.ValueType)
+}
+
 func TestComparisonBindsBeforeEquality(t *testing.T) {
 	parsed, err := ParseType("result = 1 < 2 = 3 < 4\ni32")
 	require.NoError(t, err)
