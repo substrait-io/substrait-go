@@ -166,6 +166,13 @@ func (v *TestCaseVisitor) VisitCompactAggregateFuncCall(ctx *baseparser.CompactA
 		args = v.Visit(ctx.AggregateFuncArgs()).([]*AggregateArgument)
 	}
 
+	for i, row := range rows {
+		if len(row) != len(rows[0]) {
+			v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("inconsistent row width at row %d: got %d columns, expected %d", i+1, len(row), len(rows[0])))
+			return &TestCase{}
+		}
+	}
+
 	if len(rows) == 0 || len(rows[0]) == 0 {
 		return v.emptyCompactAggregateTestCase(ctx, args)
 	}

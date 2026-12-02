@@ -1106,6 +1106,16 @@ func TestAggregateEmptyCompactTable(t *testing.T) {
 	}
 }
 
+func TestAggregateCompactTableInconsistentRowWidths(t *testing.T) {
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
+	for _, input := range []string{"((), (7))", "((7), ())", "((), (), (7))"} {
+		t.Run(input, func(t *testing.T) {
+			_, err := ParseTestCasesFromString(header + input + " sum(col0::i64) = 0::i64\n")
+			require.ErrorContains(t, err, "inconsistent row width")
+		})
+	}
+}
+
 func TestParseAggregateTemporalColumns(t *testing.T) {
 	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# temporal \n"
 	expected, err := literal.NewPrecisionTimestampFromString(types.PrecisionMicroSeconds, "1991-01-01T01:02:03.456", false)
