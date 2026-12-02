@@ -64,6 +64,20 @@ func makeAggregateTestHeader(version, include string) string {
 	return fmt.Sprintf("### SUBSTRAIT_AGGREGATE_TEST: %s\n### SUBSTRAIT_INCLUDE: %s\n\n", version, include)
 }
 
+func TestParseValidExtensionURN(t *testing.T) {
+	urn := "extension:io.substrait:functions_arithmetic"
+	header := makeHeader("v1.0", urn)
+	file, err := ParseTestCasesFromString(header + "add(1::i32, 2::i32) = 3::i32")
+	require.NoError(t, err)
+	require.Equal(t, urn, file.Header.IncludedURI)
+}
+
+func TestParseInvalidExtensionURN(t *testing.T) {
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic@")
+	_, err := ParseTestCasesFromString(header + "add(1::i32, 2::i32) = 3::i32")
+	require.ErrorContains(t, err, "token recognition error at: '@'")
+}
+
 func TestParseBasicExample(t *testing.T) {
 	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	tests := `#  'Basic examples without any special cases'

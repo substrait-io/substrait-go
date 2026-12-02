@@ -38,6 +38,7 @@ func parseTestCasesFromStream(is *antlr.InputStream, debugStr string) (*TestFile
 	stream := antlr.NewCommonTokenStream(lexer, 0)
 	p := baseparser.NewFuncTestCaseParser(stream)
 	errorListener := util.NewSimpleErrorListener()
+	lexer.AddErrorListener(errorListener)
 	p.AddErrorListener(errorListener)
 	p.GetInterpreter().SetPredictionMode(antlr.PredictionModeSLL)
 
