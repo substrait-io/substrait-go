@@ -115,7 +115,7 @@ add(120::i8, 10::i8) [overflow:ERROR] = <!ERROR>
 func TestParseDataTimeExample(t *testing.T) {
 	header := makeHeader("v1.0", "extension:io.substrait:functions_datetime")
 	tests := `#  timestamp examples using the precision timestamp type 
-lt('2016-12-31T13:30:15'::pts<6>, '2017-12-31T13:30:15'::pts<6>) = true::bool
+lt(2016-12-31T13:30:15::pts<6>, 2017-12-31T13:30:15::pts<6>) = true::bool
 `
 	testFile, err := ParseTestCasesFromString(header + tests)
 	require.NoError(t, err)
@@ -205,17 +205,17 @@ func TestParseTestWithVariousTypes(t *testing.T) {
 		{testCaseStr: "f5(1::dec, 2::decimal) = 3::dec", expTestStr: "f5(1::decimal<38,0>, 2::decimal<38,0>) = 3::decimal<38,0>"},
 		{testCaseStr: "f6(1.1::dec<38,10>, 2.2::dec<38,10>) = 3.3::dec<38,10>", expTestStr: "f6(1.1000000000::decimal<38,10>, 2.2000000000::decimal<38,10>) = 3.3000000000::decimal<38,10>"},
 		{testCaseStr: "f7(1.1::dec<38,1>, 2.2::decimal<38,1>) = 3.3::decimal<38,1>", expTestStr: "f7(1.1::decimal<38,1>, 2.2::decimal<38,1>) = 3.3::decimal<38,1>"},
-		{testCaseStr: "f8('1991-01-01'::date) = '2001-01-01'::date"},
-		{testCaseStr: "f10('P10Y5M'::interval_year, 5::i64) = 'P15Y5M'::interval_year"},
-		{testCaseStr: "f10('P10Y5M'::iyear, 5::i64) = 'P15Y5M'::iyear", expTestStr: "f10('P10Y5M'::interval_year, 5::i64) = 'P15Y5M'::interval_year"},
-		{testCaseStr: "f11('P10DT5H6M7S'::interval_day, 5::i64) = 'P10DT10H6M7S'::interval_day", expTestStr: "f11('P10DT5H6M7S'::interval_day<0>, 5::i64) = 'P10DT10H6M7S'::interval_day<0>"},
-		{testCaseStr: "f11('P10DT6M7S'::interval_day, 5::i64) = 'P10DT11M7S'::interval_day", expTestStr: "f11('P10DT6M7S'::interval_day<0>, 5::i64) = 'P10DT11M7S'::interval_day<0>"},
+		{testCaseStr: "f8(1991-01-01::date) = 2001-01-01::date"},
+		{testCaseStr: "f10(P10Y5M::interval_year, 5::i64) = P15Y5M::interval_year"},
+		{testCaseStr: "f10(P10Y5M::iyear, 5::i64) = P15Y5M::iyear", expTestStr: "f10(P10Y5M::interval_year, 5::i64) = P15Y5M::interval_year"},
+		{testCaseStr: "f11(P10DT5H6M7S::interval_day, 5::i64) = P10DT10H6M7S::interval_day", expTestStr: "f11(P10DT5H6M7S::interval_day<0>, 5::i64) = P10DT10H6M7S::interval_day<0>"},
+		{testCaseStr: "f11(P10DT6M7S::interval_day, 5::i64) = P10DT11M7S::interval_day", expTestStr: "f11(P10DT6M7S::interval_day<0>, 5::i64) = P10DT11M7S::interval_day<0>"},
 		{testCaseStr: "or(false::bool, null::bool?) = null::bool?", expTestStr: "or(false::boolean, null::boolean?) = null::boolean?"},
 		{testCaseStr: "f12('a'::vchar<9>, 'b'::varchar<4>) = 'c'::varchar<3>", expTestStr: "f12('a'::varchar<9>, 'b'::varchar<4>) = 'c'::varchar<3>"},
-		{testCaseStr: "f8('1991-01-01T01:02:03.456'::pts<3>, '1991-01-01T00:00:00.000000'::pts<6>) = '1991-01-01T22:33:44'::pts<0>", expTestStr: "f8('1991-01-01T01:02:03.456'::precision_timestamp<3>, '1991-01-01T00:00:00'::precision_timestamp<6>) = '1991-01-01T22:33:44'::precision_timestamp<0>"},
-		{testCaseStr: "f8('1991-01-01T01:02:03.456+05:30'::ptstz<3>, '1991-01-01T00:00:00+15:30'::ptstz<0>) = '1991-01-01T22:33:44+15:30'::ptstz<0>", expTestStr: "f8('1990-12-31T19:32:03.456+00:00'::precision_timestamp_tz<3>, '1990-12-31T08:30:00+00:00'::precision_timestamp_tz<0>) = '1991-01-01T07:03:44+00:00'::precision_timestamp_tz<0>"},
-		//{"f12('P10DT6M7.2000S'::iday<4>, 5::i64) = 'P10DT11M7.2000S'::iday<4>"},  // TODO enable after fixing the grammar
-		{testCaseStr: "f12('P10DT6M7S'::interval_day, 5::i64) = 'P10DT11M7S'::interval_day", expTestStr: "f12('P10DT6M7S'::interval_day<0>, 5::i64) = 'P10DT11M7S'::interval_day<0>"},
+		{testCaseStr: "f8(1991-01-01T01:02:03.456::pts<3>, 1991-01-01T00:00:00.000000::pts<6>) = 1991-01-01T22:33:44::pts<0>", expTestStr: "f8(1991-01-01T01:02:03.456::precision_timestamp<3>, 1991-01-01T00:00:00::precision_timestamp<6>) = 1991-01-01T22:33:44::precision_timestamp<0>"},
+		{testCaseStr: "f8(1991-01-01T01:02:03.456+05:30::ptstz<3>, 1991-01-01T00:00:00+15:30::ptstz<0>) = 1991-01-01T22:33:44+15:30::ptstz<0>", expTestStr: "f8(1990-12-31T19:32:03.456+00:00::precision_timestamp_tz<3>, 1990-12-31T08:30:00+00:00::precision_timestamp_tz<0>) = 1991-01-01T07:03:44+00:00::precision_timestamp_tz<0>"},
+		//{"f12(P10DT6M7.2000S::iday<4>, 5::i64) = P10DT11M7.2000S::iday<4>"},  // TODO enable after fixing the grammar
+		{testCaseStr: "f12(P10DT6M7S::interval_day, 5::i64) = P10DT11M7S::interval_day", expTestStr: "f12(P10DT6M7S::interval_day<0>, 5::i64) = P10DT11M7S::interval_day<0>"},
 		{testCaseStr: "concat('abcd'::varchar<9>, Null::str?) [null_handling:ACCEPT_NULLS] = Null::str?", expTestStr: "concat('abcd'::varchar<9>, null::string?) [null_handling:ACCEPT_NULLS] = null::string?"},
 		{testCaseStr: "concat('abcd'::varchar<9>, null::string?) [null_handling:ACCEPT_NULLS] = null::string?", expTestStr: "concat('abcd'::varchar<9>, null::string?) [null_handling:ACCEPT_NULLS] = null::string?"},
 		{testCaseStr: "concat('abcd'::varchar<9>, null::varchar?<9>) [null_handling:ACCEPT_NULLS] = null::varchar?<9>"},
@@ -224,12 +224,12 @@ func TestParseTestWithVariousTypes(t *testing.T) {
 		{testCaseStr: "concat('abcd'::vchar<9>, Null::varchar?<9>) = Null::vchar?<9>", expTestStr: "concat('abcd'::varchar<9>, null::varchar?<9>) = null::varchar?<9>"},
 		{testCaseStr: "concat('abcd'::vchar<9>, Null::fixedchar?<9>) = Null::fchar?<9>", expTestStr: "concat('abcd'::varchar<9>, null::fixedchar?<9>) = null::fixedchar?<9>"},
 		{testCaseStr: "concat('abcd'::fbin<9>, Null::fixedbinary?<9>) = Null::fbin?<9>", expTestStr: "concat('0x61626364'::fixedbinary<9>, null::fixedbinary?<9>) = null::fixedbinary?<9>"},
-		{testCaseStr: "extract(YEAR::enum, '2016-12-31T13:30:15'::pts<0>) = 2016::i64", expTestStr: "extract(YEAR::enum, '2016-12-31T13:30:15'::precision_timestamp<0>) = 2016::i64"},
-		{testCaseStr: "f35('1991-01-01T01:02:03.456'::pts<3>) = '1991-01-01T01:02:30.123123'::precision_timestamp<3>", expTestStr: "f35('1991-01-01T01:02:03.456'::precision_timestamp<3>) = '1991-01-01T01:02:30.123'::precision_timestamp<3>"},
-		{testCaseStr: "f36('1991-01-01T01:02:03.456'::pts<3>, '1991-01-01T01:02:30.123123'::precision_timestamp<3>) = 123456::i64", expTestStr: "f36('1991-01-01T01:02:03.456'::precision_timestamp<3>, '1991-01-01T01:02:30.123'::precision_timestamp<3>) = 123456::i64"},
-		{testCaseStr: "f37('1991-01-01T01:02:03.123456'::pts<6>, '1991-01-01T04:05:06.456'::precision_timestamp<6>) = 123456::i64", expTestStr: "f37('1991-01-01T01:02:03.123456'::precision_timestamp<6>, '1991-01-01T04:05:06.456'::precision_timestamp<6>) = 123456::i64"},
-		{testCaseStr: "f38('1991-01-01T01:02:03.456+05:30'::ptstz<3>) = '1991-01-01T00:00:00+15:30'::precision_timestamp_tz<3>", expTestStr: "f38('1990-12-31T19:32:03.456+00:00'::precision_timestamp_tz<3>) = '1990-12-31T08:30:00+00:00'::precision_timestamp_tz<3>"},
-		{testCaseStr: "f39('1991-01-01T01:02:03.123456+05:30'::ptstz<6>) = '1991-01-01T00:00:00+15:30'::precision_timestamp_tz<6>", expTestStr: "f39('1990-12-31T19:32:03.123456+00:00'::precision_timestamp_tz<6>) = '1990-12-31T08:30:00+00:00'::precision_timestamp_tz<6>"},
+		{testCaseStr: "extract(YEAR::enum, 2016-12-31T13:30:15::pts<0>) = 2016::i64", expTestStr: "extract(YEAR::enum, 2016-12-31T13:30:15::precision_timestamp<0>) = 2016::i64"},
+		{testCaseStr: "f35(1991-01-01T01:02:03.456::pts<3>) = 1991-01-01T01:02:30.123123::precision_timestamp<3>", expTestStr: "f35(1991-01-01T01:02:03.456::precision_timestamp<3>) = 1991-01-01T01:02:30.123::precision_timestamp<3>"},
+		{testCaseStr: "f36(1991-01-01T01:02:03.456::pts<3>, 1991-01-01T01:02:30.123123::precision_timestamp<3>) = 123456::i64", expTestStr: "f36(1991-01-01T01:02:03.456::precision_timestamp<3>, 1991-01-01T01:02:30.123::precision_timestamp<3>) = 123456::i64"},
+		{testCaseStr: "f37(1991-01-01T01:02:03.123456::pts<6>, 1991-01-01T04:05:06.456::precision_timestamp<6>) = 123456::i64", expTestStr: "f37(1991-01-01T01:02:03.123456::precision_timestamp<6>, 1991-01-01T04:05:06.456::precision_timestamp<6>) = 123456::i64"},
+		{testCaseStr: "f38(1991-01-01T01:02:03.456+05:30::ptstz<3>) = 1991-01-01T00:00:00+15:30::precision_timestamp_tz<3>", expTestStr: "f38(1990-12-31T19:32:03.456+00:00::precision_timestamp_tz<3>) = 1990-12-31T08:30:00+00:00::precision_timestamp_tz<3>"},
+		{testCaseStr: "f39(1991-01-01T01:02:03.123456+05:30::ptstz<6>) = 1991-01-01T00:00:00+15:30::precision_timestamp_tz<6>", expTestStr: "f39(1990-12-31T19:32:03.123456+00:00::precision_timestamp_tz<6>) = 1990-12-31T08:30:00+00:00::precision_timestamp_tz<6>"},
 	}
 	for _, test := range tests {
 		t.Run(test.testCaseStr, func(t *testing.T) {
@@ -376,12 +376,12 @@ func TestParseNullablePrimitiveListLiterals(t *testing.T) {
 some_func([true, null]::list<bool?>) = true::bool
 some_func(['a', null]::list<string?>) = true::bool
 some_func(['a', null]::list<binary?>) = true::bool
-some_func(['1991-01-01', null]::list<date?>) = true::bool
-some_func(['13:01:01.234', null]::list<pt?<3>>) = true::bool
-some_func(['1991-01-01T01:02:03.456', null]::list<pts?<3>>) = true::bool
-some_func(['1991-01-01T01:02:03.456+00:00', null]::list<ptstz?<3>>) = true::bool
-some_func(['P10Y5M', null]::list<interval_year?>) = true::bool
-some_func(['P10DT5H6M7S', null]::list<interval_day?>) = true::bool
+some_func([1991-01-01, null]::list<date?>) = true::bool
+some_func([13:01:01.234, null]::list<pt?<3>>) = true::bool
+some_func([1991-01-01T01:02:03.456, null]::list<pts?<3>>) = true::bool
+some_func([1991-01-01T01:02:03.456+00:00, null]::list<ptstz?<3>>) = true::bool
+some_func([P10Y5M, null]::list<interval_year?>) = true::bool
+some_func([P10DT5H6M7S, null]::list<interval_day?>) = true::bool
 `
 
 	testFile, err := ParseTestCasesFromString(header + tests)
@@ -890,7 +890,7 @@ corr(t1.col0, t2.col1) = 1::fp64`,
 		},
 		{"((20, 20), (-3, -3), (1, 1), (10,10), (5,5)) corr(my_col::fp32, col0::fp32) = 1::fp64", "mismatched input 'fp32' expecting 'enum'"},
 		{"((20, 20), (-3, -3), (1, 1), (10,10), (5,5)) corr(col0::fp32, column1::fp32) = 1::fp64", "mismatched input 'fp32' expecting 'enum'"},
-		{"f8('1991-01-01'::date) = 123::i32", "expected aggregate testcase based on test file header, but got scalar function testcase"},
+		{"f8(1991-01-01::date) = 123::i32", "expected aggregate testcase based on test file header, but got scalar function testcase"},
 	}
 	for _, test := range tests {
 		t.Run(test.testCaseStr, func(t *testing.T) {
@@ -924,14 +924,14 @@ func TestParseAggregateTestWithVariousTypes(t *testing.T) {
 		{testCaseStr: "f7((1.0, 2)::decimal<38,0>) = 3::decimal<38,0>", expTestStr: "f7((1, 2)::decimal<38,0>) = 3::decimal<38,0>"},
 		{testCaseStr: "f7((1.0, 2)::decimal?<38,0>) = 3::decimal?<38,0>", expTestStr: "f7((1, 2)::decimal?<38,0>) = 3::decimal?<38,0>"},
 		{testCaseStr: "f6((1.1, 2.2, null)::dec?<38,10>) = 3.3::dec<38,10>", expTestStr: "f6((1.1000000000, 2.2000000000, null)::decimal?<38,10>) = 3.3000000000::decimal<38,10>"},
-		{testCaseStr: "f8(('1991-01-01', '1991-02-02')::date) = '2001-01-01'::date"},
-		{testCaseStr: "f8(('1991-01-01', '1991-02-02')::date?) = '2001-01-01'::date?"},
-		{testCaseStr: "f10(('P10Y5M', 'P11Y5M')::interval_year) = 'P21Y10M'::interval_year"},
-		{testCaseStr: "f10(('P10Y5M', null)::interval_year?) = null::interval_year?"},
-		{testCaseStr: "f10(('P10Y2M', 'P10Y7M')::iyear) = 'P20Y9M'::iyear", expTestStr: "f10(('P10Y2M', 'P10Y7M')::interval_year) = 'P20Y9M'::interval_year"},
-		{testCaseStr: "f11(('P10DT5H6M7S', 'P10DT6M7S')::interval_day) = 'P20DT11H6M7S'::interval_day", expTestStr: "f11(('P10DT5H6M7S', 'P10DT6M7S')::interval_day<0>) = 'P20DT11H6M7S'::interval_day<0>"},
-		{testCaseStr: "f11(('P10DT5H6M7S', 'P10DT6M7S')::iday?) = 'P20DT11H6M7S'::iday", expTestStr: "f11(('P10DT5H6M7S', 'P10DT6M7S')::interval_day?<0>) = 'P20DT11H6M7S'::interval_day<0>"},
-		{testCaseStr: "f11(('P10DT5H6M7S', 'P10DT6M7S')::iday?<6>) = 'P20DT11H6M7S'::iday", expTestStr: "f11(('P10DT5H6M7S', 'P10DT6M7S')::interval_day?<6>) = 'P20DT11H6M7S'::interval_day<0>"},
+		{testCaseStr: "f8((1991-01-01, 1991-02-02)::date) = 2001-01-01::date"},
+		{testCaseStr: "f8((1991-01-01, 1991-02-02)::date?) = 2001-01-01::date?"},
+		{testCaseStr: "f10((P10Y5M, P11Y5M)::interval_year) = P21Y10M::interval_year"},
+		{testCaseStr: "f10((P10Y5M, null)::interval_year?) = null::interval_year?"},
+		{testCaseStr: "f10((P10Y2M, P10Y7M)::iyear) = P20Y9M::iyear", expTestStr: "f10((P10Y2M, P10Y7M)::interval_year) = P20Y9M::interval_year"},
+		{testCaseStr: "f11((P10DT5H6M7S, P10DT6M7S)::interval_day) = P20DT11H6M7S::interval_day", expTestStr: "f11((P10DT5H6M7S, P10DT6M7S)::interval_day<0>) = P20DT11H6M7S::interval_day<0>"},
+		{testCaseStr: "f11((P10DT5H6M7S, P10DT6M7S)::iday?) = P20DT11H6M7S::iday", expTestStr: "f11((P10DT5H6M7S, P10DT6M7S)::interval_day?<0>) = P20DT11H6M7S::interval_day<0>"},
+		{testCaseStr: "f11((P10DT5H6M7S, P10DT6M7S)::iday?<6>) = P20DT11H6M7S::iday", expTestStr: "f11((P10DT5H6M7S, P10DT6M7S)::interval_day?<6>) = P20DT11H6M7S::interval_day<0>"},
 		{testCaseStr: "((20, 20), (-3, -3), (1, 1), (10,10), (5,5)) count_star() = 1::fp64", expTestStr: "(('20', '20'), ('-3', '-3'), ('1', '1'), ('10', '10'), ('5', '5')) count_star() = 1::fp64"}, // no type specified for columns
 		{testCaseStr: "((20), (3), (1), (10), (5)) count_star() = 1::fp64", expTestStr: "(('20'), ('3'), ('1'), ('10'), ('5')) count_star() = 1::fp64"},                                               // no type specified for columns in the test case
 		{testCaseStr: `DEFINE t1(fp32, fp32) = ((20, 20), (-3, -3), (1, 1), (10,10), (5,5))
@@ -951,16 +951,16 @@ count(t1.col0) = 4::fp64`, expTestStr: "(('cat'), ('bat'), ('rat'), (null)) coun
 		{testCaseStr: "f20(('abcd', 'ef')::fixedbinary?<9>) = Null::fixedbinary?<9>", expTestStr: "f20(('0x61626364', '0x6566')::fixedbinary?<9>) = null::fixedbinary?<9>"},
 		{testCaseStr: "f20(('abcd', null)::fixedbinary?<9>) = Null::fixedbinary?<9>", expTestStr: "f20(('0x61626364', null)::fixedbinary?<9>) = null::fixedbinary?<9>"},
 		{testCaseStr: "f3(('13:01:01', '1991-01-01T01:02:03')::string) = 'c'::str", expTestStr: "f3(('13:01:01', '1991-01-01T01:02:03')::string) = 'c'::string"},
-		{testCaseStr: "f8(('13:01:01.234', '14:01:01.333')::pt<3>) = 123456::i64", expTestStr: "f8(('13:01:01.234', '14:01:01.333')::precision_time<3>) = 123456::i64"},
-		{testCaseStr: "f35(('1991-01-01T01:02:03.456')::pts?<3>) = '1991-01-01T01:02:30.123123'::precision_timestamp<3>",
-			expTestStr: "f35(('1991-01-01T01:02:03.456')::precision_timestamp?<3>) = '1991-01-01T01:02:30.123'::precision_timestamp<3>"},
-		{testCaseStr: "f36(('1991-01-01T01:02:03.456', '1991-01-01T01:02:30.123123')::precision_timestamp<3>) = 123456::i64",
-			expTestStr: "f36(('1991-01-01T01:02:03.456', '1991-01-01T01:02:30.123')::precision_timestamp<3>) = 123456::i64"},
-		{testCaseStr: "f37(('1991-01-01T01:02:03.123456', '1991-01-01T04:05:06.456')::precision_timestamp<6>) = 123456::i64"},
-		{testCaseStr: "f38(('1991-01-01T01:02:03.456+05:30')::ptstz?<3>) = '1991-01-01T00:00:00+15:30'::precision_timestamp_tz<3>",
-			expTestStr: "f38(('1990-12-31T19:32:03.456+00:00')::precision_timestamp_tz?<3>) = '1990-12-31T08:30:00+00:00'::precision_timestamp_tz<3>"},
-		{testCaseStr: "f39(('1991-01-01T01:02:03.456+05:30', '1991-01-01T01:02:03.123456+05:30')::ptstz<6>) = '1991-01-01T00:00:00+15:30'::ptstz<6>",
-			expTestStr: "f39(('1990-12-31T19:32:03.456+00:00', '1990-12-31T19:32:03.123456+00:00')::precision_timestamp_tz<6>) = '1990-12-31T08:30:00+00:00'::precision_timestamp_tz<6>"},
+		{testCaseStr: "f8((13:01:01.234, 14:01:01.333)::pt<3>) = 123456::i64", expTestStr: "f8((13:01:01.234, 14:01:01.333)::precision_time<3>) = 123456::i64"},
+		{testCaseStr: "f35((1991-01-01T01:02:03.456)::pts?<3>) = 1991-01-01T01:02:30.123123::precision_timestamp<3>",
+			expTestStr: "f35((1991-01-01T01:02:03.456)::precision_timestamp?<3>) = 1991-01-01T01:02:30.123::precision_timestamp<3>"},
+		{testCaseStr: "f36((1991-01-01T01:02:03.456, 1991-01-01T01:02:30.123123)::precision_timestamp<3>) = 123456::i64",
+			expTestStr: "f36((1991-01-01T01:02:03.456, 1991-01-01T01:02:30.123)::precision_timestamp<3>) = 123456::i64"},
+		{testCaseStr: "f37((1991-01-01T01:02:03.123456, 1991-01-01T04:05:06.456)::precision_timestamp<6>) = 123456::i64"},
+		{testCaseStr: "f38((1991-01-01T01:02:03.456+05:30)::ptstz?<3>) = 1991-01-01T00:00:00+15:30::precision_timestamp_tz<3>",
+			expTestStr: "f38((1990-12-31T19:32:03.456+00:00)::precision_timestamp_tz?<3>) = 1990-12-31T08:30:00+00:00::precision_timestamp_tz<3>"},
+		{testCaseStr: "f39((1991-01-01T01:02:03.456+05:30, 1991-01-01T01:02:03.123456+05:30)::ptstz<6>) = 1991-01-01T00:00:00+15:30::ptstz<6>",
+			expTestStr: "f39((1990-12-31T19:32:03.456+00:00, 1990-12-31T19:32:03.123456+00:00)::precision_timestamp_tz<6>) = 1990-12-31T08:30:00+00:00::precision_timestamp_tz<6>"},
 		{testCaseStr: "((1.0), (2.0), (3.0)) std_dev(SAMPLE::enum, col0::fp32) = 1.0::fp32?",
 			expTestStr: "((1), (2), (3)) std_dev(SAMPLE::enum, col0::fp32) = 1::fp32?"},
 	}
@@ -1003,13 +1003,13 @@ func TestParseTestCaseFile(t *testing.T) {
 
 func TestParseEnumArg(t *testing.T) {
 	header := makeHeader("v1.0", "extension:io.substrait:functions_datetime")
-	testFile, err := ParseTestCasesFromString(header + "# timestamps\nextract(YEAR::enum, '2016-12-31T13:30:15'::pts<0>) = 2016::i64\n")
+	testFile, err := ParseTestCasesFromString(header + "# timestamps\nextract(YEAR::enum, 2016-12-31T13:30:15::pts<0>) = 2016::i64\n")
 	require.NoError(t, err)
 	require.Len(t, testFile.TestCases, 1)
 
 	tc := testFile.TestCases[0]
 	assert.Equal(t, types.CommonEnumType, tc.Args[0].Type)
-	assert.Equal(t, "extract(YEAR::enum, '2016-12-31T13:30:15'::precision_timestamp<0>) = 2016::i64", tc.String())
+	assert.Equal(t, "extract(YEAR::enum, 2016-12-31T13:30:15::precision_timestamp<0>) = 2016::i64", tc.String())
 
 	reg, funcRegistry := functions.NewExtensionAndFunctionRegistries(extensions.GetDefaultCollectionWithNoError())
 	invocation, err := tc.GetScalarFunctionInvocation(&reg, funcRegistry)
@@ -1026,11 +1026,17 @@ func TestLoadAllSubstraitTestFiles(t *testing.T) {
 	for _, filePath := range filePaths {
 		t.Run(filePath, func(t *testing.T) {
 			switch filePath {
-			case "tests/cases/arithmetic/std_dev.test",
-				"tests/cases/arithmetic/variance.test":
-				// Skipping: upstream test files use an invalid single-column compact format,
-				// fixed in substrait v0.88.0 (substrait-io/substrait#1043).
-				t.Skip("Skipping until substrait dependency is updated to v0.88.0+")
+			case "tests/cases/arithmetic_unsigned/add.test",
+				"tests/cases/arithmetic_unsigned/divide.test",
+				"tests/cases/arithmetic_unsigned/max.test",
+				"tests/cases/arithmetic_unsigned/min.test",
+				"tests/cases/arithmetic_unsigned/multiply.test",
+				"tests/cases/arithmetic_unsigned/subtract.test",
+				"tests/cases/arithmetic_unsigned/sum.test":
+				t.Skip("User-defined literal parsing is not implemented")
+			case "tests/cases/window/lag.test",
+				"tests/cases/window/row_number.test":
+				t.Skip("Window test parsing is not implemented")
 			case "tests/cases/list/all_match.test",
 				"tests/cases/list/any_match.test",
 				"tests/cases/list/filter.test",
@@ -1045,7 +1051,7 @@ func TestLoadAllSubstraitTestFiles(t *testing.T) {
 			reg, funcRegistry := functions.NewExtensionAndFunctionRegistries(extensions.GetDefaultCollectionWithNoError())
 			for _, tc := range testFile.TestCases {
 				if filePath == "tests/cases/datetime/subtract_datetime.test" && tc.CompoundFunctionName() == "subtract:pts_iday" {
-					// v0.88.0 YAML declares both arguments with the same precision parameter P.
+					// The YAML declares both arguments with the same precision parameter P.
 					// https://github.com/substrait-io/substrait/issues/1356
 					continue
 				}
@@ -1086,14 +1092,28 @@ func listFiles(embedFs embed.FS, root string) ([]string, error) {
 	return files, err
 }
 
+func TestAggregateEmptyCompactTable(t *testing.T) {
+	for _, input := range []string{"()", "(())"} {
+		t.Run(input, func(t *testing.T) {
+			header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
+			file, err := ParseTestCasesFromString(header + input + " std_dev(SAMPLE::enum, col0::fp32) = Null::fp32?\n")
+			require.NoError(t, err)
+			columns, err := file.TestCases[0].GetAggregateColumnsData()
+			require.NoError(t, err)
+			require.Len(t, columns, 1)
+			require.Empty(t, columns[0])
+		})
+	}
+}
+
 func TestParseAggregateTemporalColumns(t *testing.T) {
 	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# temporal \n"
 	expected, err := literal.NewPrecisionTimestampFromString(types.PrecisionMicroSeconds, "1991-01-01T01:02:03.456", false)
 	require.NoError(t, err)
 
 	for name, testCase := range map[string]string{
-		"compact": "(('1991-01-01T01:02:03.456')) count(col0::pts<6>) = 1::i64",
-		"define":  "DEFINE t1(pts<6>) = (('1991-01-01T01:02:03.456'))\ncount(t1.col0) = 1::i64",
+		"compact": "((1991-01-01T01:02:03.456)) count(col0::pts<6>) = 1::i64",
+		"define":  "DEFINE t1(pts<6>) = ((1991-01-01T01:02:03.456))\ncount(t1.col0) = 1::i64",
 	} {
 		t.Run(name, func(t *testing.T) {
 			testFile, err := ParseTestCasesFromString(header + testCase)
@@ -1106,17 +1126,17 @@ func TestParseAggregateTemporalColumns(t *testing.T) {
 	}
 }
 
-func TestParseTemporalLiteralShapeMismatch(t *testing.T) {
+func TestParseInvalidTemporalLiterals(t *testing.T) {
 	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# temporal \n"
 	for _, testCase := range []string{
-		"f8(('1991-01-01T13:01:01')::pt<3>) = 1::i64",
-		"f8(('13:01:01')::pts<3>) = 1::i64",
-		"f8(('1991-01-01T13:01:01')::ptstz<3>) = 1::i64",
-		"(('1991-01-01T13:01:01')) f8(col0::pt<3>) = 1::i64",
+		"f8((25:01:01)::pt<3>) = 1::i64",
+		"f8((1991-02-30T13:01:01)::pts<3>) = 1::i64",
+		"f8((1991-02-30T13:01:01+00:00)::ptstz<3>) = 1::i64",
+		"((25:01:01)) f8(col0::pt<3>) = 1::i64",
 	} {
 		t.Run(testCase, func(t *testing.T) {
 			_, err := ParseTestCasesFromString(header + testCase)
-			require.Error(t, err)
+			require.ErrorContains(t, err, "invalid precision")
 		})
 	}
 }

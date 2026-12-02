@@ -85,6 +85,9 @@ func (v *TestCaseVisitor) VisitVersion(ctx *baseparser.VersionContext) interface
 	if ctx.SubstraitAggregateTest() != nil {
 		testFuncType = AggregateFuncType
 	}
+	if ctx.SubstraitWindowTest() != nil {
+		testFuncType = WindowFuncType
+	}
 	v.testFuncType = testFuncType
 	return &TestFileHeader{
 		Version:  ctx.FormatVersion().GetText(),
@@ -97,7 +100,10 @@ func (v *TestCaseVisitor) VisitInclude(ctx *baseparser.IncludeContext) interface
 }
 
 func (v *TestCaseVisitor) VisitScalarFuncTestGroup(ctx *baseparser.ScalarFuncTestGroupContext) interface{} {
-	groupDesc := v.Visit(ctx.TestGroupDescription()).(string)
+	var groupDesc string
+	if ctx.TestGroupDescription() != nil {
+		groupDesc = v.Visit(ctx.TestGroupDescription()).(string)
+	}
 	groupTestCases := make([]*TestCase, 0, len(ctx.AllTestCase()))
 	if v.testFuncType != ScalarFuncType {
 		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("expected %v testcase based on test file header, but got scalar function testcase", v.testFuncType))
@@ -113,7 +119,10 @@ func (v *TestCaseVisitor) VisitScalarFuncTestGroup(ctx *baseparser.ScalarFuncTes
 }
 
 func (v *TestCaseVisitor) VisitAggregateFuncTestGroup(ctx *baseparser.AggregateFuncTestGroupContext) interface{} {
-	groupDesc := v.Visit(ctx.TestGroupDescription()).(string)
+	var groupDesc string
+	if ctx.TestGroupDescription() != nil {
+		groupDesc = v.Visit(ctx.TestGroupDescription()).(string)
+	}
 	groupTestCases := make([]*TestCase, 0, len(ctx.AllAggFuncTestCase()))
 	if v.testFuncType != AggregateFuncType {
 		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("expected %v testcase based on test file header, but got aggregate function testcase", v.testFuncType))
@@ -126,6 +135,11 @@ func (v *TestCaseVisitor) VisitAggregateFuncTestGroup(ctx *baseparser.AggregateF
 		groupTestCases = append(groupTestCases, testcase)
 	}
 	return groupTestCases
+}
+
+func (v *TestCaseVisitor) VisitWindowFuncTestGroup(ctx *baseparser.WindowFuncTestGroupContext) interface{} {
+	v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("window test parsing is not implemented"))
+	return []*TestCase{}
 }
 
 func (v *TestCaseVisitor) VisitAggFuncTestCase(ctx *baseparser.AggFuncTestCaseContext) interface{} {
@@ -152,6 +166,10 @@ func (v *TestCaseVisitor) VisitCompactAggregateFuncCall(ctx *baseparser.CompactA
 		args = v.Visit(ctx.AggregateFuncArgs()).([]*AggregateArgument)
 	}
 
+	if len(rows) == 0 || len(rows[0]) == 0 {
+		return v.emptyCompactAggregateTestCase(ctx, args)
+	}
+
 	numberOfColumns := int32(len(rows[0]))
 	columnTypes := make([]types.Type, numberOfColumns)
 	for _, arg := range args {
@@ -169,6 +187,28 @@ func (v *TestCaseVisitor) VisitCompactAggregateFuncCall(ctx *baseparser.CompactA
 		Columns:       columns,
 		AggregateArgs: args,
 		ColumnTypes:   newColumnTypes,
+	}
+}
+
+func (v *TestCaseVisitor) emptyCompactAggregateTestCase(ctx *baseparser.CompactAggregateFuncCallContext, args []*AggregateArgument) *TestCase {
+	var numberOfColumns int32
+	for _, arg := range args {
+		if !arg.IsScalar && arg.ColumnIndex >= numberOfColumns {
+			numberOfColumns = arg.ColumnIndex + 1
+		}
+	}
+	columnTypes := make([]types.Type, numberOfColumns)
+	for _, arg := range args {
+		if !arg.IsScalar {
+			columnTypes[arg.ColumnIndex] = arg.ColumnType
+		}
+	}
+	columns, columnTypes := v.getColumnsFromRows(ctx, nil, columnTypes)
+	return &TestCase{
+		FuncName:      ctx.Identifier().GetText(),
+		Columns:       columns,
+		AggregateArgs: args,
+		ColumnTypes:   columnTypes,
 	}
 }
 
@@ -417,6 +457,10 @@ func (v *TestCaseVisitor) VisitArgument(ctx *baseparser.ArgumentContext) interfa
 	if ctx.EnumArg() != nil {
 		return v.Visit(ctx.EnumArg())
 	}
+	if ctx.UserDefinedArg() != nil {
+		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("user-defined literal parsing is not implemented"))
+		return &CaseLiteral{Type: &types.UserDefinedType{Nullability: types.NullabilityRequired}}
+	}
 	if ctx.IntervalCompoundArg() != nil {
 		// TODO(#209): implement when substrait test cases use interval compound args
 		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("interval compound argument not yet implemented"))
@@ -511,17 +555,26 @@ func (v *TestCaseVisitor) getLiteralFromString(ctx antlr.ParserRuleContext, valu
 		}
 		return typed
 	case *types.PrecisionTimeType:
-		return v.getTemporalLiteral(ctx, "precision time", baseparser.FuncTestCaseLexerTimeLiteral, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
-			return literal.NewPrecisionTimeFromString(elementType.Precision, value, nullable)
-		})
+		timeLiteral, err := literal.NewPrecisionTimeFromString(elementType.Precision, value, elementType.GetNullability() == types.NullabilityNullable)
+		if err != nil {
+			v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid precision time arg %v", err))
+			return nil
+		}
+		return timeLiteral
 	case *types.PrecisionTimestampType:
-		return v.getTemporalLiteral(ctx, "precision timestamp", baseparser.FuncTestCaseLexerTimestampLiteral, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
-			return literal.NewPrecisionTimestampFromString(elementType.Precision, value, nullable)
-		})
+		timestampLiteral, err := literal.NewPrecisionTimestampFromString(elementType.Precision, value, elementType.GetNullability() == types.NullabilityNullable)
+		if err != nil {
+			v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid precision timestamp arg %v", err))
+			return nil
+		}
+		return timestampLiteral
 	case *types.PrecisionTimestampTzType:
-		return v.getTemporalLiteral(ctx, "precision timestamp tz", baseparser.FuncTestCaseLexerTimestampTzLiteral, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
-			return literal.NewPrecisionTimestampTzFromString(elementType.Precision, value, nullable)
-		})
+		timestampLiteral, err := literal.NewPrecisionTimestampTzFromString(elementType.Precision, value, elementType.GetNullability() == types.NullabilityNullable)
+		if err != nil {
+			v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid precision timestamp tz arg %v", err))
+			return nil
+		}
+		return timestampLiteral
 	case *types.VarCharType:
 		varChar, err := literal.NewVarChar(value, elementType.GetNullability() == types.NullabilityNullable)
 		if err != nil {
@@ -537,31 +590,6 @@ func (v *TestCaseVisitor) getLiteralFromString(ctx antlr.ParserRuleContext, valu
 	default:
 		return nil
 	}
-}
-
-// lexTemporalLiteral returns the token type the grammar's lexer assigns to the quoted value, or
-// antlr.TokenInvalidType if the value is not a single token.
-func lexTemporalLiteral(value string) int {
-	lexer := baseparser.NewFuncTestCaseLexer(antlr.NewInputStream("'" + value + "'"))
-	lexer.RemoveErrorListeners()
-	token := lexer.NextToken()
-	if lexer.NextToken().GetTokenType() != antlr.TokenEOF {
-		return antlr.TokenInvalidType
-	}
-	return token.GetTokenType()
-}
-
-func (v *TestCaseVisitor) getTemporalLiteral(ctx antlr.ParserRuleContext, name string, tokenType int, value string, nullability types.Nullability, build func(nullable bool) (expr.Literal, error)) expr.Literal {
-	if lexTemporalLiteral(value) != tokenType {
-		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid %s arg %q", name, value))
-		return nil
-	}
-	lit, err := build(nullability == types.NullabilityNullable)
-	if err != nil {
-		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid %s arg %v", name, err))
-		return nil
-	}
-	return lit
 }
 
 func getFloatLiteral(floatStr string, floatType types.Type) (expr.Literal, error) {
@@ -748,7 +776,7 @@ func (v *TestCaseVisitor) VisitListArg(ctx *baseparser.ListArgContext) interface
 }
 
 func (v *TestCaseVisitor) VisitLiteralList(ctx *baseparser.LiteralListContext) interface{} {
-	elements := ctx.AllListElement()
+	elements := ctx.AllCompoundLiteral()
 	literals := make([]expr.Literal, 0, len(elements))
 	for _, elemCtx := range elements {
 		result := v.Visit(elemCtx)
@@ -761,7 +789,7 @@ func (v *TestCaseVisitor) VisitLiteralList(ctx *baseparser.LiteralListContext) i
 	return literals
 }
 
-func (v *TestCaseVisitor) VisitListElement(ctx *baseparser.ListElementContext) interface{} {
+func (v *TestCaseVisitor) VisitCompoundLiteral(ctx *baseparser.CompoundLiteralContext) interface{} {
 	if ctx.Literal() != nil {
 		return v.Visit(ctx.Literal())
 	}

@@ -118,29 +118,44 @@ type SubstraitTypeVisitor interface {
 	// Visit a parse tree produced by SubstraitTypeParser#IfExpr.
 	VisitIfExpr(ctx *IfExprContext) interface{}
 
-	// Visit a parse tree produced by SubstraitTypeParser#TypeLiteral.
-	VisitTypeLiteral(ctx *TypeLiteralContext) interface{}
+	// Visit a parse tree produced by SubstraitTypeParser#Or.
+	VisitOr(ctx *OrContext) interface{}
 
 	// Visit a parse tree produced by SubstraitTypeParser#MultilineDefinition.
 	VisitMultilineDefinition(ctx *MultilineDefinitionContext) interface{}
 
+	// Visit a parse tree produced by SubstraitTypeParser#MulDiv.
+	VisitMulDiv(ctx *MulDivContext) interface{}
+
+	// Visit a parse tree produced by SubstraitTypeParser#AddSub.
+	VisitAddSub(ctx *AddSubContext) interface{}
+
 	// Visit a parse tree produced by SubstraitTypeParser#Ternary.
 	VisitTernary(ctx *TernaryContext) interface{}
 
-	// Visit a parse tree produced by SubstraitTypeParser#BinaryExpr.
-	VisitBinaryExpr(ctx *BinaryExprContext) interface{}
+	// Visit a parse tree produced by SubstraitTypeParser#ParameterName.
+	VisitParameterName(ctx *ParameterNameContext) interface{}
+
+	// Visit a parse tree produced by SubstraitTypeParser#TypeLiteral.
+	VisitTypeLiteral(ctx *TypeLiteralContext) interface{}
+
+	// Visit a parse tree produced by SubstraitTypeParser#Comparison.
+	VisitComparison(ctx *ComparisonContext) interface{}
+
+	// Visit a parse tree produced by SubstraitTypeParser#And.
+	VisitAnd(ctx *AndContext) interface{}
 
 	// Visit a parse tree produced by SubstraitTypeParser#ParenExpression.
 	VisitParenExpression(ctx *ParenExpressionContext) interface{}
-
-	// Visit a parse tree produced by SubstraitTypeParser#ParameterName.
-	VisitParameterName(ctx *ParameterNameContext) interface{}
 
 	// Visit a parse tree produced by SubstraitTypeParser#FunctionCall.
 	VisitFunctionCall(ctx *FunctionCallContext) interface{}
 
 	// Visit a parse tree produced by SubstraitTypeParser#NotExpr.
 	VisitNotExpr(ctx *NotExprContext) interface{}
+
+	// Visit a parse tree produced by SubstraitTypeParser#Equality.
+	VisitEquality(ctx *EqualityContext) interface{}
 
 	// Visit a parse tree produced by SubstraitTypeParser#LiteralNumber.
 	VisitLiteralNumber(ctx *LiteralNumberContext) interface{}

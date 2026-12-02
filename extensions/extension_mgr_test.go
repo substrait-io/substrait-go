@@ -298,10 +298,10 @@ func TestDefaultCollection(t *testing.T) {
 	}
 
 	et, ok := extensions.GetDefaultCollectionWithNoError().GetType(extensions.TypeID{
-		URN: extensions.SubstraitDefaultURNPrefix + "extension_types", Name: "point"})
-	assert.True(t, ok)
-	assert.Equal(t, "point", et.Name)
-	assert.Equal(t, map[string]interface{}{"latitude": "i32", "longitude": "i32"}, et.Structure)
+		URN: extensions.SubstraitDefaultURNPrefix + "unsigned_integers", Name: "u32"})
+	require.True(t, ok)
+	assert.Equal(t, "u32", et.Name)
+	assert.Equal(t, map[string]interface{}{"value": "string"}, et.Structure)
 }
 
 func TestCollection_GetAllScalarFunctions(t *testing.T) {

@@ -244,11 +244,11 @@ func (s *BaseSubstraitTypeListener) EnterIfExpr(ctx *IfExprContext) {}
 // ExitIfExpr is called when production IfExpr is exited.
 func (s *BaseSubstraitTypeListener) ExitIfExpr(ctx *IfExprContext) {}
 
-// EnterTypeLiteral is called when production TypeLiteral is entered.
-func (s *BaseSubstraitTypeListener) EnterTypeLiteral(ctx *TypeLiteralContext) {}
+// EnterOr is called when production Or is entered.
+func (s *BaseSubstraitTypeListener) EnterOr(ctx *OrContext) {}
 
-// ExitTypeLiteral is called when production TypeLiteral is exited.
-func (s *BaseSubstraitTypeListener) ExitTypeLiteral(ctx *TypeLiteralContext) {}
+// ExitOr is called when production Or is exited.
+func (s *BaseSubstraitTypeListener) ExitOr(ctx *OrContext) {}
 
 // EnterMultilineDefinition is called when production MultilineDefinition is entered.
 func (s *BaseSubstraitTypeListener) EnterMultilineDefinition(ctx *MultilineDefinitionContext) {}
@@ -256,29 +256,53 @@ func (s *BaseSubstraitTypeListener) EnterMultilineDefinition(ctx *MultilineDefin
 // ExitMultilineDefinition is called when production MultilineDefinition is exited.
 func (s *BaseSubstraitTypeListener) ExitMultilineDefinition(ctx *MultilineDefinitionContext) {}
 
+// EnterMulDiv is called when production MulDiv is entered.
+func (s *BaseSubstraitTypeListener) EnterMulDiv(ctx *MulDivContext) {}
+
+// ExitMulDiv is called when production MulDiv is exited.
+func (s *BaseSubstraitTypeListener) ExitMulDiv(ctx *MulDivContext) {}
+
+// EnterAddSub is called when production AddSub is entered.
+func (s *BaseSubstraitTypeListener) EnterAddSub(ctx *AddSubContext) {}
+
+// ExitAddSub is called when production AddSub is exited.
+func (s *BaseSubstraitTypeListener) ExitAddSub(ctx *AddSubContext) {}
+
 // EnterTernary is called when production Ternary is entered.
 func (s *BaseSubstraitTypeListener) EnterTernary(ctx *TernaryContext) {}
 
 // ExitTernary is called when production Ternary is exited.
 func (s *BaseSubstraitTypeListener) ExitTernary(ctx *TernaryContext) {}
 
-// EnterBinaryExpr is called when production BinaryExpr is entered.
-func (s *BaseSubstraitTypeListener) EnterBinaryExpr(ctx *BinaryExprContext) {}
+// EnterParameterName is called when production ParameterName is entered.
+func (s *BaseSubstraitTypeListener) EnterParameterName(ctx *ParameterNameContext) {}
 
-// ExitBinaryExpr is called when production BinaryExpr is exited.
-func (s *BaseSubstraitTypeListener) ExitBinaryExpr(ctx *BinaryExprContext) {}
+// ExitParameterName is called when production ParameterName is exited.
+func (s *BaseSubstraitTypeListener) ExitParameterName(ctx *ParameterNameContext) {}
+
+// EnterTypeLiteral is called when production TypeLiteral is entered.
+func (s *BaseSubstraitTypeListener) EnterTypeLiteral(ctx *TypeLiteralContext) {}
+
+// ExitTypeLiteral is called when production TypeLiteral is exited.
+func (s *BaseSubstraitTypeListener) ExitTypeLiteral(ctx *TypeLiteralContext) {}
+
+// EnterComparison is called when production Comparison is entered.
+func (s *BaseSubstraitTypeListener) EnterComparison(ctx *ComparisonContext) {}
+
+// ExitComparison is called when production Comparison is exited.
+func (s *BaseSubstraitTypeListener) ExitComparison(ctx *ComparisonContext) {}
+
+// EnterAnd is called when production And is entered.
+func (s *BaseSubstraitTypeListener) EnterAnd(ctx *AndContext) {}
+
+// ExitAnd is called when production And is exited.
+func (s *BaseSubstraitTypeListener) ExitAnd(ctx *AndContext) {}
 
 // EnterParenExpression is called when production ParenExpression is entered.
 func (s *BaseSubstraitTypeListener) EnterParenExpression(ctx *ParenExpressionContext) {}
 
 // ExitParenExpression is called when production ParenExpression is exited.
 func (s *BaseSubstraitTypeListener) ExitParenExpression(ctx *ParenExpressionContext) {}
-
-// EnterParameterName is called when production ParameterName is entered.
-func (s *BaseSubstraitTypeListener) EnterParameterName(ctx *ParameterNameContext) {}
-
-// ExitParameterName is called when production ParameterName is exited.
-func (s *BaseSubstraitTypeListener) ExitParameterName(ctx *ParameterNameContext) {}
 
 // EnterFunctionCall is called when production FunctionCall is entered.
 func (s *BaseSubstraitTypeListener) EnterFunctionCall(ctx *FunctionCallContext) {}
@@ -291,6 +315,12 @@ func (s *BaseSubstraitTypeListener) EnterNotExpr(ctx *NotExprContext) {}
 
 // ExitNotExpr is called when production NotExpr is exited.
 func (s *BaseSubstraitTypeListener) ExitNotExpr(ctx *NotExprContext) {}
+
+// EnterEquality is called when production Equality is entered.
+func (s *BaseSubstraitTypeListener) EnterEquality(ctx *EqualityContext) {}
+
+// ExitEquality is called when production Equality is exited.
+func (s *BaseSubstraitTypeListener) ExitEquality(ctx *EqualityContext) {}
 
 // EnterLiteralNumber is called when production LiteralNumber is entered.
 func (s *BaseSubstraitTypeListener) EnterLiteralNumber(ctx *LiteralNumberContext) {}

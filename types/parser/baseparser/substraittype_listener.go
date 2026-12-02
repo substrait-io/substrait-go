@@ -118,29 +118,44 @@ type SubstraitTypeListener interface {
 	// EnterIfExpr is called when entering the IfExpr production.
 	EnterIfExpr(c *IfExprContext)
 
-	// EnterTypeLiteral is called when entering the TypeLiteral production.
-	EnterTypeLiteral(c *TypeLiteralContext)
+	// EnterOr is called when entering the Or production.
+	EnterOr(c *OrContext)
 
 	// EnterMultilineDefinition is called when entering the MultilineDefinition production.
 	EnterMultilineDefinition(c *MultilineDefinitionContext)
 
+	// EnterMulDiv is called when entering the MulDiv production.
+	EnterMulDiv(c *MulDivContext)
+
+	// EnterAddSub is called when entering the AddSub production.
+	EnterAddSub(c *AddSubContext)
+
 	// EnterTernary is called when entering the Ternary production.
 	EnterTernary(c *TernaryContext)
 
-	// EnterBinaryExpr is called when entering the BinaryExpr production.
-	EnterBinaryExpr(c *BinaryExprContext)
+	// EnterParameterName is called when entering the ParameterName production.
+	EnterParameterName(c *ParameterNameContext)
+
+	// EnterTypeLiteral is called when entering the TypeLiteral production.
+	EnterTypeLiteral(c *TypeLiteralContext)
+
+	// EnterComparison is called when entering the Comparison production.
+	EnterComparison(c *ComparisonContext)
+
+	// EnterAnd is called when entering the And production.
+	EnterAnd(c *AndContext)
 
 	// EnterParenExpression is called when entering the ParenExpression production.
 	EnterParenExpression(c *ParenExpressionContext)
-
-	// EnterParameterName is called when entering the ParameterName production.
-	EnterParameterName(c *ParameterNameContext)
 
 	// EnterFunctionCall is called when entering the FunctionCall production.
 	EnterFunctionCall(c *FunctionCallContext)
 
 	// EnterNotExpr is called when entering the NotExpr production.
 	EnterNotExpr(c *NotExprContext)
+
+	// EnterEquality is called when entering the Equality production.
+	EnterEquality(c *EqualityContext)
 
 	// EnterLiteralNumber is called when entering the LiteralNumber production.
 	EnterLiteralNumber(c *LiteralNumberContext)
@@ -256,29 +271,44 @@ type SubstraitTypeListener interface {
 	// ExitIfExpr is called when exiting the IfExpr production.
 	ExitIfExpr(c *IfExprContext)
 
-	// ExitTypeLiteral is called when exiting the TypeLiteral production.
-	ExitTypeLiteral(c *TypeLiteralContext)
+	// ExitOr is called when exiting the Or production.
+	ExitOr(c *OrContext)
 
 	// ExitMultilineDefinition is called when exiting the MultilineDefinition production.
 	ExitMultilineDefinition(c *MultilineDefinitionContext)
 
+	// ExitMulDiv is called when exiting the MulDiv production.
+	ExitMulDiv(c *MulDivContext)
+
+	// ExitAddSub is called when exiting the AddSub production.
+	ExitAddSub(c *AddSubContext)
+
 	// ExitTernary is called when exiting the Ternary production.
 	ExitTernary(c *TernaryContext)
 
-	// ExitBinaryExpr is called when exiting the BinaryExpr production.
-	ExitBinaryExpr(c *BinaryExprContext)
+	// ExitParameterName is called when exiting the ParameterName production.
+	ExitParameterName(c *ParameterNameContext)
+
+	// ExitTypeLiteral is called when exiting the TypeLiteral production.
+	ExitTypeLiteral(c *TypeLiteralContext)
+
+	// ExitComparison is called when exiting the Comparison production.
+	ExitComparison(c *ComparisonContext)
+
+	// ExitAnd is called when exiting the And production.
+	ExitAnd(c *AndContext)
 
 	// ExitParenExpression is called when exiting the ParenExpression production.
 	ExitParenExpression(c *ParenExpressionContext)
-
-	// ExitParameterName is called when exiting the ParameterName production.
-	ExitParameterName(c *ParameterNameContext)
 
 	// ExitFunctionCall is called when exiting the FunctionCall production.
 	ExitFunctionCall(c *FunctionCallContext)
 
 	// ExitNotExpr is called when exiting the NotExpr production.
 	ExitNotExpr(c *NotExprContext)
+
+	// ExitEquality is called when exiting the Equality production.
+	ExitEquality(c *EqualityContext)
 
 	// ExitLiteralNumber is called when exiting the LiteralNumber production.
 	ExitLiteralNumber(c *LiteralNumberContext)

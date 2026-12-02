@@ -220,6 +220,47 @@ func TestTypeExpression_UnmarshalYAML1(t1 *testing.T) {
 	}
 }
 
+func TestTypeExpressionPrecedence(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		expression string
+		expected   any
+	}{
+		{name: "multiplication before addition", expression: "1 + 2 * 3", expected: int64(7)},
+		{name: "left associative subtraction", expression: "8 - 3 - 1", expected: int64(4)},
+		{name: "arithmetic before comparison", expression: "1 + 2 < 4", expected: true},
+		{name: "and before or", expression: "a OR b AND c", expected: true},
+		{name: "not before and", expression: "!b AND c", expected: false},
+		{name: "right associative ternary", expression: "a ? 1 : b ? 2 : 3", expected: int64(1)},
+		{name: "nested ternary branch", expression: "a ? b ? 1 : 2 : 3", expected: int64(2)},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			parsed, err := ParseType("result = " + test.expression + "\ni32")
+			require.NoError(t, err)
+			derivation := parsed.(*types.OutputDerivation)
+			value, err := derivation.Assignments[0].Value.Evaluate(map[string]any{"a": true, "b": false, "c": false})
+			require.NoError(t, err)
+			require.Equal(t, test.expected, value)
+		})
+	}
+}
+
+func TestComparisonBindsBeforeEquality(t *testing.T) {
+	parsed, err := ParseType("result = 1 < 2 = 3 < 4\ni32")
+	require.NoError(t, err)
+	expression := parsed.(*types.OutputDerivation).Assignments[0].Value.(*types.BinaryExpr)
+	require.Equal(t, types.EQ, expression.Op)
+}
+
+func TestRejectDependencyQualifiedUserDefinedTypes(t *testing.T) {
+	for _, input := range []string{"dep.u!point", "list<dep.u!point>"} {
+		t.Run(input, func(t *testing.T) {
+			_, err := ParseType(input)
+			require.ErrorContains(t, err, "dependency-qualified user-defined types are not implemented")
+		})
+	}
+}
+
 func TestParseOutputDerivation(t *testing.T) {
 	tests := []struct {
 		name      string

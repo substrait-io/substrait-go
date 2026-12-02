@@ -62,17 +62,16 @@ func literalToString(literal expr.Literal) string {
 		return literal.ValueString()
 	case types.IsoValuePrinter:
 		switch literal.GetType().(type) {
-		// for these types enclose in single quotes
 		case *types.IntervalYearType, *types.IntervalDayType,
 			*types.PrecisionTimeType, *types.PrecisionTimestampType,
 			*types.PrecisionTimestampTzType:
-			return fmt.Sprintf("'%s'", lit.IsoValueString())
+			return lit.IsoValueString()
 		}
 	}
 	switch literal.GetType().(type) {
 	// for these types enclose in single quotes
 	case *types.StringType, *types.FixedCharType, *types.VarCharType,
-		*types.FixedBinaryType, *types.BinaryType, *types.DateType:
+		*types.FixedBinaryType, *types.BinaryType:
 		return fmt.Sprintf("'%s'", literal.ValueString())
 	default:
 		return literal.ValueString()
@@ -273,6 +272,9 @@ func (tc *TestCase) getAggregateFuncArgTypes() []types.Type {
 }
 
 func (tc *TestCase) getAggregateFuncTableSchema() []types.Type {
+	if len(tc.ColumnTypes) > 0 {
+		return tc.ColumnTypes
+	}
 	schemaTypes := make([]types.Type, len(tc.AggregateArgs))
 	for i, arg := range tc.AggregateArgs {
 		if !arg.IsScalar {

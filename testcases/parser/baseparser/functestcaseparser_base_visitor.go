@@ -43,6 +43,10 @@ func (v *BaseFuncTestCaseParserVisitor) VisitAggregateFuncTestGroup(ctx *Aggrega
 	return v.VisitChildren(ctx)
 }
 
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncTestGroup(ctx *WindowFuncTestGroupContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
 func (v *BaseFuncTestCaseParserVisitor) VisitArguments(ctx *ArgumentsContext) interface{} {
 	return v.VisitChildren(ctx)
 }
@@ -68,6 +72,22 @@ func (v *BaseFuncTestCaseParserVisitor) VisitCompactAggregateFuncCall(ctx *Compa
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitSingleArgAggregateFuncCall(ctx *SingleArgAggregateFuncCallContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncTestCase(ctx *WindowFuncTestCaseContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncCall(ctx *WindowFuncCallContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncName(ctx *WindowFuncNameContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowResult(ctx *WindowResultContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -104,6 +124,14 @@ func (v *BaseFuncTestCaseParserVisitor) VisitQualifiedAggregateFuncArg(ctx *Qual
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitAggregateFuncArg(ctx *AggregateFuncArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncArgs(ctx *WindowFuncArgsContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncArg(ctx *WindowFuncArgContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -183,7 +211,23 @@ func (v *BaseFuncTestCaseParserVisitor) VisitListArg(ctx *ListArgContext) interf
 	return v.VisitChildren(ctx)
 }
 
+func (v *BaseFuncTestCaseParserVisitor) VisitStructArg(ctx *StructArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitMapArg(ctx *MapArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitUserDefinedArg(ctx *UserDefinedArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
 func (v *BaseFuncTestCaseParserVisitor) VisitLambdaArg(ctx *LambdaArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitFuncCallArg(ctx *FuncCallArgContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -195,7 +239,19 @@ func (v *BaseFuncTestCaseParserVisitor) VisitLiteralList(ctx *LiteralListContext
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseFuncTestCaseParserVisitor) VisitListElement(ctx *ListElementContext) interface{} {
+func (v *BaseFuncTestCaseParserVisitor) VisitLiteralStruct(ctx *LiteralStructContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitLiteralMap(ctx *LiteralMapContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitMapEntry(ctx *MapEntryContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitCompoundLiteral(ctx *CompoundLiteralContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -252,6 +308,10 @@ func (v *BaseFuncTestCaseParserVisitor) VisitUuid(ctx *UuidContext) interface{} 
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitUserDefined(ctx *UserDefinedContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitUserDefinedType(ctx *UserDefinedTypeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -320,6 +380,14 @@ func (v *BaseFuncTestCaseParserVisitor) VisitPrecisionTimestampTZType(ctx *Preci
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitList(ctx *ListContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitStructType(ctx *StructTypeContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitMapType(ctx *MapTypeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
