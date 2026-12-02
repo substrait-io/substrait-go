@@ -28,10 +28,7 @@ func TestParseSimpleTypes(t *testing.T) {
 		{"fp64", "fp64", "fp64", &types.Float64Type{Nullability: types.NullabilityRequired}},
 		{"string", "string", "str", &types.StringType{Nullability: types.NullabilityRequired}},
 		{"binary", "binary", "bin", &types.BinaryType{Nullability: types.NullabilityRequired}},
-		{"timestamp", "timestamp", "ts", &types.TimestampType{Nullability: types.NullabilityRequired}},
-		{"timestamp_tz", "timestamp_tz", "tstz", &types.TimestampTzType{Nullability: types.NullabilityRequired}},
 		{"date", "date", "date", &types.DateType{Nullability: types.NullabilityRequired}},
-		{"time", "time", "time", &types.TimeType{Nullability: types.NullabilityRequired}},
 		{"uuid", "uuid", "uuid", &types.UUIDType{Nullability: types.NullabilityRequired}},
 		{"interval_year", "interval_year", "iyear", &types.IntervalYearType{Nullability: types.NullabilityRequired}},
 
@@ -44,10 +41,7 @@ func TestParseSimpleTypes(t *testing.T) {
 		{"FP64", "fp64", "fp64", &types.Float64Type{Nullability: types.NullabilityRequired}},
 		{"STRING", "string", "str", &types.StringType{Nullability: types.NullabilityRequired}},
 		{"BINARY", "binary", "bin", &types.BinaryType{Nullability: types.NullabilityRequired}},
-		{"TIMESTAMP", "timestamp", "ts", &types.TimestampType{Nullability: types.NullabilityRequired}},
-		{"TIMESTAMP_TZ", "timestamp_tz", "tstz", &types.TimestampTzType{Nullability: types.NullabilityRequired}},
 		{"DATE", "date", "date", &types.DateType{Nullability: types.NullabilityRequired}},
-		{"TIME", "time", "time", &types.TimeType{Nullability: types.NullabilityRequired}},
 		{"UUID", "uuid", "uuid", &types.UUIDType{Nullability: types.NullabilityRequired}},
 		{"interval_year", "interval_year", "iyear", &types.IntervalYearType{Nullability: types.NullabilityRequired}},
 	}
@@ -64,6 +58,7 @@ func TestParseSimpleTypes(t *testing.T) {
 
 func TestParseFuncDefArgType(t *testing.T) {
 	concreteInt5 := integer_parameters.ConcreteIntParam(5)
+	concreteInt6 := integer_parameters.ConcreteIntParam(6)
 	concreteInt10 := integer_parameters.ConcreteIntParam(10)
 	concreteInt38 := integer_parameters.ConcreteIntParam(38)
 	variableIntL1 := integer_parameters.VariableIntParam("L1")
@@ -113,6 +108,7 @@ func TestParseFuncDefArgType(t *testing.T) {
 		{"struct<list?<decimal<P,S>>, i16>", "struct<list?<decimal<P,S>>, i16>", "struct", &types.ParameterizedStructType{Types: []types.FuncDefArgType{&types.ParameterizedListType{Type: &types.ParameterizedDecimalType{Precision: &variableIntP, Scale: &variableIntS, Nullability: types.NullabilityRequired}, Nullability: types.NullabilityNullable}, &types.Int16Type{Nullability: types.NullabilityRequired}}, Nullability: types.NullabilityRequired}},
 		{"map<decimal<P,S>, i16>", "map<decimal<P,S>, i16>", "map", &types.ParameterizedMapType{Key: &types.ParameterizedDecimalType{Precision: &variableIntP, Scale: &variableIntS, Nullability: types.NullabilityRequired}, Value: &types.Int16Type{Nullability: types.NullabilityRequired}, Nullability: types.NullabilityRequired}},
 		{"precision_timestamp_tz?<L1>", "precision_timestamp_tz?<L1>", "ptstz", &types.ParameterizedPrecisionTimestampTzType{IntegerOption: &variableIntL1, Nullability: types.NullabilityNullable}},
+		{"func<precision_timestamp<6> -> i32>", "func<precision_timestamp<6> -> i32>", "func", &types.ParameterizedFuncType{Parameters: []types.FuncDefArgType{&types.ParameterizedPrecisionTimestampType{IntegerOption: &concreteInt6, Nullability: types.NullabilityRequired}}, Return: &types.Int32Type{Nullability: types.NullabilityRequired}, Nullability: types.NullabilityRequired}},
 		{"u!test", "u!test", "u!test", &types.ParameterizedUserDefinedType{Name: "test", Nullability: types.NullabilityRequired}},
 		{"u!test?", "u!test?", "u!test", &types.ParameterizedUserDefinedType{Name: "test", Nullability: types.NullabilityNullable}},
 		{"u!test<10>", "u!test<10>", "u!test", &types.ParameterizedUserDefinedType{Name: "test", Nullability: types.NullabilityRequired, TypeParameters: []types.UDTParameter{&types.IntegerUDTParam{Integer: 10}}}},
@@ -143,6 +139,13 @@ func TestParseErrors(t *testing.T) {
 		{"decimal<38>"},
 		{"decimal(38,10)"},
 		{"map<i16, 42i>"},
+		{"time"},
+		{"timestamp"},
+		{"timestamp_tz"},
+		{"ts"},
+		{"tstz"},
+		{"func<timestamp -> i32>"},
+		{"func<time -> i32>"},
 	}
 
 	for _, tt := range tests {
@@ -213,6 +216,59 @@ func TestTypeExpression_UnmarshalYAML1(t1 *testing.T) {
 			out, err := t.MarshalYAML()
 			require.NoError(t1, err)
 			assert.Equal(t1, tt.name, out)
+		})
+	}
+}
+
+func TestTypeExpressionPrecedence(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		expression string
+		expected   any
+	}{
+		{name: "multiplication before addition", expression: "1 + 2 * 3", expected: int64(7)},
+		{name: "left associative subtraction", expression: "8 - 3 - 1", expected: int64(4)},
+		{name: "arithmetic before comparison", expression: "1 + 2 < 4", expected: true},
+		{name: "and before or", expression: "a OR b AND c", expected: true},
+		{name: "not before and", expression: "!b AND c", expected: false},
+		{name: "right associative ternary", expression: "a ? 1 : b ? 2 : 3", expected: int64(1)},
+		{name: "nested ternary branch", expression: "a ? b ? 1 : 2 : 3", expected: int64(2)},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			parsed, err := ParseType("result = " + test.expression + "\ni32")
+			require.NoError(t, err)
+			derivation := parsed.(*types.OutputDerivation)
+			value, err := derivation.Assignments[0].Value.Evaluate(map[string]any{"a": true, "b": false, "c": false})
+			require.NoError(t, err)
+			require.Equal(t, test.expected, value)
+		})
+	}
+}
+
+func TestTernaryConditionYAMLRoundTrip(t *testing.T) {
+	original, err := ParseType("result = (a ? b : c) ? 2 : 3\ni32")
+	require.NoError(t, err)
+
+	data, err := yaml.Marshal(&TypeExpression{ValueType: original})
+	require.NoError(t, err)
+
+	var restored TypeExpression
+	require.NoError(t, yaml.Unmarshal(data, &restored))
+	require.Equal(t, original, restored.ValueType)
+}
+
+func TestComparisonBindsBeforeEquality(t *testing.T) {
+	parsed, err := ParseType("result = 1 < 2 = 3 < 4\ni32")
+	require.NoError(t, err)
+	expression := parsed.(*types.OutputDerivation).Assignments[0].Value.(*types.BinaryExpr)
+	require.Equal(t, types.EQ, expression.Op)
+}
+
+func TestRejectDependencyQualifiedUserDefinedTypes(t *testing.T) {
+	for _, input := range []string{"dep.u!point", "list<dep.u!point>"} {
+		t.Run(input, func(t *testing.T) {
+			_, err := ParseType(input)
+			require.ErrorContains(t, err, "dependency-qualified user-defined types are not implemented")
 		})
 	}
 }

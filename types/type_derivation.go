@@ -163,7 +163,12 @@ type IfExpr struct {
 
 func (i IfExpr) String() string {
 	if i.IsTernary {
-		return fmt.Sprintf("%s ? %s : %s", i.Condition, i.Then, i.Else)
+		condition := i.Condition.String()
+		switch i.Condition.(type) {
+		case IfExpr, *IfExpr:
+			condition = "(" + condition + ")"
+		}
+		return fmt.Sprintf("%s ? %s : %s", condition, i.Then, i.Else)
 	}
 	return fmt.Sprintf("if %s then %s else %s", i.Condition, i.Then, i.Else)
 }

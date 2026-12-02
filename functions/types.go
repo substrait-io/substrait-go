@@ -86,6 +86,22 @@ func getTypeWithParameters(typ types.Type, parameters []int32) (types.Type, erro
 			return nil, substraitgo.ErrInvalidType
 		}
 		return &types.DecimalType{Precision: parameters[0], Scale: parameters[1]}, nil
+	case *types.PrecisionTimeType, *types.PrecisionTimestampType, *types.PrecisionTimestampTzType:
+		if len(parameters) != 1 {
+			return nil, substraitgo.ErrInvalidType
+		}
+		precision, err := types.ProtoToTimePrecision(parameters[0])
+		if err != nil {
+			return nil, substraitgo.ErrInvalidType
+		}
+		switch typ.(type) {
+		case *types.PrecisionTimeType:
+			return types.NewPrecisionTimeType(precision), nil
+		case *types.PrecisionTimestampType:
+			return types.NewPrecisionTimestampType(precision), nil
+		default:
+			return types.NewPrecisionTimestampTzType(precision), nil
+		}
 	case *types.FixedBinaryType, *types.FixedCharType, *types.VarCharType:
 		if len(parameters) != 1 {
 			return nil, substraitgo.ErrInvalidType
