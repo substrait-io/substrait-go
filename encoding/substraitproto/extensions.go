@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"sort"
 
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/extensions"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/extensions"
 	extensionspb "github.com/substrait-io/substrait-protobuf/go/substraitpb/extensions"
 	"google.golang.org/protobuf/types/known/anypb"
 )

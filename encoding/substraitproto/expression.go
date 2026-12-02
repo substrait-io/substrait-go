@@ -5,11 +5,11 @@ package substraitproto
 import (
 	"fmt"
 
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/plan"
-	"github.com/substrait-io/substrait-go/v9/types"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/plan"
+	"github.com/substrait-io/substrait-go/v10/types"
 	proto "github.com/substrait-io/substrait-protobuf/go/substraitpb"
 )
 
@@ -388,8 +388,6 @@ func ExprFromProto(e *proto.Expression, baseSchema *types.RecordType, reg expr.E
 			BoundFromProto(et.WindowFunction.LowerBound),
 			BoundFromProto(et.WindowFunction.UpperBound),
 		), nil
-	case *proto.Expression_Enum_:
-		return nil, fmt.Errorf("%w: deprecated", substraitgo.ErrNotImplemented)
 	case *proto.Expression_Subquery_:
 		return subqueryFromProto(et.Subquery, baseSchema, reg)
 	case *proto.Expression_Cast_:

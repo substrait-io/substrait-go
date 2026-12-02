@@ -3,7 +3,7 @@
 package substraitproto
 
 import (
-	"github.com/substrait-io/substrait-go/v9/expr"
+	"github.com/substrait-io/substrait-go/v10/expr"
 	proto "github.com/substrait-io/substrait-protobuf/go/substraitpb"
 )
 

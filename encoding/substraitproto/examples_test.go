@@ -6,9 +6,9 @@ import (
 	"fmt"
 
 	"github.com/substrait-io/substrait-go/encoding/substraitproto"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	ext "github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	ext "github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/types"
 	proto "github.com/substrait-io/substrait-protobuf/go/substraitpb"
 	"google.golang.org/protobuf/encoding/protojson"
 	pb "google.golang.org/protobuf/proto"

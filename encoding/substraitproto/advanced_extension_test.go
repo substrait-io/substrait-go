@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/substrait-io/substrait-go/v9/extensions"
+	"github.com/substrait-io/substrait-go/v10/extensions"
 )
 
 // Round-trip through the proto boundary so a dropped/mismapped field fails here.

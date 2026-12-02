@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/substrait-io/substrait-go/encoding/substraitproto"
-	ext "github.com/substrait-io/substrait-go/v9/extensions"
+	ext "github.com/substrait-io/substrait-go/v10/extensions"
 	proto "github.com/substrait-io/substrait-protobuf/go/substraitpb"
 )
 
