@@ -21,7 +21,6 @@ import (
 )
 
 func TestRelFromProto(t *testing.T) {
-
 	registry := expr.NewEmptyExtensionRegistry(extensions.GetDefaultCollectionWithNoError())
 	literal5 := &proto.Expression_Literal{LiteralType: &proto.Expression_Literal_I64{I64: 5}}
 	exprLiteral5 := &proto.Expression{RexType: &proto.Expression_Literal_{Literal: literal5}}
@@ -30,28 +29,18 @@ func TestRelFromProto(t *testing.T) {
 	virtualTableWithExpression := &proto.ReadRel_VirtualTable_{VirtualTable: &proto.ReadRel_VirtualTable{Expressions: []*proto.Expression_Nested_Struct{nestedStructExpr1}}}
 	readRelWithExpression := &proto.ReadRel{ReadType: virtualTableWithExpression}
 
-	for _, td := range []struct {
-		name     string
-		readType *proto.ReadRel
-	}{
-		{"virtual table with expression", readRelWithExpression},
-	} {
-		t.Run(td.name, func(t *testing.T) {
-			rel := &proto.Rel{RelType: &proto.Rel_Read{Read: td.readType}}
+	rel := &proto.Rel{RelType: &proto.Rel_Read{Read: readRelWithExpression}}
 
-			outRel, err := RelFromProto(rel, registry)
-			require.NoError(t, err)
-			gotRel := RelToProto(outRel)
-			gotReadRel, ok := gotRel.RelType.(*proto.Rel_Read)
-			require.True(t, ok)
-			gotVirtualTableReadRel, ok := gotReadRel.Read.ReadType.(*proto.ReadRel_VirtualTable_)
-			require.True(t, ok)
-			if diff := cmp.Diff(gotVirtualTableReadRel, virtualTableWithExpression, protocmp.Transform()); diff != "" {
-				t.Errorf("expression proto didn't match, diff:\n%v", diff)
-			}
-		})
+	outRel, err := RelFromProto(rel, registry)
+	require.NoError(t, err)
+	gotRel := RelToProto(outRel)
+	gotReadRel, ok := gotRel.RelType.(*proto.Rel_Read)
+	require.True(t, ok)
+	gotVirtualTableReadRel, ok := gotReadRel.Read.ReadType.(*proto.ReadRel_VirtualTable_)
+	require.True(t, ok)
+	if diff := cmp.Diff(gotVirtualTableReadRel, virtualTableWithExpression, protocmp.Transform()); diff != "" {
+		t.Errorf("expression proto didn't match, diff:\n%v", diff)
 	}
-
 }
 
 const sampleYAML = `---
