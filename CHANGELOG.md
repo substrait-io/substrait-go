@@ -1,5 +1,30 @@
 # Changelog
 
+## [10.0.0-alpha.0](https://github.com/substrait-io/substrait-go/compare/v9.0.1...v10.0.0-alpha.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** replace legacy time, timestamp, and timestamp_tz core types and literals with their precision-aware equivalents. Use precision 6 to preserve legacy microsecond units.
+* **core:** prepare v10 module path ([#422](https://github.com/substrait-io/substrait-go/issues/422))
+
+### Features
+
+* **core:** align the Substrait model with v0.109.1 ([d8d7219](https://github.com/substrait-io/substrait-go/commit/d8d72195e03eaa420d370a41f3d177f08fb54155))
+
+
+### Bug Fixes
+
+* **ci:** align codec coverage with checkout source ([#387](https://github.com/substrait-io/substrait-go/issues/387)) ([4211d4c](https://github.com/substrait-io/substrait-go/commit/4211d4ca837022d6f0a7dd22824d95103fe138de))
+* **plan:** derive logical mark join output schemas ([#343](https://github.com/substrait-io/substrait-go/issues/343)) ([acd08d6](https://github.com/substrait-io/substrait-go/commit/acd08d62d2114bcfec37d11126e83c7b3a783c46))
+* **release:** keep codec breaking changes below 1.0 ([#398](https://github.com/substrait-io/substrait-go/issues/398)) ([8128497](https://github.com/substrait-io/substrait-go/commit/81284971646a74e1669f7c5abb50cd746035488c))
+* **types:** keep type variation ref in IntervalCompoundType.WithPrecision ([#405](https://github.com/substrait-io/substrait-go/issues/405)) ([6c01427](https://github.com/substrait-io/substrait-go/commit/6c0142778c47de5400c96992079b014d977f02fd))
+
+
+### Miscellaneous Chores
+
+* **core:** prepare v10 module path ([#422](https://github.com/substrait-io/substrait-go/issues/422)) ([d6416cc](https://github.com/substrait-io/substrait-go/commit/d6416cca14ed03379f8bcd820903659ada7ee4b7))
+
 ## [9.0.1](https://github.com/substrait-io/substrait-go/compare/v9.0.0...v9.0.1) (2026-11-03)
 
 
