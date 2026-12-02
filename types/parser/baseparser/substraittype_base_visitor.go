@@ -51,19 +51,7 @@ func (v *BaseSubstraitTypeVisitor) VisitBinary(ctx *BinaryContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseSubstraitTypeVisitor) VisitTimestamp(ctx *TimestampContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseSubstraitTypeVisitor) VisitTimestampTz(ctx *TimestampTzContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
 func (v *BaseSubstraitTypeVisitor) VisitDate(ctx *DateContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseSubstraitTypeVisitor) VisitTime(ctx *TimeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -167,7 +155,7 @@ func (v *BaseSubstraitTypeVisitor) VisitIfExpr(ctx *IfExprContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseSubstraitTypeVisitor) VisitTypeLiteral(ctx *TypeLiteralContext) interface{} {
+func (v *BaseSubstraitTypeVisitor) VisitOr(ctx *OrContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -175,19 +163,35 @@ func (v *BaseSubstraitTypeVisitor) VisitMultilineDefinition(ctx *MultilineDefini
 	return v.VisitChildren(ctx)
 }
 
+func (v *BaseSubstraitTypeVisitor) VisitMulDiv(ctx *MulDivContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseSubstraitTypeVisitor) VisitAddSub(ctx *AddSubContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
 func (v *BaseSubstraitTypeVisitor) VisitTernary(ctx *TernaryContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseSubstraitTypeVisitor) VisitBinaryExpr(ctx *BinaryExprContext) interface{} {
+func (v *BaseSubstraitTypeVisitor) VisitParameterName(ctx *ParameterNameContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseSubstraitTypeVisitor) VisitTypeLiteral(ctx *TypeLiteralContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseSubstraitTypeVisitor) VisitComparison(ctx *ComparisonContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseSubstraitTypeVisitor) VisitAnd(ctx *AndContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
 func (v *BaseSubstraitTypeVisitor) VisitParenExpression(ctx *ParenExpressionContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseSubstraitTypeVisitor) VisitParameterName(ctx *ParameterNameContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -196,6 +200,10 @@ func (v *BaseSubstraitTypeVisitor) VisitFunctionCall(ctx *FunctionCallContext) i
 }
 
 func (v *BaseSubstraitTypeVisitor) VisitNotExpr(ctx *NotExprContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseSubstraitTypeVisitor) VisitEquality(ctx *EqualityContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-module github.com/substrait-io/substrait-go/v9
+module github.com/substrait-io/substrait-go/v10
 
 go 1.23.0
 
@@ -14,7 +14,7 @@ require (
 	github.com/goccy/go-yaml v1.17.1
 	github.com/google/uuid v1.6.0
 	github.com/stretchr/testify v1.10.0
-	github.com/substrait-io/substrait v0.87.0
+	github.com/substrait-io/substrait v0.109.1
 	google.golang.org/protobuf v1.36.6
 )
 

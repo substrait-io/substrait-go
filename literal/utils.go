@@ -8,8 +8,8 @@ import (
 
 	"github.com/cockroachdb/apd/v3"
 	"github.com/google/uuid"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 //This package contains utility functions for creating literals
@@ -58,35 +58,6 @@ func NewDateFromString(value string, nullable bool) (expr.Literal, error) {
 	return NewDate(int(tm.Unix()/86400), nullable)
 }
 
-// NewTime creates a new Time literal from the given hours, minutes, seconds and microseconds.
-// The total microseconds should be in the range [0, 86400_000_000) to represent a valid time within a day.
-func NewTime(hours, minutes, seconds, microseconds int32, nullable bool) (expr.Literal, error) {
-	duration := time.Duration(hours)*time.Hour + time.Duration(minutes)*time.Minute + time.Duration(seconds)*time.Second + time.Duration(microseconds)*time.Microsecond
-	micros := duration.Microseconds()
-	if micros < 0 || micros >= (24*time.Hour).Microseconds() {
-		return nil, fmt.Errorf("invalid time value %d:%d:%d.%d", hours, minutes, seconds, microseconds)
-	}
-	return expr.NewLiteral(types.Time(duration.Microseconds()), nullable)
-}
-
-// NewTimeFromMicros creates a new Time literal from the given microseconds.
-func NewTimeFromMicros(micros int64, nullable bool) (expr.Literal, error) {
-	if micros < 0 || micros >= (24*time.Hour).Microseconds() {
-		return nil, fmt.Errorf("invalid time value %d", micros)
-	}
-	return expr.NewLiteral(types.Time(micros), nullable)
-}
-
-func NewTimeFromString(value string, nullable bool) (expr.Literal, error) {
-	ts, err := parseTimeFromString(value)
-	if err != nil {
-		return nil, err
-	}
-	seconds := ts.Hour()*3600 + ts.Minute()*60 + ts.Second()
-	micros := int64(seconds)*int64(1e6) + int64(ts.Nanosecond())/1e3
-	return NewTimeFromMicros(micros, nullable)
-}
-
 func parseTimeFromString(value string) (time.Time, error) {
 	if t, err := time.Parse(time.RFC3339, value); err == nil {
 		return t, nil
@@ -102,42 +73,6 @@ func parseTimeFromString(value string) (time.Time, error) {
 	}
 	timeOnlyInMillis := "15:04:05.999"
 	return time.Parse(timeOnlyInMillis, value)
-}
-
-// NewTimestamp creates a new Timestamp literal from a time.Time timestamp value.
-// This uses the number of microseconds elapsed since January 1, 1970 00:00:00 UTC
-func NewTimestamp(timestamp time.Time, nullable bool) (expr.Literal, error) {
-	return expr.NewLiteral(types.Timestamp(timestamp.UnixMicro()), nullable)
-}
-
-func NewTimestampFromString(value string, nullable bool) (expr.Literal, error) {
-	tm, err := parseTimeFromString(value)
-	if err != nil {
-		return nil, err
-	}
-	return NewTimestamp(tm, nullable)
-}
-
-func NewTimestampFromMicros(micros int64, nullable bool) (expr.Literal, error) {
-	return expr.NewLiteral(types.Timestamp(micros), nullable)
-}
-
-// NewTimestampTZ creates a new TimestampTz literal from a time.Time timestamp value.
-// This uses the number of microseconds elapsed since January 1, 1970 00:00:00 UTC
-func NewTimestampTZ(timestamp time.Time, nullable bool) (expr.Literal, error) {
-	return expr.NewLiteral(types.TimestampTz(timestamp.UnixMicro()), nullable)
-}
-
-func NewTimestampTZFromString(value string, nullable bool) (expr.Literal, error) {
-	tm, err := parseTimeFromString(value)
-	if err != nil {
-		return nil, err
-	}
-	return NewTimestampTZ(tm, nullable)
-}
-
-func NewTimestampTZFromMicros(micros int64, nullable bool) (expr.Literal, error) {
-	return expr.NewLiteral(types.TimestampTz(micros), nullable)
 }
 
 func NewIntervalYearsToMonthFromString(yearsToMonth string, nullable bool) (expr.Literal, error) {

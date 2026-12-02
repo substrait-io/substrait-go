@@ -8,10 +8,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	ext "github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/types"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	ext "github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/types"
 	"google.golang.org/protobuf/types/known/anypb"
 )
 

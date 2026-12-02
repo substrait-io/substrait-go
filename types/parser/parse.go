@@ -4,10 +4,10 @@ import (
 	"fmt"
 
 	"github.com/antlr4-go/antlr/v4"
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/types"
-	baseparser2 "github.com/substrait-io/substrait-go/v9/types/parser/baseparser"
-	"github.com/substrait-io/substrait-go/v9/types/parser/util"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/types"
+	baseparser2 "github.com/substrait-io/substrait-go/v10/types/parser/baseparser"
+	"github.com/substrait-io/substrait-go/v10/types/parser/util"
 )
 
 type TypeExpression struct {
@@ -47,7 +47,7 @@ func ParseType(input string) (types.FuncDefArgType, error) {
 	p.AddErrorListener(errorListener)
 	p.GetInterpreter().SetPredictionMode(antlr.PredictionModeSLL)
 
-	visitor := &TypeVisitor{}
+	visitor := &TypeVisitor{ErrorListener: errorListener}
 	ret, err := parseType(input, p, errorListener, visitor)
 	if err != nil {
 		return nil, err

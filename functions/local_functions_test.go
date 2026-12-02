@@ -6,17 +6,17 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/functions"
-	parser2 "github.com/substrait-io/substrait-go/v9/testcases/parser"
+	"github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/functions"
+	parser2 "github.com/substrait-io/substrait-go/v10/testcases/parser"
 )
 
 func makeHeader(version, include string) string {
-	return fmt.Sprintf("### SUBSTRAIT_SCALAR_TEST: %s\n### SUBSTRAIT_INCLUDE: '%s'\n\n", version, include)
+	return fmt.Sprintf("### SUBSTRAIT_SCALAR_TEST: %s\n### SUBSTRAIT_INCLUDE: %s\n\n", version, include)
 }
 
 func makeAggregateTestHeader(version, include string) string {
-	return fmt.Sprintf("### SUBSTRAIT_AGGREGATE_TEST: %s\n### SUBSTRAIT_INCLUDE: '%s'\n\n", version, include)
+	return fmt.Sprintf("### SUBSTRAIT_AGGREGATE_TEST: %s\n### SUBSTRAIT_INCLUDE: %s\n\n", version, include)
 }
 
 var scalarFunctionDialectYaml = `
@@ -60,7 +60,7 @@ scalar_functions:
 `
 
 func TestGetLocalScalarFunctionByInvocation(t *testing.T) {
-	header := makeHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	testsStr := `# 'Basic examples without any special cases'
 add(120::i8, 5::i8) = 125::i8
 add(126::i16, 5::i16) = 125::i16
@@ -174,7 +174,7 @@ aggregate_functions:
 `
 
 func TestGetLocalAggregateFunctionByInvocation(t *testing.T) {
-	header := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic.yaml")
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic")
 	testsStr := `# basic
 avg((1,2,3)::fp32) = 2::fp64
 avg((1,2,3)::fp64) = 2::fp64
@@ -186,7 +186,7 @@ sum((9223372036854775806, 1, 1, 1, 1, 10000000000)::i64) [overflow:SILENT] = -92
 sum((9223372036854775806, 1, 1, 1, 1, 10000000000)::i64) [overflow:SATURATE] = -9223372036854775806::i64
 sum((2.5000007152557373046875, 7.0000007152557373046875, 0, 7.0000007152557373046875)::fp64) = 16.500002145767212::fp64
 `
-	decHeader := makeAggregateTestHeader("v1.0", "/extensions/functions_arithmetic_decimal.yaml")
+	decHeader := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal")
 	decTestsStr := `# basic
 min((20, -3, 1, -10, 0, 5)::dec<2, 0>) = -10::dec<2, 0>
 min((-32768, 32767, 20000, -30000)::dec<5, 0>) = -32768::dec<5, 0>

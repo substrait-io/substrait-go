@@ -6,8 +6,8 @@ import (
 	"io/fs"
 
 	"github.com/antlr4-go/antlr/v4"
-	"github.com/substrait-io/substrait-go/v9/testcases/parser/baseparser"
-	"github.com/substrait-io/substrait-go/v9/types/parser/util"
+	"github.com/substrait-io/substrait-go/v10/testcases/parser/baseparser"
+	"github.com/substrait-io/substrait-go/v10/types/parser/util"
 )
 
 func ParseTestCaseFileFromFS(fs fs.FS, s string) (*TestFile, error) {
@@ -38,6 +38,7 @@ func parseTestCasesFromStream(is *antlr.InputStream, debugStr string) (*TestFile
 	stream := antlr.NewCommonTokenStream(lexer, 0)
 	p := baseparser.NewFuncTestCaseParser(stream)
 	errorListener := util.NewSimpleErrorListener()
+	lexer.AddErrorListener(errorListener)
 	p.AddErrorListener(errorListener)
 	p.GetInterpreter().SetPredictionMode(antlr.PredictionModeSLL)
 

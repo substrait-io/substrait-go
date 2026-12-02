@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"strings"
 
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/types"
-	"github.com/substrait-io/substrait-go/v9/types/integer_parameters"
-	"github.com/substrait-io/substrait-go/v9/types/parser"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/types"
+	"github.com/substrait-io/substrait-go/v10/types/integer_parameters"
+	"github.com/substrait-io/substrait-go/v10/types/parser"
 )
 
 type FunctionVariant interface {

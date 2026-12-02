@@ -8,9 +8,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/types"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 const sampleYAML = `---
@@ -248,7 +248,7 @@ func TestDefaultCollection(t *testing.T) {
 		{scalarFunc, extensions.SubstraitDefaultURNPrefix + "functions_comparison",
 			"between", "between:any_any_any", 3, nil, nil},
 		{scalarFunc, extensions.SubstraitDefaultURNPrefix + "functions_datetime",
-			"add", "add:ts_iyear", 2, nil, nil},
+			"add", "add:pts_iyear", 2, nil, nil},
 		{scalarFunc, extensions.SubstraitDefaultURNPrefix + "functions_logarithmic",
 			"ln", "ln:fp32", 1, map[string]extensions.Option{
 				"rounding":        {Values: []string{"TIE_TO_EVEN", "TIE_AWAY_FROM_ZERO", "TRUNCATE", "CEILING", "FLOOR"}},
@@ -298,10 +298,10 @@ func TestDefaultCollection(t *testing.T) {
 	}
 
 	et, ok := extensions.GetDefaultCollectionWithNoError().GetType(extensions.TypeID{
-		URN: extensions.SubstraitDefaultURNPrefix + "extension_types", Name: "point"})
-	assert.True(t, ok)
-	assert.Equal(t, "point", et.Name)
-	assert.Equal(t, map[string]interface{}{"latitude": "i32", "longitude": "i32"}, et.Structure)
+		URN: extensions.SubstraitDefaultURNPrefix + "unsigned_integers", Name: "u32"})
+	require.True(t, ok)
+	assert.Equal(t, "u32", et.Name)
+	assert.Equal(t, map[string]interface{}{"value": "string"}, et.Structure)
 }
 
 func TestCollection_GetAllScalarFunctions(t *testing.T) {

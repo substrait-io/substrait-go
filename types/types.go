@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"cloud.google.com/go/civil"
-	substraitgo "github.com/substrait-io/substrait-go/v9"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
 )
 
 // Version is the Substrait version a plan or extended expression was built against.
@@ -81,9 +81,6 @@ const (
 	TypeNameBinary           TypeName = "binary"
 	TypeNameBoolean          TypeName = "boolean"
 	TypeNameDate             TypeName = "date"
-	TypeNameTime             TypeName = "time"
-	TypeNameTimestamp        TypeName = "timestamp"
-	TypeNameTimestampTz      TypeName = "timestamp_tz"
 	TypeNameIntervalYear     TypeName = "interval_year"
 	TypeNameIntervalDay      TypeName = "interval_day"
 	TypeNameIntervalCompound TypeName = "interval_compound"
@@ -110,9 +107,6 @@ var simpleTypeNameMap = map[TypeName]Type{
 	TypeNameBinary:       &BinaryType{},
 	TypeNameBoolean:      &BooleanType{},
 	TypeNameDate:         &DateType{},
-	TypeNameTime:         &TimeType{},
-	TypeNameTimestamp:    &TimestampType{},
-	TypeNameTimestampTz:  &TimestampTzType{},
 	TypeNameIntervalYear: &IntervalYearType{},
 	TypeNameUUID:         &UUIDType{},
 	TypeNameUDT:          &UserDefinedType{},
@@ -128,8 +122,6 @@ var shortTypeNames = map[TypeName]string{
 	TypeNameString:           "str",
 	TypeNameBinary:           "vbin",
 	TypeNameBoolean:          "bool",
-	TypeNameTimestamp:        "ts",
-	TypeNameTimestampTz:      "tstz",
 	TypeNameIntervalYear:     "iyear",
 	TypeNameIntervalDay:      "iday",
 	TypeNameIntervalCompound: "icompound",
@@ -387,9 +379,6 @@ func (i *IntervalDayToSecond) GetPrecisionProtoVal() int32 {
 type (
 	Date        int32
 	FixedChar   string
-	Time        int64
-	Timestamp   int64
-	TimestampTz int64
 	FixedBinary []byte
 	UUID        []byte
 	Enum        string
@@ -423,13 +412,6 @@ type (
 		WithNullability(Nullability) Type
 		// GetParameters returns all parameters of this type and will be used in function return type derivation
 		GetParameters() []interface{}
-	}
-
-	TimeConverter interface {
-		// ToTime converts the current value into a time.Time assuming microsecond precision.
-		ToTime() time.Time
-		// ToPrecisionTime converts the current value using the provided precision into a time.Time.
-		ToPrecisionTime(precision TimePrecision) time.Time
 	}
 
 	TimePrinter interface {
@@ -614,50 +596,44 @@ type primitiveTypeIFace interface {
 var emptyFixedChar FixedChar
 
 var typeNames = map[reflect.Type]string{
-	reflect.PointerTo(reflect.TypeOf(true)):           "boolean",
-	reflect.PointerTo(reflect.TypeOf(int8(0))):        "i8",
-	reflect.PointerTo(reflect.TypeOf(int16(0))):       "i16",
-	reflect.PointerTo(reflect.TypeOf(int32(0))):       "i32",
-	reflect.PointerTo(reflect.TypeOf(int64(0))):       "i64",
-	reflect.PointerTo(reflect.TypeOf(float32(0))):     "fp32",
-	reflect.PointerTo(reflect.TypeOf(float64(0))):     "fp64",
-	reflect.PointerTo(reflect.TypeOf([]byte{})):       "binary",
-	reflect.PointerTo(reflect.TypeOf("")):             "string",
-	reflect.PointerTo(reflect.TypeOf(Timestamp(0))):   "timestamp",
-	reflect.PointerTo(reflect.TypeOf(Date(0))):        "date",
-	reflect.PointerTo(reflect.TypeOf(Time(0))):        "time",
-	reflect.PointerTo(reflect.TypeOf(TimestampTz(0))): "timestamp_tz",
-	reflect.PointerTo(reflect.TypeOf(UUID{})):         "uuid",
-	reflect.TypeOf(&IntervalYearToMonth{}):            "interval_year",
-	reflect.TypeOf(&IntervalDayToSecond{}):            "interval_day",
-	reflect.TypeOf(&FixedBinary{}):                    "fixedbinary",
-	reflect.TypeOf(&emptyFixedChar):                   "fixedchar",
-	reflect.TypeOf(&VarChar{}):                        "varchar",
-	reflect.TypeOf(&PrecisionTimeType{}):              "precision_time",
-	reflect.TypeOf(&PrecisionTimestampType{}):         "precision_timestamp",
-	reflect.TypeOf(&PrecisionTimestampTzType{}):       "precision_timestamp_tz",
+	reflect.PointerTo(reflect.TypeOf(true)):       "boolean",
+	reflect.PointerTo(reflect.TypeOf(int8(0))):    "i8",
+	reflect.PointerTo(reflect.TypeOf(int16(0))):   "i16",
+	reflect.PointerTo(reflect.TypeOf(int32(0))):   "i32",
+	reflect.PointerTo(reflect.TypeOf(int64(0))):   "i64",
+	reflect.PointerTo(reflect.TypeOf(float32(0))): "fp32",
+	reflect.PointerTo(reflect.TypeOf(float64(0))): "fp64",
+	reflect.PointerTo(reflect.TypeOf([]byte{})):   "binary",
+	reflect.PointerTo(reflect.TypeOf("")):         "string",
+	reflect.PointerTo(reflect.TypeOf(Date(0))):    "date",
+	reflect.PointerTo(reflect.TypeOf(UUID{})):     "uuid",
+	reflect.TypeOf(&IntervalYearToMonth{}):        "interval_year",
+	reflect.TypeOf(&IntervalDayToSecond{}):        "interval_day",
+	reflect.TypeOf(&FixedBinary{}):                "fixedbinary",
+	reflect.TypeOf(&emptyFixedChar):               "fixedchar",
+	reflect.TypeOf(&VarChar{}):                    "varchar",
+	reflect.TypeOf(&PrecisionTimeType{}):          "precision_time",
+	reflect.TypeOf(&PrecisionTimestampType{}):     "precision_timestamp",
+	reflect.TypeOf(&PrecisionTimestampTzType{}):   "precision_timestamp_tz",
 }
 
 var shortNames = map[reflect.Type]string{
-	reflect.PointerTo(reflect.TypeOf(true)):           "bool",
-	reflect.PointerTo(reflect.TypeOf(int8(0))):        "i8",
-	reflect.PointerTo(reflect.TypeOf(int16(0))):       "i16",
-	reflect.PointerTo(reflect.TypeOf(int32(0))):       "i32",
-	reflect.PointerTo(reflect.TypeOf(int64(0))):       "i64",
-	reflect.PointerTo(reflect.TypeOf(float32(0))):     "fp32",
-	reflect.PointerTo(reflect.TypeOf(float64(0))):     "fp64",
-	reflect.PointerTo(reflect.TypeOf([]byte{})):       "vbin",
-	reflect.PointerTo(reflect.TypeOf("")):             "str",
-	reflect.PointerTo(reflect.TypeOf(Timestamp(0))):   "ts",
-	reflect.PointerTo(reflect.TypeOf(Date(0))):        "date",
-	reflect.PointerTo(reflect.TypeOf(Time(0))):        "time",
-	reflect.PointerTo(reflect.TypeOf(TimestampTz(0))): "tstz",
-	reflect.PointerTo(reflect.TypeOf(UUID{})):         "uuid",
-	reflect.TypeOf(&IntervalYearToMonth{}):            "iyear",
-	reflect.TypeOf(&IntervalDayToSecond{}):            "iday",
-	reflect.TypeOf(&FixedBinary{}):                    "fbin",
-	reflect.TypeOf(&emptyFixedChar):                   "fchar",
-	reflect.TypeOf(&VarChar{}):                        "vchar",
+	reflect.PointerTo(reflect.TypeOf(true)):       "bool",
+	reflect.PointerTo(reflect.TypeOf(int8(0))):    "i8",
+	reflect.PointerTo(reflect.TypeOf(int16(0))):   "i16",
+	reflect.PointerTo(reflect.TypeOf(int32(0))):   "i32",
+	reflect.PointerTo(reflect.TypeOf(int64(0))):   "i64",
+	reflect.PointerTo(reflect.TypeOf(float32(0))): "fp32",
+	reflect.PointerTo(reflect.TypeOf(float64(0))): "fp64",
+	reflect.PointerTo(reflect.TypeOf([]byte{})):   "vbin",
+	reflect.PointerTo(reflect.TypeOf("")):         "str",
+	reflect.PointerTo(reflect.TypeOf(Date(0))):    "date",
+	reflect.PointerTo(reflect.TypeOf(UUID{})):     "uuid",
+	reflect.TypeOf(&IntervalYearToMonth{}):        "iyear",
+	reflect.TypeOf(&IntervalDayToSecond{}):        "iday",
+	reflect.TypeOf(&FixedBinary{}):                "fbin",
+	reflect.TypeOf(&emptyFixedChar):               "fchar",
+	reflect.TypeOf(&VarChar{}):                    "vchar",
 }
 
 func strNullable(t Type) string {
@@ -770,10 +746,7 @@ type (
 	Float64Type                           = PrimitiveType[float64]
 	StringType                            = PrimitiveType[string]
 	BinaryType                            = PrimitiveType[[]byte]
-	TimestampType                         = PrimitiveType[Timestamp]
 	DateType                              = PrimitiveType[Date]
-	TimeType                              = PrimitiveType[Time]
-	TimestampTzType                       = PrimitiveType[TimestampTz]
 	IntervalYearType                      = PrimitiveType[IntervalYearToMonth]
 	UUIDType                              = PrimitiveType[UUID]
 	FixedCharType                         = FixedLenType[FixedChar]
@@ -1425,7 +1398,10 @@ func (d Date) ToTimeString() string {
 	return date.String()
 }
 
-func timeFromPrecisionUnits(units int64, precision TimePrecision) time.Time {
+// TimeFromPrecisionUnits converts a count of precision units since the UNIX epoch into a time.Time.
+// It panics on an unsupported precision, including PrecisionUnknown. For PrecisionSeconds the units are
+// subject to the range limits of time.Unix, so callers must validate both inputs beforehand.
+func TimeFromPrecisionUnits(units int64, precision TimePrecision) time.Time {
 	var tm time.Time
 	switch precision {
 	case PrecisionSeconds:
@@ -1452,56 +1428,6 @@ func timeFromPrecisionUnits(units int64, precision TimePrecision) time.Time {
 		panic("unsupported precision")
 	}
 	return tm
-}
-
-func (t Time) ToTimeString() string {
-	tm := time.UnixMicro(int64(t))
-	return tm.UTC().Format(time.TimeOnly)
-}
-
-func (t Time) ToIsoTimeString() string {
-	tm := time.UnixMicro(int64(t))
-	return tm.UTC().Format("15:04:05.000000")
-}
-
-func (t Time) ToPrecisionTime(precision TimePrecision) time.Time {
-	return timeFromPrecisionUnits(int64(t), precision)
-}
-
-func (t Timestamp) ToTime() time.Time {
-	return time.UnixMicro(int64(t))
-}
-
-func (t Timestamp) ToPrecisionTime(precision TimePrecision) time.Time {
-	return timeFromPrecisionUnits(int64(t), precision)
-}
-
-func (t Timestamp) ToTimeString() string {
-	tm := any(t).(TimeConverter).ToTime()
-	return tm.UTC().Format("2006-01-02 15:04:05.999999999")
-}
-
-func (t Timestamp) ToIsoTimeString() string {
-	tm := any(t).(TimeConverter).ToTime()
-	return tm.UTC().Format("2006-01-02T15:04:05.999999999")
-}
-
-func (t TimestampTz) ToTime() time.Time {
-	return time.UnixMicro(int64(t))
-}
-
-func (t TimestampTz) ToPrecisionTime(precision TimePrecision) time.Time {
-	return timeFromPrecisionUnits(int64(t), precision)
-}
-
-func (t TimestampTz) ToTimeString() string {
-	tm := any(t).(TimeConverter).ToTime()
-	return tm.UTC().Format(time.RFC3339Nano)
-}
-
-func (t TimestampTz) ToIsoTimeString() string {
-	tm := any(t).(TimeConverter).ToTime()
-	return tm.UTC().Format("2006-01-02T15:04:05.999999999")
 }
 
 func GetTimeValueByPrecision(tm time.Time, precision TimePrecision) int64 {

@@ -6,10 +6,10 @@ import (
 	"strings"
 
 	"github.com/antlr4-go/antlr/v4"
-	"github.com/substrait-io/substrait-go/v9/types"
-	"github.com/substrait-io/substrait-go/v9/types/integer_parameters"
-	baseparser2 "github.com/substrait-io/substrait-go/v9/types/parser/baseparser"
-	"github.com/substrait-io/substrait-go/v9/types/parser/util"
+	"github.com/substrait-io/substrait-go/v10/types"
+	"github.com/substrait-io/substrait-go/v10/types/integer_parameters"
+	baseparser2 "github.com/substrait-io/substrait-go/v10/types/parser/baseparser"
+	"github.com/substrait-io/substrait-go/v10/types/parser/util"
 )
 
 type TypeVisitor struct {
@@ -62,11 +62,35 @@ func (v *TypeVisitor) VisitFunctionCall(ctx *baseparser2.FunctionCallContext) in
 	}
 }
 
-func (v *TypeVisitor) VisitBinaryExpr(ctx *baseparser2.BinaryExprContext) interface{} {
+func (v *TypeVisitor) VisitMulDiv(ctx *baseparser2.MulDivContext) interface{} {
+	return v.visitBinaryExpression(ctx.GetOp().GetText(), ctx.GetLeft(), ctx.GetRight())
+}
+
+func (v *TypeVisitor) VisitAddSub(ctx *baseparser2.AddSubContext) interface{} {
+	return v.visitBinaryExpression(ctx.GetOp().GetText(), ctx.GetLeft(), ctx.GetRight())
+}
+
+func (v *TypeVisitor) VisitComparison(ctx *baseparser2.ComparisonContext) interface{} {
+	return v.visitBinaryExpression(ctx.GetOp().GetText(), ctx.GetLeft(), ctx.GetRight())
+}
+
+func (v *TypeVisitor) VisitEquality(ctx *baseparser2.EqualityContext) interface{} {
+	return v.visitBinaryExpression(ctx.GetOp().GetText(), ctx.GetLeft(), ctx.GetRight())
+}
+
+func (v *TypeVisitor) VisitAnd(ctx *baseparser2.AndContext) interface{} {
+	return v.visitBinaryExpression(ctx.GetOp().GetText(), ctx.GetLeft(), ctx.GetRight())
+}
+
+func (v *TypeVisitor) VisitOr(ctx *baseparser2.OrContext) interface{} {
+	return v.visitBinaryExpression(ctx.GetOp().GetText(), ctx.GetLeft(), ctx.GetRight())
+}
+
+func (v *TypeVisitor) visitBinaryExpression(operator string, left, right antlr.ParseTree) interface{} {
 	return &types.BinaryExpr{
-		Op:    types.GetBinaryOpType(ctx.GetOp().GetText()),
-		Left:  v.Visit(ctx.GetLeft()).(types.Expr),
-		Right: v.Visit(ctx.GetRight()).(types.Expr),
+		Op:    types.GetBinaryOpType(operator),
+		Left:  v.Visit(left).(types.Expr),
+		Right: v.Visit(right).(types.Expr),
 	}
 }
 
@@ -160,20 +184,8 @@ func (v *TypeVisitor) VisitBinary(*baseparser2.BinaryContext) interface{} {
 	return &types.BinaryType{}
 }
 
-func (v *TypeVisitor) VisitTimestamp(*baseparser2.TimestampContext) interface{} {
-	return &types.TimestampType{}
-}
-
-func (v *TypeVisitor) VisitTimestampTz(*baseparser2.TimestampTzContext) interface{} {
-	return &types.TimestampTzType{}
-}
-
 func (v *TypeVisitor) VisitDate(*baseparser2.DateContext) interface{} {
 	return &types.DateType{}
-}
-
-func (v *TypeVisitor) VisitTime(*baseparser2.TimeContext) interface{} {
-	return &types.TimeType{}
 }
 
 func (v *TypeVisitor) VisitIntervalYear(*baseparser2.IntervalYearContext) interface{} {
@@ -185,6 +197,9 @@ func (v *TypeVisitor) VisitUuid(*baseparser2.UuidContext) interface{} {
 }
 
 func (v *TypeVisitor) VisitUserDefined(ctx *baseparser2.UserDefinedContext) interface{} {
+	if ctx.GetDependencyAlias() != nil {
+		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("dependency-qualified user-defined types are not implemented: %s", ctx.GetText()))
+	}
 	nullability := types.NullabilityRequired
 	if ctx.GetIsnull() != nil {
 		nullability = types.NullabilityNullable
@@ -206,7 +221,7 @@ func (v *TypeVisitor) VisitUserDefined(ctx *baseparser2.UserDefinedContext) inte
 				"User defined type parameter is not a FuncDefArgType/int/string, type %T ", param))
 		}
 	}
-	name := ctx.Identifier().GetText()
+	name := ctx.Identifier(len(ctx.AllIdentifier()) - 1).GetText()
 	return &types.ParameterizedUserDefinedType{Name: name, Nullability: nullability, TypeParameters: params}
 }
 
@@ -345,6 +360,8 @@ func (v *TypeVisitor) VisitFunc(ctx *baseparser2.FuncContext) interface{} {
 			paramTypes = p
 		case types.FuncDefArgType:
 			paramTypes = []types.FuncDefArgType{p}
+		default:
+			panic(fmt.Sprintf("function parameter is not a FuncDefArgType, got %T", p))
 		}
 	}
 

@@ -10,10 +10,10 @@ import (
 	"slices"
 	"strings"
 
-	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/types"
+	substraitgo "github.com/substrait-io/substrait-go/v10"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 var CurrentVersion = types.Version{
@@ -26,7 +26,7 @@ var CurrentVersion = types.Version{
 func init() {
 	if info, ok := debug.ReadBuildInfo(); ok {
 		for _, dep := range info.Deps {
-			if strings.HasPrefix(dep.Path, "github.com/substrait-io/substrait-go/v9") {
+			if strings.HasPrefix(dep.Path, "github.com/substrait-io/substrait-go/v10") {
 				CurrentVersion.Producer += " " + dep.Version
 				break
 			}

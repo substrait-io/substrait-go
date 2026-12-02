@@ -43,6 +43,10 @@ func (v *BaseFuncTestCaseParserVisitor) VisitAggregateFuncTestGroup(ctx *Aggrega
 	return v.VisitChildren(ctx)
 }
 
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncTestGroup(ctx *WindowFuncTestGroupContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
 func (v *BaseFuncTestCaseParserVisitor) VisitArguments(ctx *ArgumentsContext) interface{} {
 	return v.VisitChildren(ctx)
 }
@@ -68,6 +72,22 @@ func (v *BaseFuncTestCaseParserVisitor) VisitCompactAggregateFuncCall(ctx *Compa
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitSingleArgAggregateFuncCall(ctx *SingleArgAggregateFuncCallContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncTestCase(ctx *WindowFuncTestCaseContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncCall(ctx *WindowFuncCallContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncName(ctx *WindowFuncNameContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowResult(ctx *WindowResultContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -107,6 +127,14 @@ func (v *BaseFuncTestCaseParserVisitor) VisitAggregateFuncArg(ctx *AggregateFunc
 	return v.VisitChildren(ctx)
 }
 
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncArgs(ctx *WindowFuncArgsContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitWindowFuncArg(ctx *WindowFuncArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
 func (v *BaseFuncTestCaseParserVisitor) VisitNumericLiteral(ctx *NumericLiteralContext) interface{} {
 	return v.VisitChildren(ctx)
 }
@@ -140,18 +168,6 @@ func (v *BaseFuncTestCaseParserVisitor) VisitStringArg(ctx *StringArgContext) in
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitDateArg(ctx *DateArgContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimeArg(ctx *TimeArgContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampArg(ctx *TimestampArgContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampTzArg(ctx *TimestampTzArgContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -195,7 +211,23 @@ func (v *BaseFuncTestCaseParserVisitor) VisitListArg(ctx *ListArgContext) interf
 	return v.VisitChildren(ctx)
 }
 
+func (v *BaseFuncTestCaseParserVisitor) VisitStructArg(ctx *StructArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitMapArg(ctx *MapArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitUserDefinedArg(ctx *UserDefinedArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
 func (v *BaseFuncTestCaseParserVisitor) VisitLambdaArg(ctx *LambdaArgContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitFuncCallArg(ctx *FuncCallArgContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -207,7 +239,19 @@ func (v *BaseFuncTestCaseParserVisitor) VisitLiteralList(ctx *LiteralListContext
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseFuncTestCaseParserVisitor) VisitListElement(ctx *ListElementContext) interface{} {
+func (v *BaseFuncTestCaseParserVisitor) VisitLiteralStruct(ctx *LiteralStructContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitLiteralMap(ctx *LiteralMapContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitMapEntry(ctx *MapEntryContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitCompoundLiteral(ctx *CompoundLiteralContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -251,19 +295,7 @@ func (v *BaseFuncTestCaseParserVisitor) VisitBinary(ctx *BinaryContext) interfac
 	return v.VisitChildren(ctx)
 }
 
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestamp(ctx *TimestampContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampTz(ctx *TimestampTzContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
 func (v *BaseFuncTestCaseParserVisitor) VisitDate(ctx *DateContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTime(ctx *TimeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -276,6 +308,10 @@ func (v *BaseFuncTestCaseParserVisitor) VisitUuid(ctx *UuidContext) interface{} 
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitUserDefined(ctx *UserDefinedContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitUserDefinedType(ctx *UserDefinedTypeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -300,18 +336,6 @@ func (v *BaseFuncTestCaseParserVisitor) VisitFloatType(ctx *FloatTypeContext) in
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitDateType(ctx *DateTypeContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimeType(ctx *TimeTypeContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampType(ctx *TimestampTypeContext) interface{} {
-	return v.VisitChildren(ctx)
-}
-
-func (v *BaseFuncTestCaseParserVisitor) VisitTimestampTZType(ctx *TimestampTZTypeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -356,6 +380,14 @@ func (v *BaseFuncTestCaseParserVisitor) VisitPrecisionTimestampTZType(ctx *Preci
 }
 
 func (v *BaseFuncTestCaseParserVisitor) VisitList(ctx *ListContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitStructType(ctx *StructTypeContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseFuncTestCaseParserVisitor) VisitMapType(ctx *MapTypeContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 

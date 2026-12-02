@@ -35,10 +35,8 @@ func (m IntervalCompoundType) WithNullability(n Nullability) Type {
 }
 
 func (m IntervalCompoundType) WithPrecision(precision TimePrecision) IntervalCompoundType {
-	return IntervalCompoundType{
-		precision:   precision,
-		nullability: m.nullability,
-	}
+	m.precision = precision
+	return m
 }
 
 func (m IntervalCompoundType) GetType() Type                     { return m }

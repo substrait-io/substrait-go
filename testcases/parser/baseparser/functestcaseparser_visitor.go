@@ -34,6 +34,9 @@ type FuncTestCaseParserVisitor interface {
 	// Visit a parse tree produced by FuncTestCaseParser#aggregateFuncTestGroup.
 	VisitAggregateFuncTestGroup(ctx *AggregateFuncTestGroupContext) interface{}
 
+	// Visit a parse tree produced by FuncTestCaseParser#windowFuncTestGroup.
+	VisitWindowFuncTestGroup(ctx *WindowFuncTestGroupContext) interface{}
+
 	// Visit a parse tree produced by FuncTestCaseParser#arguments.
 	VisitArguments(ctx *ArgumentsContext) interface{}
 
@@ -54,6 +57,18 @@ type FuncTestCaseParserVisitor interface {
 
 	// Visit a parse tree produced by FuncTestCaseParser#singleArgAggregateFuncCall.
 	VisitSingleArgAggregateFuncCall(ctx *SingleArgAggregateFuncCallContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#windowFuncTestCase.
+	VisitWindowFuncTestCase(ctx *WindowFuncTestCaseContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#windowFuncCall.
+	VisitWindowFuncCall(ctx *WindowFuncCallContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#windowFuncName.
+	VisitWindowFuncName(ctx *WindowFuncNameContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#windowResult.
+	VisitWindowResult(ctx *WindowResultContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#tableData.
 	VisitTableData(ctx *TableDataContext) interface{}
@@ -82,6 +97,12 @@ type FuncTestCaseParserVisitor interface {
 	// Visit a parse tree produced by FuncTestCaseParser#aggregateFuncArg.
 	VisitAggregateFuncArg(ctx *AggregateFuncArgContext) interface{}
 
+	// Visit a parse tree produced by FuncTestCaseParser#windowFuncArgs.
+	VisitWindowFuncArgs(ctx *WindowFuncArgsContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#windowFuncArg.
+	VisitWindowFuncArg(ctx *WindowFuncArgContext) interface{}
+
 	// Visit a parse tree produced by FuncTestCaseParser#numericLiteral.
 	VisitNumericLiteral(ctx *NumericLiteralContext) interface{}
 
@@ -108,15 +129,6 @@ type FuncTestCaseParserVisitor interface {
 
 	// Visit a parse tree produced by FuncTestCaseParser#dateArg.
 	VisitDateArg(ctx *DateArgContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timeArg.
-	VisitTimeArg(ctx *TimeArgContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampArg.
-	VisitTimestampArg(ctx *TimestampArgContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampTzArg.
-	VisitTimestampTzArg(ctx *TimestampTzArgContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#intervalYearArg.
 	VisitIntervalYearArg(ctx *IntervalYearArgContext) interface{}
@@ -148,8 +160,20 @@ type FuncTestCaseParserVisitor interface {
 	// Visit a parse tree produced by FuncTestCaseParser#listArg.
 	VisitListArg(ctx *ListArgContext) interface{}
 
+	// Visit a parse tree produced by FuncTestCaseParser#structArg.
+	VisitStructArg(ctx *StructArgContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#mapArg.
+	VisitMapArg(ctx *MapArgContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#userDefinedArg.
+	VisitUserDefinedArg(ctx *UserDefinedArgContext) interface{}
+
 	// Visit a parse tree produced by FuncTestCaseParser#lambdaArg.
 	VisitLambdaArg(ctx *LambdaArgContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#funcCallArg.
+	VisitFuncCallArg(ctx *FuncCallArgContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#enumArg.
 	VisitEnumArg(ctx *EnumArgContext) interface{}
@@ -157,8 +181,17 @@ type FuncTestCaseParserVisitor interface {
 	// Visit a parse tree produced by FuncTestCaseParser#literalList.
 	VisitLiteralList(ctx *LiteralListContext) interface{}
 
-	// Visit a parse tree produced by FuncTestCaseParser#listElement.
-	VisitListElement(ctx *ListElementContext) interface{}
+	// Visit a parse tree produced by FuncTestCaseParser#literalStruct.
+	VisitLiteralStruct(ctx *LiteralStructContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#literalMap.
+	VisitLiteralMap(ctx *LiteralMapContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#mapEntry.
+	VisitMapEntry(ctx *MapEntryContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#compoundLiteral.
+	VisitCompoundLiteral(ctx *CompoundLiteralContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#literalLambda.
 	VisitLiteralLambda(ctx *LiteralLambdaContext) interface{}
@@ -190,17 +223,8 @@ type FuncTestCaseParserVisitor interface {
 	// Visit a parse tree produced by FuncTestCaseParser#binary.
 	VisitBinary(ctx *BinaryContext) interface{}
 
-	// Visit a parse tree produced by FuncTestCaseParser#timestamp.
-	VisitTimestamp(ctx *TimestampContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampTz.
-	VisitTimestampTz(ctx *TimestampTzContext) interface{}
-
 	// Visit a parse tree produced by FuncTestCaseParser#date.
 	VisitDate(ctx *DateContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#time.
-	VisitTime(ctx *TimeContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#intervalYear.
 	VisitIntervalYear(ctx *IntervalYearContext) interface{}
@@ -210,6 +234,9 @@ type FuncTestCaseParserVisitor interface {
 
 	// Visit a parse tree produced by FuncTestCaseParser#userDefined.
 	VisitUserDefined(ctx *UserDefinedContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#userDefinedType.
+	VisitUserDefinedType(ctx *UserDefinedTypeContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#booleanType.
 	VisitBooleanType(ctx *BooleanTypeContext) interface{}
@@ -228,15 +255,6 @@ type FuncTestCaseParserVisitor interface {
 
 	// Visit a parse tree produced by FuncTestCaseParser#dateType.
 	VisitDateType(ctx *DateTypeContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timeType.
-	VisitTimeType(ctx *TimeTypeContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampType.
-	VisitTimestampType(ctx *TimestampTypeContext) interface{}
-
-	// Visit a parse tree produced by FuncTestCaseParser#timestampTZType.
-	VisitTimestampTZType(ctx *TimestampTZTypeContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#intervalYearType.
 	VisitIntervalYearType(ctx *IntervalYearTypeContext) interface{}
@@ -270,6 +288,12 @@ type FuncTestCaseParserVisitor interface {
 
 	// Visit a parse tree produced by FuncTestCaseParser#list.
 	VisitList(ctx *ListContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#structType.
+	VisitStructType(ctx *StructTypeContext) interface{}
+
+	// Visit a parse tree produced by FuncTestCaseParser#mapType.
+	VisitMapType(ctx *MapTypeContext) interface{}
 
 	// Visit a parse tree produced by FuncTestCaseParser#funcType.
 	VisitFuncType(ctx *FuncTypeContext) interface{}
