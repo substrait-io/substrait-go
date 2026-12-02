@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/substrait-io/substrait-go/encoding/substraitproto"
-	. "github.com/substrait-io/substrait-go/v9/types"
+	. "github.com/substrait-io/substrait-go/v10/types"
 )
 
 func TestTypeRoundtrip(t *testing.T) {

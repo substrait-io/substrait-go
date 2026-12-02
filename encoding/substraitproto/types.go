@@ -5,7 +5,7 @@ package substraitproto
 import (
 	"fmt"
 
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/types"
 	proto "github.com/substrait-io/substrait-protobuf/go/substraitpb"
 )
 

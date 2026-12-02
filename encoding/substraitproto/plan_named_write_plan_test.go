@@ -5,9 +5,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/substrait-io/substrait-go/v9/literal"
-	"github.com/substrait-io/substrait-go/v9/plan"
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/literal"
+	"github.com/substrait-io/substrait-go/v10/plan"
+	"github.com/substrait-io/substrait-go/v10/types"
 )
 
 // getFilterForTest1 returns filter rel for "name LIKE 'Alice'"

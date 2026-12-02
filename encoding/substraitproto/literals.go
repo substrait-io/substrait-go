@@ -5,8 +5,8 @@ package substraitproto
 import (
 	"fmt"
 
-	"github.com/substrait-io/substrait-go/v9/expr"
-	"github.com/substrait-io/substrait-go/v9/types"
+	"github.com/substrait-io/substrait-go/v10/expr"
+	"github.com/substrait-io/substrait-go/v10/types"
 	proto "github.com/substrait-io/substrait-protobuf/go/substraitpb"
 )
 
@@ -57,15 +57,9 @@ func LiteralToProto(l expr.Literal) *proto.Expression_Literal {
 		return primitiveLiteralToProto(l)
 	case *expr.PrimitiveLiteral[string]:
 		return primitiveLiteralToProto(l)
-	case *expr.PrimitiveLiteral[types.Timestamp]:
-		return primitiveLiteralToProto(l)
 	case *expr.PrimitiveLiteral[types.Date]:
 		return primitiveLiteralToProto(l)
-	case *expr.PrimitiveLiteral[types.Time]:
-		return primitiveLiteralToProto(l)
 	case *expr.PrimitiveLiteral[types.FixedChar]:
-		return primitiveLiteralToProto(l)
-	case *expr.PrimitiveLiteral[types.TimestampTz]:
 		return primitiveLiteralToProto(l)
 	case *expr.NestedLiteral[expr.StructLiteralValue]:
 		return nestedLiteralToProto(l)
