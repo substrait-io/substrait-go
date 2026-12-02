@@ -58,6 +58,7 @@ func TestParseSimpleTypes(t *testing.T) {
 
 func TestParseFuncDefArgType(t *testing.T) {
 	concreteInt5 := integer_parameters.ConcreteIntParam(5)
+	concreteInt6 := integer_parameters.ConcreteIntParam(6)
 	concreteInt10 := integer_parameters.ConcreteIntParam(10)
 	concreteInt38 := integer_parameters.ConcreteIntParam(38)
 	variableIntL1 := integer_parameters.VariableIntParam("L1")
@@ -107,6 +108,7 @@ func TestParseFuncDefArgType(t *testing.T) {
 		{"struct<list?<decimal<P,S>>, i16>", "struct<list?<decimal<P,S>>, i16>", "struct", &types.ParameterizedStructType{Types: []types.FuncDefArgType{&types.ParameterizedListType{Type: &types.ParameterizedDecimalType{Precision: &variableIntP, Scale: &variableIntS, Nullability: types.NullabilityRequired}, Nullability: types.NullabilityNullable}, &types.Int16Type{Nullability: types.NullabilityRequired}}, Nullability: types.NullabilityRequired}},
 		{"map<decimal<P,S>, i16>", "map<decimal<P,S>, i16>", "map", &types.ParameterizedMapType{Key: &types.ParameterizedDecimalType{Precision: &variableIntP, Scale: &variableIntS, Nullability: types.NullabilityRequired}, Value: &types.Int16Type{Nullability: types.NullabilityRequired}, Nullability: types.NullabilityRequired}},
 		{"precision_timestamp_tz?<L1>", "precision_timestamp_tz?<L1>", "ptstz", &types.ParameterizedPrecisionTimestampTzType{IntegerOption: &variableIntL1, Nullability: types.NullabilityNullable}},
+		{"func<precision_timestamp<6> -> i32>", "func<precision_timestamp<6> -> i32>", "func", &types.ParameterizedFuncType{Parameters: []types.FuncDefArgType{&types.ParameterizedPrecisionTimestampType{IntegerOption: &concreteInt6, Nullability: types.NullabilityRequired}}, Return: &types.Int32Type{Nullability: types.NullabilityRequired}, Nullability: types.NullabilityRequired}},
 		{"u!test", "u!test", "u!test", &types.ParameterizedUserDefinedType{Name: "test", Nullability: types.NullabilityRequired}},
 		{"u!test?", "u!test?", "u!test", &types.ParameterizedUserDefinedType{Name: "test", Nullability: types.NullabilityNullable}},
 		{"u!test<10>", "u!test<10>", "u!test", &types.ParameterizedUserDefinedType{Name: "test", Nullability: types.NullabilityRequired, TypeParameters: []types.UDTParameter{&types.IntegerUDTParam{Integer: 10}}}},
@@ -246,12 +248,4 @@ func TestParseOutputDerivation(t *testing.T) {
 			assert.Equal(t, tt.input, got.String())
 		})
 	}
-}
-
-func TestParseFuncWithPrecisionTimestampParameter(t *testing.T) {
-	got, err := ParseType("func<precision_timestamp<6> -> i32>")
-	require.NoError(t, err)
-	funcType, ok := got.(*types.ParameterizedFuncType)
-	require.True(t, ok)
-	assert.Len(t, funcType.Parameters, 1)
 }

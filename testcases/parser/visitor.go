@@ -2,7 +2,6 @@ package parser
 
 import (
 	"fmt"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -512,15 +511,15 @@ func (v *TestCaseVisitor) getLiteralFromString(ctx antlr.ParserRuleContext, valu
 		}
 		return typed
 	case *types.PrecisionTimeType:
-		return v.getTemporalLiteral(ctx, "precision time", timeLiteralPattern, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
+		return v.getTemporalLiteral(ctx, "precision time", baseparser.FuncTestCaseLexerTimeLiteral, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
 			return literal.NewPrecisionTimeFromString(elementType.Precision, value, nullable)
 		})
 	case *types.PrecisionTimestampType:
-		return v.getTemporalLiteral(ctx, "precision timestamp", timestampLiteralPattern, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
+		return v.getTemporalLiteral(ctx, "precision timestamp", baseparser.FuncTestCaseLexerTimestampLiteral, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
 			return literal.NewPrecisionTimestampFromString(elementType.Precision, value, nullable)
 		})
 	case *types.PrecisionTimestampTzType:
-		return v.getTemporalLiteral(ctx, "precision timestamp tz", timestampTzLiteralPattern, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
+		return v.getTemporalLiteral(ctx, "precision timestamp tz", baseparser.FuncTestCaseLexerTimestampTzLiteral, value, elementType.GetNullability(), func(nullable bool) (expr.Literal, error) {
 			return literal.NewPrecisionTimestampTzFromString(elementType.Precision, value, nullable)
 		})
 	case *types.VarCharType:
@@ -540,14 +539,20 @@ func (v *TestCaseVisitor) getLiteralFromString(ctx antlr.ParserRuleContext, valu
 	}
 }
 
-var (
-	timeLiteralPattern        = regexp.MustCompile(`^\d{2}:\d{2}:\d{2}(\.\d+)?$`)
-	timestampLiteralPattern   = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$`)
-	timestampTzLiteralPattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?[+-]\d{2}:\d{2}$`)
-)
+// lexTemporalLiteral returns the token type the grammar's lexer assigns to the quoted value, or
+// antlr.TokenInvalidType if the value is not a single token.
+func lexTemporalLiteral(value string) int {
+	lexer := baseparser.NewFuncTestCaseLexer(antlr.NewInputStream("'" + value + "'"))
+	lexer.RemoveErrorListeners()
+	token := lexer.NextToken()
+	if lexer.NextToken().GetTokenType() != antlr.TokenEOF {
+		return antlr.TokenInvalidType
+	}
+	return token.GetTokenType()
+}
 
-func (v *TestCaseVisitor) getTemporalLiteral(ctx antlr.ParserRuleContext, name string, pattern *regexp.Regexp, value string, nullability types.Nullability, build func(nullable bool) (expr.Literal, error)) expr.Literal {
-	if !pattern.MatchString(value) {
+func (v *TestCaseVisitor) getTemporalLiteral(ctx antlr.ParserRuleContext, name string, tokenType int, value string, nullability types.Nullability, build func(nullable bool) (expr.Literal, error)) expr.Literal {
+	if lexTemporalLiteral(value) != tokenType {
 		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid %s arg %q", name, value))
 		return nil
 	}
