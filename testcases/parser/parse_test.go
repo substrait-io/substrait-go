@@ -1116,6 +1116,23 @@ func TestAggregateCompactTableInconsistentRowWidths(t *testing.T) {
 	}
 }
 
+func TestAggregateNullInRequiredColumn(t *testing.T) {
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_aggregate_generic")
+	tests := []struct {
+		name  string
+		input string
+	}{
+		{name: "compact", input: "((1), (null)) count(col0::i32) = 1::i64"},
+		{name: "define", input: "DEFINE t1(i32) = ((1), (null))\ncount(t1.col0) = 1::i64"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ParseTestCasesFromString(header + tt.input)
+			require.ErrorContains(t, err, "null literal must use a nullable type")
+		})
+	}
+}
+
 func TestParseAggregateTemporalColumns(t *testing.T) {
 	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# temporal \n"
 	expected, err := literal.NewPrecisionTimestampFromString(types.PrecisionMicroSeconds, "1991-01-01T01:02:03.456", false)
