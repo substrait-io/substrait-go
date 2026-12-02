@@ -188,7 +188,7 @@ func (v *TestCaseVisitor) VisitCompactAggregateFuncCall(ctx *baseparser.CompactA
 			columnTypes[arg.ColumnIndex] = arg.ColumnType
 		}
 	}
-	columns, newColumnTypes := v.getColumnsFromRows(ctx, rows, columnTypes)
+	columns, newColumnTypes := v.getColumnsFromRows(ctx.TableRows(), rows, columnTypes)
 	return &TestCase{
 		FuncName:      ctx.Identifier().GetText(),
 		Columns:       columns,
@@ -210,7 +210,7 @@ func (v *TestCaseVisitor) emptyCompactAggregateTestCase(ctx *baseparser.CompactA
 			columnTypes[arg.ColumnIndex] = arg.ColumnType
 		}
 	}
-	columns, columnTypes := v.getColumnsFromRows(ctx, nil, columnTypes)
+	columns, columnTypes := v.getColumnsFromRows(ctx.TableRows(), nil, columnTypes)
 	return &TestCase{
 		FuncName:      ctx.Identifier().GetText(),
 		Columns:       columns,
@@ -270,7 +270,7 @@ func (v *TestCaseVisitor) VisitTableData(ctx *baseparser.TableDataContext) inter
 		columnType := v.Visit(dataType).(types.Type)
 		columnTypes = append(columnTypes, columnType)
 	}
-	columns, newColumnTypes := v.getColumnsFromRows(ctx, rows, columnTypes)
+	columns, newColumnTypes := v.getColumnsFromRows(ctx.TableRows(), rows, columnTypes)
 	return &TestCase{
 		Columns:     columns,
 		TableName:   ctx.GetTableName().GetText(),
@@ -278,12 +278,12 @@ func (v *TestCaseVisitor) VisitTableData(ctx *baseparser.TableDataContext) inter
 	}
 }
 
-func (v *TestCaseVisitor) getColumnsFromRows(ctx antlr.ParserRuleContext, rows [][]expr.Literal, columnTypes []types.Type) ([][]expr.Literal, []types.Type) {
+func (v *TestCaseVisitor) getColumnsFromRows(ctx baseparser.ITableRowsContext, rows [][]expr.Literal, columnTypes []types.Type) ([][]expr.Literal, []types.Type) {
 	columns := make([][]expr.Literal, 0, len(columnTypes))
 	for i, columnType := range columnTypes {
 		column := make([]expr.Literal, 0, len(rows))
-		for _, row := range rows {
-			cell := v.getLiteral(ctx, row[i], columnType)
+		for rowIndex, row := range rows {
+			cell := v.getLiteral(ctx.ColumnValues(rowIndex).Literal(i), row[i], columnType)
 			if _, ok := cell.(*expr.NullLiteral); ok {
 				v.validateNullLiteralType(ctx, columnType)
 				cell = expr.NewNullLiteral(columnType)
@@ -512,6 +512,13 @@ func (v *TestCaseVisitor) getLiteral(ctx antlr.ParserRuleContext, value expr.Lit
 }
 
 func (v *TestCaseVisitor) getLiteralFromString(ctx antlr.ParserRuleContext, value string, elementType types.Type) expr.Literal {
+	if literalContext, ok := ctx.(*baseparser.LiteralContext); ok && literalContext.TimeLiteral() != nil {
+		switch elementType.(type) {
+		case *types.PrecisionTimestampType, *types.PrecisionTimestampTzType:
+			v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("timestamp literal requires a date and time, got %s", value))
+			return nil
+		}
+	}
 	switch elementType := elementType.(type) {
 	case *types.Int8Type, *types.Int16Type, *types.Int32Type, *types.Int64Type:
 		intLiteral, err := getIntLiteral(value, elementType)

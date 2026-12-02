@@ -1196,6 +1196,53 @@ func TestParseAggregateTemporalColumns(t *testing.T) {
 	}
 }
 
+func TestParseClockInTimeAndStringColumns(t *testing.T) {
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_aggregate_generic")
+	timeValue, err := literal.NewPrecisionTimeFromString(types.PrecisionMilliSeconds, "13:01:01", false)
+	require.NoError(t, err)
+	stringValue := literal.NewString("13:01:01", false)
+	tests := []struct {
+		name     string
+		input    string
+		expected expr.Literal
+	}{
+		{name: "single time", input: "count((13:01:01)::pt<3>) = 1::i64", expected: timeValue},
+		{name: "compact time", input: "((13:01:01)) count(col0::pt<3>) = 1::i64", expected: timeValue},
+		{name: "define time", input: "DEFINE t1(pt<3>) = ((13:01:01))\ncount(t1.col0) = 1::i64", expected: timeValue},
+		{name: "single string", input: "count((13:01:01)::str) = 1::i64", expected: stringValue},
+		{name: "compact string", input: "((13:01:01)) count(col0::str) = 1::i64", expected: stringValue},
+		{name: "define string", input: "DEFINE t1(str) = ((13:01:01))\ncount(t1.col0) = 1::i64", expected: stringValue},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			file, err := ParseTestCasesFromString(header + tt.input)
+			require.NoError(t, err)
+			columns, err := file.TestCases[0].GetAggregateColumnsData()
+			require.NoError(t, err)
+			require.Equal(t, tt.expected, columns[0][0])
+		})
+	}
+}
+
+func TestParseTimeOnlyTimestampColumns(t *testing.T) {
+	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_aggregate_generic")
+	tests := []struct {
+		name  string
+		input string
+	}{
+		{name: "single column", input: "count((13:01:01)::pts<3>) = 1::i64"},
+		{name: "compact", input: "((13:01:01)) count(col0::pts<3>) = 1::i64"},
+		{name: "define", input: "DEFINE t1(pts<3>) = ((13:01:01))\ncount(t1.col0) = 1::i64"},
+		{name: "timestamp with timezone", input: "count((13:01:01)::ptstz<3>) = 1::i64"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ParseTestCasesFromString(header + tt.input)
+			require.ErrorContains(t, err, "timestamp literal requires a date and time")
+		})
+	}
+}
+
 func TestParseInvalidTemporalLiterals(t *testing.T) {
 	header := makeAggregateTestHeader("v1.0", "extension:io.substrait:functions_arithmetic_decimal") + "# temporal \n"
 	for _, testCase := range []string{
