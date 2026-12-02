@@ -401,6 +401,9 @@ func (v *TestCaseVisitor) VisitArguments(ctx *baseparser.ArgumentsContext) inter
 	args := make([]*CaseLiteral, 0, len(ctx.AllArgument()))
 	for _, argument := range ctx.AllArgument() {
 		testArg := v.Visit(argument).(*CaseLiteral)
+		if v.ErrorListener.ErrorCount() > 0 {
+			return args
+		}
 		if err := testArg.updateLiteralType(); err != nil {
 			v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid argument %v", err))
 		}
@@ -480,7 +483,11 @@ func (v *TestCaseVisitor) VisitArgument(ctx *baseparser.ArgumentContext) interfa
 }
 
 func (v *TestCaseVisitor) VisitNullArg(ctx *baseparser.NullArgContext) interface{} {
-	dataType := v.Visit(ctx.DataType()).(types.Type)
+	dataType, ok := v.Visit(ctx.DataType()).(types.Type)
+	if !ok {
+		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("null literal type %s is not implemented", ctx.DataType().GetText()))
+		return &CaseLiteral{}
+	}
 	v.validateNullLiteralType(ctx, dataType)
 	return &CaseLiteral{Value: expr.NewNullLiteral(dataType), ValueText: ctx.NullLiteral().GetText(), Type: dataType}
 }
@@ -905,6 +912,9 @@ func (v *TestCaseVisitor) VisitResult(ctx *baseparser.ResultContext) interface{}
 		return v.Visit(ctx.SubstraitError())
 	}
 	result := v.Visit(ctx.Argument()).(*CaseLiteral)
+	if v.ErrorListener.ErrorCount() > 0 {
+		return result
+	}
 	if err := result.updateLiteralType(); err != nil {
 		v.ErrorListener.ReportVisitError(ctx, fmt.Errorf("invalid result: %v", err))
 	}

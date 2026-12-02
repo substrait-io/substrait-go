@@ -260,6 +260,28 @@ func TestParseTestWithVariousTypes(t *testing.T) {
 	}
 }
 
+func TestParseUnsupportedNullType(t *testing.T) {
+	header := makeHeader("v1.0", "extension:io.substrait:functions_comparison")
+	for _, input := range []string{
+		"is_null(null::struct?<i32>) = true::bool",
+		"identity(null::i32?) = null::struct?<i32>",
+	} {
+		t.Run(input, func(t *testing.T) {
+			_, err := ParseTestCasesFromString(header + input)
+			require.ErrorContains(t, err, "null literal type struct?<i32> is not implemented")
+			require.NotContains(t, err.Error(), "panic")
+		})
+	}
+}
+
+func TestParseNullableIntegerNull(t *testing.T) {
+	header := makeHeader("v1.0", "extension:io.substrait:functions_comparison")
+	file, err := ParseTestCasesFromString(header + "is_null(null::i32?) = true::bool")
+	require.NoError(t, err)
+	expected := expr.NewNullLiteral(&types.Int32Type{Nullability: types.NullabilityNullable})
+	require.Equal(t, expected, file.TestCases[0].Args[0].Value)
+}
+
 func checkNullability(t *testing.T, lit expr.Literal, argType types.Type) {
 	if _, ok := lit.(*expr.NullLiteral); !ok {
 		assert.Equal(t, lit.GetType().GetNullability(), argType.GetNullability())
