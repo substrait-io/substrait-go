@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.0-alpha.0](https://github.com/substrait-io/substrait-go/compare/encoding/substraitproto/v0.1.0...encoding/substraitproto/v0.2.0-alpha.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **encoding:** The encoder now uses core /v10 types and drops legacy temporal types and removed protobuf representations. Before upgrading, use core v9 and encoder v0.1.0 to migrate persisted plans. Convert legacy temporal types and literals to precision-aware equivalents; precision 6 preserves microsecond units.
+
+### Features
+
+* **encoding:** migrate to core v10 and protobuf v0.109.0 ([#402](https://github.com/substrait-io/substrait-go/issues/402)) ([db85438](https://github.com/substrait-io/substrait-go/commit/db8543827f6480b0c1460172a51d41c73f4924cb))
+
+
+### Bug Fixes
+
+* **encoding:** preserve named write output mode ([#390](https://github.com/substrait-io/substrait-go/issues/390)) ([813f006](https://github.com/substrait-io/substrait-go/commit/813f0069a444d862b4e2ca3ebf9efee4187a3ab2)), closes [#361](https://github.com/substrait-io/substrait-go/issues/361)
+* **encoding:** sort type variation and function declarations by anchor ([#385](https://github.com/substrait-io/substrait-go/issues/385)) ([16039c0](https://github.com/substrait-io/substrait-go/commit/16039c0123b9ea26b081d94185f8bb233f9d1100))
+
 ## 0.1.0 (2026-11-03)
 
 
