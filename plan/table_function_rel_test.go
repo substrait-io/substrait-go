@@ -47,24 +47,42 @@ func i64Literal(v int64) expr.Literal {
 
 func TestTableFunctionRel(t *testing.T) {
 	b := newTableFunctionBuilder(t)
-	i64 := &types.Int64Type{Nullability: types.NullabilityRequired}
+	expectedSchema := types.NewRecordTypeFromTypes([]types.Type{
+		&types.Int64Type{Nullability: types.NullabilityRequired},
+	})
 
-	fn, err := b.TableFn(tableFunctionsURN, "generate_series", nil, nil, i64Literal(1), i64Literal(100), i64Literal(1))
+	series, err := b.TableFn(
+		tableFunctionsURN, "generate_series", nil, nil,
+		i64Literal(1), i64Literal(100), i64Literal(1),
+	)
 	require.NoError(t, err)
-	rel, err := b.TableFunction(fn)
+
+	relation, err := b.TableFunction(series)
 	require.NoError(t, err)
 
-	assert.Same(t, fn, rel.Function())
-	assert.Empty(t, rel.GetInputs())
-	assert.Equal(t, *types.NewRecordTypeFromTypes([]types.Type{i64}), rel.RecordType())
+	assert.Same(t, series, relation.Function())
+	assert.Empty(t, relation.GetInputs())
+	assert.Equal(t, *expectedSchema, relation.RecordType())
+}
 
-	p, err := b.Plan(rel, []string{"value"})
+func TestPlanWithTableFunction(t *testing.T) {
+	b := newTableFunctionBuilder(t)
+	series, err := b.TableFn(
+		tableFunctionsURN, "generate_series", nil, nil,
+		i64Literal(1), i64Literal(100), i64Literal(1),
+	)
+	require.NoError(t, err)
+
+	relation, err := b.TableFunction(series)
+	require.NoError(t, err)
+
+	p, err := b.Plan(relation, []string{"value"})
 	require.NoError(t, err)
 	require.Len(t, p.GetRoots(), 1)
 	assert.Equal(t, []string{"value"}, p.GetRoots()[0].RecordType().Names)
 
 	reg := p.ExtensionRegistry()
-	_, ok := reg.LookupTableFunction(fn.FuncRef())
+	_, ok := reg.LookupTableFunction(series.FuncRef())
 	assert.True(t, ok, "the plan's extension set includes the table function")
 }
 
