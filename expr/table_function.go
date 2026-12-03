@@ -43,6 +43,24 @@ func NewTableFunc(
 		return nil, err
 	}
 
+	schema, err = resolveTableFunctionSchema(decl, argTypes, reg.Set, schema)
+	if err != nil {
+		return nil, err
+	}
+
+	return &TableFunction{
+		funcRef:     reg.GetFuncAnchor(decl.ID()),
+		declaration: decl,
+		args:        args,
+		options:     opts,
+		schema:      schema,
+	}, nil
+}
+
+func resolveTableFunctionSchema(
+	decl *extensions.TableFunctionVariant, argTypes []types.Type,
+	registry extensions.Set, schema *types.StructType,
+) (*types.StructType, error) {
 	if decl.Schema() == nil {
 		if schema == nil {
 			return nil, fmt.Errorf("%w: table function %s does not declare a schema, one must be provided",
@@ -57,7 +75,7 @@ func NewTableFunc(
 				substraitgo.ErrInvalidType, decl.CompoundName())
 		}
 	} else {
-		resolved, err := decl.ResolveType(argTypes, reg.Set)
+		resolved, err := decl.ResolveType(argTypes, registry)
 		if err != nil {
 			return nil, err
 		}
@@ -78,13 +96,7 @@ func NewTableFunc(
 		return nil, err
 	}
 
-	return &TableFunction{
-		funcRef:     reg.GetFuncAnchor(decl.ID()),
-		declaration: decl,
-		args:        args,
-		options:     opts,
-		schema:      schema,
-	}, nil
+	return schema, nil
 }
 
 // NewCustomTableFunc doesn't validate that the variant can be found in the
