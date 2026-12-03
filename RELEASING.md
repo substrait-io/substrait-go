@@ -4,6 +4,19 @@ Core and `encoding/substraitproto` are versioned independently. Release Please
 prepares a separate release PR for each module with releasable changes. The `main`
 branch publishes stable releases; `alpha` publishes prereleases.
 
+The Go API compatibility checks compare both modules against the PR's target
+branch. Declare detected breaks with `!` in a Conventional Commit PR title,
+such as `feat(types)!: remove legacy types`. Optionally add details in a
+`BREAKING CHANGE:` / `BREAKING-CHANGE:` footer in the PR body. A body footer alone
+does not satisfy the check. Preserve the title marker when squash merging so
+Release Please recognizes the break.
+Behavioral and wire-format breaks still need manual review and declaration.
+
+Target `alpha` for breaking changes. The `Breaking change routing` check rejects
+PRs targeting `main` when their title or body declares a break. Make this a
+required check on `main` to enforce the policy. Maintainers may bypass it for a
+reviewed promotion from this repository's `alpha` branch to `main`.
+
 ## Prepare and publish
 
 1. Merge changes using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
