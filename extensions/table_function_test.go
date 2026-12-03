@@ -352,6 +352,67 @@ table_functions:
 	assert.Equal(t, expected, resolved)
 }
 
+func TestTableFunctionResolveTypePopulatesFunctionUDTAnchors(t *testing.T) {
+	const urn = "extension:test:table_function_udts"
+	const yaml = `---
+urn: extension:test:table_function_udts
+types:
+  - name: point
+table_functions:
+  - name: point_transform
+    impls:
+      - schema: struct<func<u!point -> u!point>>
+`
+	var c extensions.Collection
+	require.NoError(t, c.Load(strings.NewReader(yaml)))
+
+	fn, ok := c.GetTableFunc(extensions.FunctionID{URN: urn, Name: "point_transform"})
+	require.True(t, ok)
+
+	reg := extensions.NewSet()
+	resolved, err := fn.ResolveType(nil, reg)
+	require.NoError(t, err)
+
+	pointType := &types.UserDefinedType{
+		Nullability:   types.NullabilityRequired,
+		TypeReference: reg.GetTypeAnchor(extensions.TypeID{URN: urn, Name: "point"}),
+	}
+	expected := &types.StructType{
+		Nullability: types.NullabilityRequired,
+		Types: []types.Type{&types.FuncType{
+			Nullability:    types.NullabilityRequired,
+			ParameterTypes: []types.Type{pointType},
+			ReturnType:     pointType,
+		}},
+	}
+	assert.Equal(t, expected, resolved)
+}
+
+func TestTableFunctionResolveTypePreservesStructUDTAnchor(t *testing.T) {
+	c := loadTableFunctions(t)
+	fn, ok := c.GetTableFunc(tableFunctionID("repeat_value"))
+	require.True(t, ok)
+
+	reg := extensions.NewSet()
+	pointAnchor := reg.GetTypeAnchor(extensions.TypeID{URN: "extension:test:other_types", Name: "point"})
+	argumentType := &types.StructType{
+		Nullability: types.NullabilityRequired,
+		Types: []types.Type{&types.UserDefinedType{
+			Nullability:   types.NullabilityRequired,
+			TypeReference: pointAnchor,
+		}},
+	}
+
+	resolved, err := fn.ResolveType([]types.Type{argumentType, &types.Int64Type{Nullability: types.NullabilityRequired}}, reg)
+	require.NoError(t, err)
+
+	resolvedStruct := resolved.(*types.StructType).Types[0].(*types.StructType)
+	assert.Equal(t, &types.UserDefinedType{
+		Nullability:   types.NullabilityRequired,
+		TypeReference: pointAnchor,
+	}, resolvedStruct.Types[0])
+}
+
 func TestTableFunctionMatch(t *testing.T) {
 	c := loadTableFunctions(t)
 	i64 := &types.Int64Type{Nullability: types.NullabilityRequired}
