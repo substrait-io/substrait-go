@@ -1,5 +1,16 @@
 # Changelog
 
+## [10.0.0-alpha.1](https://github.com/substrait-io/substrait-go/compare/v10.0.0-alpha.0...v10.0.0-alpha.1) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **plan:** support table functions ([#403](https://github.com/substrait-io/substrait-go/issues/403))
+
+### Features
+
+* **plan:** support table functions ([#403](https://github.com/substrait-io/substrait-go/issues/403)) ([28fa0d7](https://github.com/substrait-io/substrait-go/commit/28fa0d70ef6db3c41a5fd92d0b2a45f090ecdd60))
+
 ## [10.0.0-alpha.0](https://github.com/substrait-io/substrait-go/compare/v9.0.1...v10.0.0-alpha.0) (2026-12-02)
 
 
