@@ -143,10 +143,6 @@ func EvaluateTypeExpression(urn string, nullHandling NullabilityHandling, return
 		return nil, err
 	}
 
-	// Fill in TypeReference on any UserDefinedType produced from a
-	// ParameterizedUserDefinedType (including nested fields in structs, lists,
-	// maps, funcs, and UDT parameters), since ReturnType() has no registry access.
-	// Types bound via AnyType already carry their TypeReference from arguments.
 	populateUDTReferences(outType, returnTypeExpr, urn, registry)
 
 	if nullHandling == MirrorNullability || nullHandling == "" {
@@ -732,6 +728,10 @@ func (s *TableFunctionVariant) MaxArgumentCount() int {
 
 var _ FunctionVariant = (*TableFunctionVariant)(nil)
 
+// populateUDTReferences fills in TypeReference on any UserDefinedType produced
+// from a ParameterizedUserDefinedType (including nested fields in structs, lists,
+// maps, funcs, and UDT parameters), since ReturnType() has no registry access.
+// Types bound via AnyType already carry their TypeReference from arguments.
 func populateUDTReferences(outType types.Type, expr types.FuncDefArgType, urn string, registry Set) {
 	if derivation, ok := expr.(*types.OutputDerivation); ok {
 		expr = derivation.FinalType
