@@ -129,11 +129,13 @@ func loadExtensionFile(collection *Collection, substraitFS embed.FS, ent fs.DirE
 type Collection struct {
 	urnSet map[string]struct{}
 
-	simpleNameMap map[FunctionID]string
+	simpleNameMap      map[FunctionID]string
+	tableSimpleNameMap map[FunctionID]string
 
 	scalarMap        map[FunctionID]*ScalarFunctionVariant
 	aggregateMap     map[FunctionID]*AggregateFunctionVariant
 	windowMap        map[FunctionID]*WindowFunctionVariant
+	tableMap         map[FunctionID]*TableFunctionVariant
 	typeMap          map[TypeID]Type
 	typeVariationMap map[TypeVariationID]TypeVariation
 	fileMetadataMap  map[string]map[string]any // keyed by URN
@@ -158,7 +160,7 @@ func (c *Collection) GetTypeVariation(id TypeVariationID) (tv TypeVariation, ok 
 var void = struct{}{}
 
 type variants interface {
-	*ScalarFunctionVariant | *AggregateFunctionVariant | *WindowFunctionVariant
+	*ScalarFunctionVariant | *AggregateFunctionVariant | *WindowFunctionVariant | *TableFunctionVariant
 	Name() string
 	CompoundName() string
 }
@@ -211,13 +213,19 @@ func (c *Collection) GetWindowFunc(id FunctionID) (*WindowFunctionVariant, bool)
 	return checkMaps(id, c.windowMap, c.simpleNameMap)
 }
 
+func (c *Collection) GetTableFunc(id FunctionID) (*TableFunctionVariant, bool) {
+	return checkMaps(id, c.tableMap, c.tableSimpleNameMap)
+}
+
 func (c *Collection) init() {
 	if c.urnSet == nil {
 		c.urnSet = make(map[string]struct{})
 		c.simpleNameMap = make(map[FunctionID]string)
+		c.tableSimpleNameMap = make(map[FunctionID]string)
 		c.scalarMap = make(map[FunctionID]*ScalarFunctionVariant)
 		c.aggregateMap = make(map[FunctionID]*AggregateFunctionVariant)
 		c.windowMap = make(map[FunctionID]*WindowFunctionVariant)
+		c.tableMap = make(map[FunctionID]*TableFunctionVariant)
 		c.typeMap = make(map[TypeID]Type)
 		c.typeVariationMap = make(map[TypeVariationID]TypeVariation)
 		c.fileMetadataMap = make(map[string]map[string]any)
@@ -254,6 +262,9 @@ func (c *Collection) Load(r io.Reader) error {
 	}
 
 	if err := file.validateUserDefinedTypeReferences(); err != nil {
+		return err
+	}
+	if err := file.validateTableFunctionSchemas(); err != nil {
 		return err
 	}
 
@@ -303,6 +314,14 @@ func (c *Collection) Load(r io.Reader) error {
 		addToMaps[*WindowFunctionVariant](id, &f, c.windowMap, simpleNames)
 	}
 
+	tableSimpleNames := make(map[string]string)
+	for _, f := range file.TableFunctions {
+		if err := defaults.Set(&f); err != nil {
+			return fmt.Errorf("failure setting defaults for table functions: %w", err)
+		}
+		addToMaps[*TableFunctionVariant](id, &f, c.tableMap, tableSimpleNames)
+	}
+
 	// Aggregate functions can be used as Window Functions
 	for _, f := range file.AggregateFunctions {
 		// Convert each aggregate implementation to a window implementation
@@ -331,6 +350,10 @@ func (c *Collection) Load(r io.Reader) error {
 		id.Name = k
 		c.simpleNameMap[id] = v
 	}
+	for k, v := range tableSimpleNames {
+		id.Name = k
+		c.tableSimpleNameMap[id] = v
+	}
 
 	return nil
 }
@@ -352,6 +375,10 @@ func (c *Collection) GetAllWindowFunctions() []*WindowFunctionVariant {
 	return getValues(c.windowMap)
 }
 
+func (c *Collection) GetAllTableFunctions() []*TableFunctionVariant {
+	return getValues(c.tableMap)
+}
+
 func getValues[M ~map[K]V, K comparable, V any](m M) []V {
 	result := make([]V, 0, len(m))
 	for _, v := range m {
@@ -369,6 +396,7 @@ type Set interface {
 	LookupScalarFunction(anchor uint32, c *Collection) (*ScalarFunctionVariant, bool)
 	LookupAggregateFunction(anchor uint32, c *Collection) (*AggregateFunctionVariant, bool)
 	LookupWindowFunction(anchor uint32, c *Collection) (*WindowFunctionVariant, bool)
+	LookupTableFunction(anchor uint32, c *Collection) (*TableFunctionVariant, bool)
 
 	FindURN(urn string) (uint32, bool)
 	GetTypeAnchor(id TypeID) uint32
@@ -516,6 +544,15 @@ func (e *set) LookupScalarFunction(anchor uint32, c *Collection) (sv *ScalarFunc
 	}
 
 	return c.GetScalarFunc(id)
+}
+
+func (e *set) LookupTableFunction(anchor uint32, c *Collection) (*TableFunctionVariant, bool) {
+	id, ok := e.funcMap[anchor]
+	if !ok {
+		return nil, false
+	}
+
+	return c.GetTableFunc(id)
 }
 
 func (e *set) LookupType(anchor uint32, c *Collection) (tv Type, ok bool) {

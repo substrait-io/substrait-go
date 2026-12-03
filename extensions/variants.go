@@ -4,6 +4,7 @@ package extensions
 
 import (
 	"fmt"
+	"math"
 	"strings"
 
 	substraitgo "github.com/substrait-io/substrait-go/v10"
@@ -142,15 +143,7 @@ func EvaluateTypeExpression(urn string, nullHandling NullabilityHandling, return
 		return nil, err
 	}
 
-	// If the return type expression is a ParameterizedUserDefinedType, we need to
-	// fill in the TypeReference since ParameterizedUserDefinedType.ReturnType()
-	// doesn't have access to the registry to set it itself.
-	// For other types like AnyType, the TypeReference is already correctly set.
-	if udt, ok := outType.(*types.UserDefinedType); ok {
-		if paramUDT, ok := returnTypeExpr.(*types.ParameterizedUserDefinedType); ok {
-			udt.TypeReference = registry.GetTypeAnchor(TypeID{Name: paramUDT.Name, URN: urn})
-		}
-	}
+	populateUDTReferences(outType, returnTypeExpr, urn, registry)
 
 	if nullHandling == MirrorNullability || nullHandling == "" {
 		if allNonNull {
@@ -167,6 +160,9 @@ func matchArguments(nullability NullabilityHandling, paramTypeList FuncParameter
 		return false, nil
 	} else if variadicBehavior != nil {
 		numNonVariadicArgs := len(paramTypeList) - 1
+		if len(actualTypes) < numNonVariadicArgs {
+			return false, nil
+		}
 		if !validateVariadicBehaviorForMatch(variadicBehavior, actualTypes[numNonVariadicArgs:]) {
 			return false, nil
 		}
@@ -649,6 +645,141 @@ func (s *WindowFunctionVariant) MinArgumentCount() int {
 
 func (s *WindowFunctionVariant) MaxArgumentCount() int {
 	return maxArgumentCount(s.impl.Args, s.impl.Variadic)
+}
+
+// NewTableFuncVariant constructs a variant with the provided name and urn
+// and uses the defaults for everything else.
+//
+// The schema isn't included here as using this variant to construct a call
+// requires a schema argument. This is for creating an on-the-fly function
+// variant that will not be registered as an extension.
+func NewTableFuncVariant(id FunctionID) *TableFunctionVariant {
+	simpleName, args := parseFuncName(id.Name)
+	return &TableFunctionVariant{
+		name: simpleName,
+		urn:  id.URN,
+		impl: TableFunctionImpl{Args: args},
+	}
+}
+
+type TableFunctionVariant struct {
+	name        string
+	description string
+	urn         string
+	impl        TableFunctionImpl
+	metadata    map[string]any
+}
+
+func (s *TableFunctionVariant) Name() string                { return s.name }
+func (s *TableFunctionVariant) Description() string         { return s.description }
+func (s *TableFunctionVariant) Args() FuncParameterList     { return s.impl.Args }
+func (s *TableFunctionVariant) Options() map[string]Option  { return s.impl.Options }
+func (s *TableFunctionVariant) Variadic() *VariadicBehavior { return s.impl.Variadic }
+func (s *TableFunctionVariant) URN() string                 { return s.urn }
+func (s *TableFunctionVariant) Metadata() map[string]any    { return s.metadata }
+
+// Schema returns the unresolved output schema expression, or nil when the
+// variant leaves the schema to the producer.
+func (s *TableFunctionVariant) Schema() types.FuncDefArgType {
+	if s.impl.Schema == nil {
+		return nil
+	}
+	return s.impl.Schema.ValueType
+}
+
+// ResolveType evaluates the schema expression with the given argument types,
+// following the DECLARED_OUTPUT nullability rules that apply to every table
+// function. It fails when the variant has no schema expression.
+func (s *TableFunctionVariant) ResolveType(argumentTypes []types.Type, registry Set) (types.Type, error) {
+	schema := s.Schema()
+	if schema == nil {
+		return nil, fmt.Errorf("%w: table function %s does not declare a schema, the producer must supply one",
+			substraitgo.ErrInvalidType, s.CompoundName())
+	}
+	return EvaluateTypeExpression(s.urn, DeclaredOutputNullability, schema, s.impl.Args, s.impl.Variadic, argumentTypes, registry)
+}
+func (s *TableFunctionVariant) CompoundName() string {
+	return s.name + ":" + s.impl.signatureKey()
+}
+func (s *TableFunctionVariant) ID() FunctionID {
+	return FunctionID{URN: s.urn, Name: s.CompoundName()}
+}
+func (s *TableFunctionVariant) Match(argumentTypes []types.Type) (bool, error) {
+	return matchArguments(DeclaredOutputNullability, s.impl.Args, s.impl.Variadic, argumentTypes)
+}
+func (s *TableFunctionVariant) MatchAt(typ types.Type, pos int) (bool, error) {
+	return matchArgumentAt(typ, pos, DeclaredOutputNullability, s.impl.Args, s.impl.Variadic)
+}
+func (s *TableFunctionVariant) MinArgumentCount() int {
+	if s.impl.Variadic == nil {
+		return len(s.impl.Args)
+	}
+	return max(len(s.impl.Args)-1, 0) + s.impl.Variadic.Min
+}
+func (s *TableFunctionVariant) MaxArgumentCount() int {
+	if s.impl.Variadic == nil {
+		return len(s.impl.Args)
+	}
+	if s.impl.Variadic.Max == 0 {
+		return math.MaxInt
+	}
+	return max(len(s.impl.Args)-1, 0) + s.impl.Variadic.Max
+}
+
+var _ FunctionVariant = (*TableFunctionVariant)(nil)
+
+// populateUDTReferences fills in TypeReference on any UserDefinedType produced
+// from a ParameterizedUserDefinedType (including nested fields in structs, lists,
+// maps, funcs, and UDT parameters), since ReturnType() has no registry access.
+// Types bound via AnyType already carry their TypeReference from arguments.
+func populateUDTReferences(outType types.Type, expr types.FuncDefArgType, urn string, registry Set) {
+	if derivation, ok := expr.(*types.OutputDerivation); ok {
+		expr = derivation.FinalType
+	}
+
+	switch out := outType.(type) {
+	case *types.UserDefinedType:
+		paramUDT, ok := expr.(*types.ParameterizedUserDefinedType)
+		if !ok {
+			return
+		}
+		out.TypeReference = registry.GetTypeAnchor(TypeID{Name: paramUDT.Name, URN: urn})
+		if len(out.TypeParameters) == len(paramUDT.TypeParameters) {
+			for i := range out.TypeParameters {
+				dataOut, okOut := out.TypeParameters[i].(*types.DataTypeParameter)
+				dataParam, okParam := paramUDT.TypeParameters[i].(*types.DataTypeUDTParam)
+				if okOut && okParam {
+					populateUDTReferences(dataOut.Type, dataParam.Type, urn, registry)
+				}
+			}
+		}
+	case *types.StructType:
+		paramStruct, ok := expr.(*types.ParameterizedStructType)
+		if !ok || len(out.Types) != len(paramStruct.Types) {
+			return
+		}
+		for i := range out.Types {
+			populateUDTReferences(out.Types[i], paramStruct.Types[i], urn, registry)
+		}
+	case *types.ListType:
+		if paramList, ok := expr.(*types.ParameterizedListType); ok {
+			populateUDTReferences(out.Type, paramList.Type, urn, registry)
+		}
+	case *types.MapType:
+		if paramMap, ok := expr.(*types.ParameterizedMapType); ok {
+			populateUDTReferences(out.Key, paramMap.Key, urn, registry)
+			populateUDTReferences(out.Value, paramMap.Value, urn, registry)
+		}
+	case *types.FuncType:
+		paramFunc, ok := expr.(*types.ParameterizedFuncType)
+		if !ok || len(out.ParameterTypes) != len(paramFunc.Parameters) {
+			return
+		}
+		for i := range out.ParameterTypes {
+			populateUDTReferences(out.ParameterTypes[i], paramFunc.Parameters[i], urn, registry)
+		}
+		populateUDTReferences(out.ReturnType, paramFunc.Return, urn, registry)
+	}
 }
 
 // HasSyncParams This API returns if params share a leaf param name

@@ -102,6 +102,14 @@ func walkRelExprs(rel Rel, fn func(expr.Expression)) {
 		for _, sf := range r.Sorts() {
 			fn(sf.Expr)
 		}
+	case *TableFunctionRel:
+		if r.function != nil {
+			for i := range r.function.NArgs() {
+				if exp, ok := r.function.Arg(i).(expr.Expression); ok {
+					fn(exp)
+				}
+			}
+		}
 	}
 }
 
