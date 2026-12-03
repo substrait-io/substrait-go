@@ -216,8 +216,14 @@ func TestSetLookupTableFunction(t *testing.T) {
 	fn, ok := s.LookupTableFunction(anchor, c)
 	require.True(t, ok)
 	assert.Equal(t, id, fn.ID())
+}
 
-	fn, ok = s.LookupTableFunction(anchor+1, c)
+func TestSetLookupTableFunctionUnknownAnchor(t *testing.T) {
+	c := loadTableFunctions(t)
+	s := extensions.NewSet()
+
+	fn, ok := s.LookupTableFunction(999, c)
+
 	assert.False(t, ok)
 	assert.Nil(t, fn)
 }
@@ -348,7 +354,6 @@ table_functions:
 
 func TestTableFunctionMatch(t *testing.T) {
 	c := loadTableFunctions(t)
-	i32 := &types.Int32Type{Nullability: types.NullabilityRequired}
 	i64 := &types.Int64Type{Nullability: types.NullabilityRequired}
 	str := &types.StringType{Nullability: types.NullabilityNullable}
 
@@ -356,14 +361,10 @@ func TestTableFunctionMatch(t *testing.T) {
 		name   string
 		fnName string
 		args   []types.Type
-		want   bool
 	}{
-		{name: "exact match", fnName: "generate_series:i64_i64_i64", args: []types.Type{i64, i64, i64}, want: true},
-		{name: "wrong type", fnName: "generate_series:i64_i64_i64", args: []types.Type{i32, i32, i32}, want: false},
-		{name: "variadic min", fnName: "split_rows:str_str", args: []types.Type{str, str}, want: true},
-		{name: "variadic multiple", fnName: "split_rows:str_str", args: []types.Type{str, str, str}, want: true},
-		{name: "variadic empty", fnName: "split_rows:str_str", args: nil, want: false},
-		{name: "variadic below fixed prefix", fnName: "split_rows:str_str", args: []types.Type{str}, want: false},
+		{name: "exact match", fnName: "generate_series:i64_i64_i64", args: []types.Type{i64, i64, i64}},
+		{name: "variadic min", fnName: "split_rows:str_str", args: []types.Type{str, str}},
+		{name: "variadic multiple", fnName: "split_rows:str_str", args: []types.Type{str, str, str}},
 	}
 
 	for _, tc := range tests {
@@ -372,7 +373,33 @@ func TestTableFunctionMatch(t *testing.T) {
 			require.True(t, ok)
 			match, err := fn.Match(tc.args)
 			require.NoError(t, err)
-			assert.Equal(t, tc.want, match)
+			assert.True(t, match)
+		})
+	}
+}
+
+func TestTableFunctionDoesNotMatch(t *testing.T) {
+	c := loadTableFunctions(t)
+	i32 := &types.Int32Type{Nullability: types.NullabilityRequired}
+	str := &types.StringType{Nullability: types.NullabilityNullable}
+
+	tests := []struct {
+		name   string
+		fnName string
+		args   []types.Type
+	}{
+		{name: "wrong type", fnName: "generate_series:i64_i64_i64", args: []types.Type{i32, i32, i32}},
+		{name: "variadic empty", fnName: "split_rows:str_str", args: nil},
+		{name: "variadic below fixed prefix", fnName: "split_rows:str_str", args: []types.Type{str}},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fn, ok := c.GetTableFunc(tableFunctionID(tc.fnName))
+			require.True(t, ok)
+			match, err := fn.Match(tc.args)
+			require.NoError(t, err)
+			assert.False(t, match)
 		})
 	}
 }
