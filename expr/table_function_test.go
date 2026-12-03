@@ -157,32 +157,58 @@ func TestLookupTableFunctionUnknownAnchor(t *testing.T) {
 }
 
 func TestNewTableFuncWithSchema(t *testing.T) {
-	reg := newTableFunctionRegistry(t)
-	series := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series:i64_i64_i64"}
-	parse := extensions.FunctionID{URN: tableFunctionsURN, Name: "parse_records"}
-	payload := expr.NewPrimitiveLiteral("1,a;2,b", false)
-	parsed := requiredStruct(requiredI64, requiredString)
-
 	t.Run("matches the declared schema", func(t *testing.T) {
-		fn, err := expr.NewTableFunc(reg, series, requiredStruct(requiredI64), nil, seriesArgs[int64](1, 10, 1)...)
+		reg := newTableFunctionRegistry(t)
+		id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series:i64_i64_i64"}
+		schema := requiredStruct(requiredI64)
+
+		function, err := expr.NewTableFunc(reg, id, schema, nil, seriesArgs[int64](1, 10, 1)...)
+
 		require.NoError(t, err)
-		assert.Equal(t, requiredStruct(requiredI64), fn.Schema())
+		assert.Equal(t, schema, function.Schema())
 	})
 
 	t.Run("producer-supplied schema", func(t *testing.T) {
-		opts := []*types.FunctionOption{
-			{Name: "header", Preference: []string{"NONE"}},
-			{Name: "delimiter", Preference: []string{"COMMA"}},
-		}
-		fn, err := expr.NewTableFunc(reg, parse, parsed, opts, payload)
+		reg := newTableFunctionRegistry(t)
+		id := extensions.FunctionID{URN: tableFunctionsURN, Name: "parse_records"}
+		payload := expr.NewPrimitiveLiteral("1,a;2,b", false)
+		schema := requiredStruct(requiredI64, requiredString)
+
+		function, err := expr.NewTableFunc(reg, id, schema, nil, payload)
+
 		require.NoError(t, err)
-		assert.Equal(t, "parse_records:str", fn.CompoundName())
-		assert.Equal(t, parsed, fn.Schema())
-		assert.Equal(t, []string{"NONE"}, fn.GetOption("header"))
-		assert.Nil(t, fn.GetOption("missing"))
-		assert.Equal(t, opts, fn.GetOptions())
-		assert.Equal(t, "parse_records(string(1,a;2,b), {header: [NONE], delimiter: [COMMA]}) => struct<i64, string>", fn.String())
+		assert.Equal(t, "parse_records:str", function.CompoundName())
+		assert.Equal(t, schema, function.Schema())
 	})
+}
+
+func TestTableFunctionOptions(t *testing.T) {
+	reg := newTableFunctionRegistry(t)
+	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "parse_records"}
+	schema := requiredStruct(requiredI64, requiredString)
+	options := []*types.FunctionOption{
+		{Name: "header", Preference: []string{"NONE"}},
+		{Name: "delimiter", Preference: []string{"COMMA"}},
+	}
+
+	function, err := expr.NewTableFunc(reg, id, schema, options, expr.NewPrimitiveLiteral("1,a;2,b", false))
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"NONE"}, function.GetOption("header"))
+	assert.Nil(t, function.GetOption("missing"))
+	assert.Equal(t, options, function.GetOptions())
+}
+
+func TestTableFunctionStringWithOptions(t *testing.T) {
+	declaration := extensions.NewTableFuncVariant(extensions.FunctionID{URN: tableFunctionsURN, Name: "parse_records"})
+	args := []types.FuncArg{expr.NewPrimitiveLiteral("1,a;2,b", false)}
+	options := []*types.FunctionOption{
+		{Name: "header", Preference: []string{"NONE"}},
+		{Name: "delimiter", Preference: []string{"COMMA"}},
+	}
+	function := expr.NewTableFunctionFromParts(1, declaration, args, options, requiredStruct(requiredI64, requiredString))
+
+	assert.Equal(t, "parse_records(string(1,a;2,b), {header: [NONE], delimiter: [COMMA]}) => struct<i64, string>", function.String())
 }
 
 func TestNewTableFuncErrors(t *testing.T) {
@@ -290,48 +316,103 @@ func TestNewCustomTableFuncErrors(t *testing.T) {
 	}
 }
 
-func TestTableFunctionVariadicAndStringWithNilSchema(t *testing.T) {
+func TestTableFunctionVariadic(t *testing.T) {
 	reg := newTableFunctionRegistry(t)
-	split, err := expr.NewTableFunc(reg, extensions.FunctionID{URN: tableFunctionsURN, Name: "split_rows"}, nil, nil, expr.NewPrimitiveLiteral("a", false))
-	require.NoError(t, err)
-	require.NotNil(t, split.Variadic())
-	assert.Equal(t, 1, split.Variadic().Min)
+	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "split_rows"}
 
-	decl, ok := reg.LookupTableFunction(split.FuncRef())
-	require.True(t, ok)
-	withoutSchema := expr.NewTableFunctionFromParts(split.FuncRef(), decl, []types.FuncArg{expr.NewPrimitiveLiteral("a", false)}, nil, nil)
-	assert.Equal(t, "split_rows(string(a)) => ?", withoutSchema.String())
+	function, err := expr.NewTableFunc(reg, id, nil, nil, expr.NewPrimitiveLiteral("a", false))
+	require.NoError(t, err)
+
+	require.NotNil(t, function.Variadic())
+	assert.Equal(t, 1, function.Variadic().Min)
 }
 
-func TestTableFunctionCloneAndEquals(t *testing.T) {
+func TestTableFunctionStringWithNilSchema(t *testing.T) {
+	declaration := extensions.NewTableFuncVariant(extensions.FunctionID{URN: tableFunctionsURN, Name: "split_rows"})
+	args := []types.FuncArg{expr.NewPrimitiveLiteral("a", false)}
+	function := expr.NewTableFunctionFromParts(1, declaration, args, nil, nil)
+
+	assert.Equal(t, "split_rows(string(a)) => ?", function.String())
+}
+
+func TestTableFunctionClone(t *testing.T) {
 	reg := newTableFunctionRegistry(t)
 	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series"}
-	opts := []*types.FunctionOption{{Name: "mode", Preference: []string{"FAST"}}}
-	fn, err := expr.NewTableFunc(reg, id, nil, opts, seriesArgs[int64](1, 10, 1)...)
+	options := []*types.FunctionOption{{Name: "mode", Preference: []string{"FAST"}}}
+	function, err := expr.NewTableFunc(reg, id, nil, options, seriesArgs[int64](1, 10, 1)...)
 	require.NoError(t, err)
 
-	assert.True(t, fn.Equals(fn))
-
-	clone := fn.Clone()
-	assert.True(t, fn.Equals(clone))
+	clone := function.Clone()
+	assert.True(t, function.Equals(clone))
 
 	clone.SetArg(1, expr.NewPrimitiveLiteral(int64(20), false))
-	assert.False(t, fn.Equals(clone))
-	assert.Equal(t, "i64(10)", fn.Arg(1).String(), "SetArg on a clone leaves the original unchanged")
 
-	fromParts := expr.NewTableFunctionFromParts(fn.FuncRef(), nil, seriesArgs[int64](1, 10, 1), opts, requiredStruct(requiredI64))
-	assert.True(t, fn.Equals(fromParts))
+	assert.False(t, function.Equals(clone))
+	assert.Equal(t, "i64(10)", function.Arg(1).String(), "SetArg on a clone leaves the original unchanged")
+}
 
-	differentRef := expr.NewTableFunctionFromParts(fn.FuncRef()+1, nil, seriesArgs[int64](1, 10, 1), opts, requiredStruct(requiredI64))
-	differentSchema := expr.NewTableFunctionFromParts(fn.FuncRef(), nil, seriesArgs[int64](1, 10, 1), opts, requiredStruct(requiredI32))
-	differentOpt := expr.NewTableFunctionFromParts(fn.FuncRef(), nil, seriesArgs[int64](1, 10, 1), []*types.FunctionOption{{Name: "mode", Preference: []string{"SLOW"}}}, requiredStruct(requiredI64))
-	nilSchemaA := expr.NewTableFunctionFromParts(fn.FuncRef(), nil, seriesArgs[int64](1, 10, 1), opts, nil)
-	nilSchemaB := expr.NewTableFunctionFromParts(fn.FuncRef(), nil, seriesArgs[int64](1, 10, 1), opts, nil)
+func TestTableFunctionEquals(t *testing.T) {
+	args := seriesArgs[int64](1, 10, 1)
+	schema := requiredStruct(requiredI64)
+	options := []*types.FunctionOption{{Name: "mode", Preference: []string{"FAST"}}}
+	reg := newTableFunctionRegistry(t)
+	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series"}
+	function, err := expr.NewTableFunc(reg, id, nil, options, args...)
+	require.NoError(t, err)
 
-	assert.False(t, fn.Equals(nil))
-	assert.False(t, fn.Equals(differentRef))
-	assert.False(t, fn.Equals(differentSchema))
-	assert.False(t, fn.Equals(differentOpt))
-	assert.False(t, fn.Equals(nilSchemaA))
-	assert.True(t, nilSchemaA.Equals(nilSchemaB))
+	other := expr.NewTableFunctionFromParts(function.FuncRef(), nil, seriesArgs[int64](1, 10, 1), options, schema)
+
+	assert.True(t, function.Equals(function))
+	assert.True(t, function.Equals(other))
+}
+
+func TestTableFunctionNotEquals(t *testing.T) {
+	args := seriesArgs[int64](1, 10, 1)
+	schema := requiredStruct(requiredI64)
+	options := []*types.FunctionOption{{Name: "mode", Preference: []string{"FAST"}}}
+	reg := newTableFunctionRegistry(t)
+	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series"}
+	function, err := expr.NewTableFunc(reg, id, nil, options, args...)
+	require.NoError(t, err)
+
+	tests := []struct {
+		name  string
+		other *expr.TableFunction
+	}{
+		{
+			name:  "nil function",
+			other: nil,
+		},
+		{
+			name:  "different reference",
+			other: expr.NewTableFunctionFromParts(function.FuncRef()+1, nil, args, options, schema),
+		},
+		{
+			name:  "different schema",
+			other: expr.NewTableFunctionFromParts(function.FuncRef(), nil, args, options, requiredStruct(requiredI32)),
+		},
+		{
+			name:  "different options",
+			other: expr.NewTableFunctionFromParts(function.FuncRef(), nil, args, []*types.FunctionOption{{Name: "mode", Preference: []string{"SLOW"}}}, schema),
+		},
+		{
+			name:  "nil schema",
+			other: expr.NewTableFunctionFromParts(function.FuncRef(), nil, args, options, nil),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.False(t, function.Equals(tc.other))
+		})
+	}
+}
+
+func TestTableFunctionEqualsWithNilSchemas(t *testing.T) {
+	args := seriesArgs[int64](1, 10, 1)
+	options := []*types.FunctionOption{{Name: "mode", Preference: []string{"FAST"}}}
+	left := expr.NewTableFunctionFromParts(1, nil, args, options, nil)
+	right := expr.NewTableFunctionFromParts(1, nil, seriesArgs[int64](1, 10, 1), options, nil)
+
+	assert.True(t, left.Equals(right))
 }
