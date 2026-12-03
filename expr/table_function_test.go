@@ -73,25 +73,86 @@ func TestNewTableFuncDerivesSchema(t *testing.T) {
 	reg := newTableFunctionRegistry(t)
 	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series"}
 
-	fn, err := expr.NewTableFunc(reg, id, nil, nil, seriesArgs[int64](1, 10, 1)...)
-	require.NoError(t, err)
-	assert.Equal(t, "generate_series:i64_i64_i64", fn.CompoundName())
-	assert.Equal(t, requiredStruct(requiredI64), fn.Schema())
-	assert.Equal(t, 3, fn.NArgs())
-	assert.Equal(t, []types.Type{requiredI64, requiredI64, requiredI64}, fn.GetArgTypes())
-	assert.Equal(t, "generate_series(i64(1), i64(10), i64(1)) => struct<i64>", fn.String())
+	tests := []struct {
+		name         string
+		args         []types.FuncArg
+		compoundName string
+		schema       *types.StructType
+	}{
+		{
+			name:         "i64",
+			args:         seriesArgs[int64](1, 10, 1),
+			compoundName: "generate_series:i64_i64_i64",
+			schema:       requiredStruct(requiredI64),
+		},
+		{
+			name:         "i32",
+			args:         seriesArgs[int32](1, 10, 1),
+			compoundName: "generate_series:i32_i32_i32",
+			schema:       requiredStruct(requiredI32),
+		},
+	}
 
-	fn32, err := expr.NewTableFunc(reg, id, nil, nil, seriesArgs[int32](1, 10, 1)...)
-	require.NoError(t, err)
-	assert.Equal(t, "generate_series:i32_i32_i32", fn32.CompoundName())
-	assert.Equal(t, requiredStruct(requiredI32), fn32.Schema())
-	assert.NotEqual(t, fn.FuncRef(), fn32.FuncRef())
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			function, err := expr.NewTableFunc(reg, id, nil, nil, tc.args...)
+			require.NoError(t, err)
+			assert.Equal(t, tc.compoundName, function.CompoundName())
+			assert.Equal(t, tc.schema, function.Schema())
+		})
+	}
+}
 
-	decl, ok := reg.LookupTableFunction(fn.FuncRef())
+func TestNewTableFuncRetainsArguments(t *testing.T) {
+	reg := newTableFunctionRegistry(t)
+	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series"}
+
+	function, err := expr.NewTableFunc(reg, id, nil, nil, seriesArgs[int64](1, 10, 1)...)
+	require.NoError(t, err)
+
+	assert.Equal(t, 3, function.NArgs())
+	assert.Equal(t, []types.Type{requiredI64, requiredI64, requiredI64}, function.GetArgTypes())
+}
+
+func TestTableFunctionString(t *testing.T) {
+	reg := newTableFunctionRegistry(t)
+	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series"}
+
+	function, err := expr.NewTableFunc(reg, id, nil, nil, seriesArgs[int64](1, 10, 1)...)
+	require.NoError(t, err)
+
+	assert.Equal(t, "generate_series(i64(1), i64(10), i64(1)) => struct<i64>", function.String())
+}
+
+func TestTableFunctionOverloadsHaveDistinctAnchors(t *testing.T) {
+	reg := newTableFunctionRegistry(t)
+	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series"}
+
+	series64, err := expr.NewTableFunc(reg, id, nil, nil, seriesArgs[int64](1, 10, 1)...)
+	require.NoError(t, err)
+	series32, err := expr.NewTableFunc(reg, id, nil, nil, seriesArgs[int32](1, 10, 1)...)
+	require.NoError(t, err)
+
+	assert.NotEqual(t, series64.FuncRef(), series32.FuncRef())
+}
+
+func TestLookupTableFunction(t *testing.T) {
+	reg := newTableFunctionRegistry(t)
+	id := extensions.FunctionID{URN: tableFunctionsURN, Name: "generate_series"}
+	function, err := expr.NewTableFunc(reg, id, nil, nil, seriesArgs[int64](1, 10, 1)...)
+	require.NoError(t, err)
+
+	declaration, ok := reg.LookupTableFunction(function.FuncRef())
+
 	require.True(t, ok)
-	assert.Equal(t, fn.ID(), decl.ID())
+	assert.Equal(t, function.ID(), declaration.ID())
+}
 
-	_, ok = reg.LookupTableFunction(999)
+func TestLookupTableFunctionUnknownAnchor(t *testing.T) {
+	reg := newTableFunctionRegistry(t)
+
+	_, ok := reg.LookupTableFunction(999)
+
 	assert.False(t, ok)
 }
 
