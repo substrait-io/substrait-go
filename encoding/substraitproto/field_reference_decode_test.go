@@ -68,6 +68,20 @@ func TestDecodeMalformedMasks(t *testing.T) {
 		{"nil list slice", listMask(&proto.Expression_MaskExpression_ListSelect_ListSelectItem{
 			Type: &proto.Expression_MaskExpression_ListSelect_ListSelectItem_Slice{},
 		}), "list slice is missing"},
+		{
+			name: "missing map selector",
+			mask: mapMask(&proto.Expression_MaskExpression_MapSelect{}),
+			want: "map selection requires a key or expression",
+		},
+		{
+			name: "missing map selector with child",
+			mask: mapMask(&proto.Expression_MaskExpression_MapSelect{
+				Child: &proto.Expression_MaskExpression_Select{Type: &proto.Expression_MaskExpression_Select_Struct{
+					Struct: &proto.Expression_MaskExpression_StructSelect{},
+				}},
+			}),
+			want: "map selection requires a key or expression",
+		},
 		{"nil map key", mapMask(&proto.Expression_MaskExpression_MapSelect{
 			Select: &proto.Expression_MaskExpression_MapSelect_Key{},
 		}), "map key is missing"},
@@ -133,6 +147,11 @@ func TestDecodeMissingMaskedReference(t *testing.T) {
 func TestMaskOptionalChildrenRoundTrip(t *testing.T) {
 	i32 := &types.Int32Type{Nullability: types.NullabilityRequired}
 	mapType := &types.MapType{Nullability: types.NullabilityRequired, Key: &types.StringType{Nullability: types.NullabilityRequired}, Value: i32}
+	mapKeyExpr := &proto.Expression_MaskExpression_Select{Type: &proto.Expression_MaskExpression_Select_Map{
+		Map: &proto.Expression_MaskExpression_MapSelect{Select: &proto.Expression_MaskExpression_MapSelect_Expression{
+			Expression: &proto.Expression_MaskExpression_MapSelect_MapKeyExpression{MapKeyExpression: "a.*"},
+		}},
+	}}
 	tests := []struct {
 		name string
 		mask *proto.Expression_MaskExpression
@@ -152,23 +171,17 @@ func TestMaskOptionalChildrenRoundTrip(t *testing.T) {
 				Key: &proto.Expression_MaskExpression_MapSelect_MapKey{},
 			}},
 		}}), mapType},
-		{"map key expression", maskWithChild(&proto.Expression_MaskExpression_Select{Type: &proto.Expression_MaskExpression_Select_Map{
-			Map: &proto.Expression_MaskExpression_MapSelect{Select: &proto.Expression_MaskExpression_MapSelect_Expression{
-				Expression: &proto.Expression_MaskExpression_MapSelect_MapKeyExpression{MapKeyExpression: "a.*"},
-			}},
-		}}), mapType},
-		{"map all keys", maskWithChild(&proto.Expression_MaskExpression_Select{Type: &proto.Expression_MaskExpression_Select_Map{
-			Map: &proto.Expression_MaskExpression_MapSelect{},
-		}}), mapType},
-		{"map all keys with child", maskWithChild(&proto.Expression_MaskExpression_Select{Type: &proto.Expression_MaskExpression_Select_Map{
-			Map: &proto.Expression_MaskExpression_MapSelect{Child: &proto.Expression_MaskExpression_Select{
-				Type: &proto.Expression_MaskExpression_Select_Struct{Struct: &proto.Expression_MaskExpression_StructSelect{
-					StructItems: []*proto.Expression_MaskExpression_StructItem{{Field: 1}},
-				}},
-			}},
-		}}), &types.MapType{Nullability: types.NullabilityRequired, Key: mapType.Key, Value: &types.StructType{
-			Nullability: types.NullabilityRequired, Types: []types.Type{i32, i32},
-		}}},
+		{"map key expression", maskWithChild(mapKeyExpr), mapType},
+		{
+			name: "map key with child",
+			mask: maskWithChild(&proto.Expression_MaskExpression_Select{Type: &proto.Expression_MaskExpression_Select_Map{
+				Map: &proto.Expression_MaskExpression_MapSelect{
+					Select: &proto.Expression_MaskExpression_MapSelect_Key{Key: &proto.Expression_MaskExpression_MapSelect_MapKey{MapKey: "k"}},
+					Child:  mapKeyExpr,
+				},
+			}}),
+			typ: &types.MapType{Nullability: types.NullabilityRequired, Key: mapType.Key, Value: mapType},
+		},
 	}
 	c := extensions.GetDefaultCollectionWithNoError()
 	reg := expr.NewEmptyExtensionRegistry(c)
@@ -182,9 +195,6 @@ func TestMaskOptionalChildrenRoundTrip(t *testing.T) {
 				Struct: &proto.Type_Struct{
 					Nullability: proto.Type_NULLABILITY_REQUIRED, Types: []*proto.Type{TypeToProto(tc.typ)},
 				},
-			}
-			if tc.name == "map all keys with child" {
-				rel.GetRead().BaseSchema.Names = []string{"col", "x", "y"}
 			}
 			out, err := RelFromProto(rel, reg)
 			require.NoError(t, err)
@@ -209,9 +219,9 @@ func TestMaskOptionalChildrenRoundTrip(t *testing.T) {
 
 func TestEncodeUnknownMaskMapSelectKind(t *testing.T) {
 	mask := expr.NewMaskExpression(expr.MaskStructSelect{
-		expr.NewMaskStructItem(0, expr.NewMaskMapSelect(expr.MapSelectKind(7), "k", nil)),
+		expr.NewMaskStructItem(0, expr.NewMaskMapSelect(expr.MapSelectKind(2), "k", nil)),
 	}, false)
-	assert.PanicsWithValue(t, "wire: unhandled mask map selection kind 7", func() {
+	assert.PanicsWithValue(t, "wire: unhandled mask map selection kind 2", func() {
 		MaskExpressionToProto(mask)
 	})
 }

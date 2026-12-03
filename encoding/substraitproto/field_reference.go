@@ -11,10 +11,6 @@ import (
 	proto "github.com/substrait-io/substrait-protobuf/go/substraitpb"
 )
 
-// mapSelectAll selects every map key. It represents an absent map select oneof, for
-// which the core release that this module requires does not define a MapSelectKind.
-const mapSelectAll = expr.MapSelectExpr + 1
-
 // RefSegmentToProto encodes a reference segment as its protobuf message.
 func RefSegmentToProto(r expr.ReferenceSegment) *proto.Expression_ReferenceSegment {
 	switch r := r.(type) {
@@ -176,8 +172,6 @@ func maskMapSelectToProto(m *expr.MaskMapSelect) *proto.Expression_MaskExpressio
 		mapSelect.Map.Select = &proto.Expression_MaskExpression_MapSelect_Expression{
 			Expression: &proto.Expression_MaskExpression_MapSelect_MapKeyExpression{MapKeyExpression: m.Key()},
 		}
-	case mapSelectAll:
-		// An absent select oneof selects every key.
 	default:
 		panic(fmt.Sprintf("wire: unhandled mask map selection kind %d", m.KeyKind()))
 	}
@@ -350,10 +344,8 @@ func maskSelectFromProto(p *proto.Expression_MaskExpression_Select) (expr.MaskSe
 				return nil, fmt.Errorf("%w: mask map key is missing", substraitgo.ErrInvalidExpr)
 			}
 			return expr.NewMaskMapSelect(expr.MapSelectKey, sk.Key.MapKey, child), nil
-		case nil:
-			return expr.NewMaskMapSelect(mapSelectAll, "", child), nil
 		default:
-			return nil, fmt.Errorf("%w: unsupported mask map selection %T", substraitgo.ErrInvalidExpr, sk)
+			return nil, fmt.Errorf("%w: mask map selection requires a key or expression", substraitgo.ErrInvalidExpr)
 		}
 	default:
 		return nil, fmt.Errorf("%w: mask selection requires a type", substraitgo.ErrInvalidExpr)
