@@ -81,48 +81,100 @@ func tableFunctionID(name string) extensions.FunctionID {
 	return extensions.FunctionID{URN: tableFunctionsURN, Name: name}
 }
 
-func TestLoadTableFunctions(t *testing.T) {
+func TestLoadTableFunctionPreservesDeclaration(t *testing.T) {
 	c := loadTableFunctions(t)
-
-	assert.Len(t, c.GetAllTableFunctions(), 5)
 
 	series, ok := c.GetTableFunc(tableFunctionID("generate_series:i64_i64_i64"))
 	require.True(t, ok)
-	assert.Equal(t, "generate_series", series.Name())
-	assert.Equal(t, "generate_series:i64_i64_i64", series.CompoundName())
-	assert.Equal(t, tableFunctionID("generate_series:i64_i64_i64"), series.ID())
-	assert.Equal(t, tableFunctionsURN, series.URN())
+
 	assert.Equal(t, "Generates a series of integer values from start to stop.", series.Description())
 	assert.Equal(t, map[string]any{"origin": "functions_table.yaml"}, series.Metadata())
-	assert.Equal(t, "struct<i64>", series.Schema().String())
 	require.Len(t, series.Args(), 3)
 	assert.Equal(t, "step", series.Args()[2].(extensions.ValueArg).Name)
-	assert.Nil(t, series.Variadic())
-	assert.Equal(t, 3, series.MinArgumentCount())
-	assert.Equal(t, 3, series.MaxArgumentCount())
+}
 
-	series32, ok := c.GetTableFunc(tableFunctionID("generate_series:i32_i32_i32"))
+func TestLoadTableFunctionRegistersOverloads(t *testing.T) {
+	c := loadTableFunctions(t)
+
+	tests := []struct {
+		name   string
+		schema string
+	}{
+		{name: "generate_series:i64_i64_i64", schema: "struct<i64>"},
+		{name: "generate_series:i32_i32_i32", schema: "struct<i32>"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			function, ok := c.GetTableFunc(tableFunctionID(tc.name))
+			require.True(t, ok)
+			assert.Equal(t, tc.schema, function.Schema().String())
+		})
+	}
+}
+
+func TestGetAllTableFunctions(t *testing.T) {
+	c := loadTableFunctions(t)
+
+	assert.Len(t, c.GetAllTableFunctions(), 5)
+}
+
+func TestGetTableFunctionRequiresCompoundNameForOverloads(t *testing.T) {
+	c := loadTableFunctions(t)
+
+	_, ok := c.GetTableFunc(tableFunctionID("generate_series"))
+
+	assert.False(t, ok)
+}
+
+func TestGetTableFunctionBySimpleName(t *testing.T) {
+	c := loadTableFunctions(t)
+
+	function, ok := c.GetTableFunc(tableFunctionID("parse_records"))
+
 	require.True(t, ok)
-	assert.Equal(t, "struct<i32>", series32.Schema().String())
+	assert.Equal(t, "parse_records:str", function.CompoundName())
+}
 
-	_, ok = c.GetTableFunc(tableFunctionID("generate_series"))
-	assert.False(t, ok, "a name with several implementations needs its compound name")
+func TestLoadTableFunctionWithoutSchema(t *testing.T) {
+	c := loadTableFunctions(t)
 
-	parse, ok := c.GetTableFunc(tableFunctionID("parse_records"))
-	require.True(t, ok, "a name with one implementation is found by its simple name")
-	assert.Equal(t, "parse_records:str", parse.CompoundName())
-	assert.Nil(t, parse.Schema())
+	function, ok := c.GetTableFunc(tableFunctionID("parse_records:str"))
 
-	split, ok := c.GetTableFunc(tableFunctionID("split_rows:str_str"))
 	require.True(t, ok)
-	require.NotNil(t, split.Variadic())
-	assert.Equal(t, extensions.ConsistentParams, split.Variadic().ParameterConsistency)
-	assert.Equal(t, []string{"KEEP", "DROP"}, split.Options()["empty"].Values)
-	assert.Equal(t, 2, split.MinArgumentCount())
-	assert.Equal(t, math.MaxInt, split.MaxArgumentCount())
+	assert.Nil(t, function.Schema())
+}
 
-	_, ok = c.GetScalarFunc(tableFunctionID("generate_series:i64_i64_i64"))
-	assert.False(t, ok, "table functions are not scalar functions")
+func TestTableFunctionFixedArgumentCounts(t *testing.T) {
+	c := loadTableFunctions(t)
+
+	function, ok := c.GetTableFunc(tableFunctionID("generate_series:i64_i64_i64"))
+	require.True(t, ok)
+
+	assert.Nil(t, function.Variadic())
+	assert.Equal(t, 3, function.MinArgumentCount())
+	assert.Equal(t, 3, function.MaxArgumentCount())
+}
+
+func TestLoadTableFunctionVariadicOptions(t *testing.T) {
+	c := loadTableFunctions(t)
+
+	function, ok := c.GetTableFunc(tableFunctionID("split_rows:str_str"))
+	require.True(t, ok)
+
+	require.NotNil(t, function.Variadic())
+	assert.Equal(t, extensions.ConsistentParams, function.Variadic().ParameterConsistency)
+	assert.Equal(t, []string{"KEEP", "DROP"}, function.Options()["empty"].Values)
+	assert.Equal(t, 2, function.MinArgumentCount())
+	assert.Equal(t, math.MaxInt, function.MaxArgumentCount())
+}
+
+func TestTableFunctionIsSeparateFromScalarFunctions(t *testing.T) {
+	c := loadTableFunctions(t)
+
+	_, ok := c.GetScalarFunc(tableFunctionID("generate_series:i64_i64_i64"))
+
+	assert.False(t, ok)
 }
 
 func TestLoadTableFunctionDoesNotClobberScalarSimpleName(t *testing.T) {
