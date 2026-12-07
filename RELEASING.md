@@ -52,16 +52,10 @@ preserve git ancestry between `main` and `alpha`. Regular feature PRs targeting
 `alpha` continue to use squash merges.
 
 If the workflow fails because of merge conflicts or workflow file changes that
-`GITHUB_TOKEN` cannot push, sync manually:
-
-```bash
-git fetch origin
-git checkout -B sync/main-to-alpha origin/alpha
-git merge origin/main
-# Resolve any conflicts, then git add and git commit
-git push --force-with-lease origin sync/main-to-alpha
-gh pr create --base alpha --head sync/main-to-alpha --title "chore: sync main into alpha"
-```
+`GITHUB_TOKEN` cannot push, run `./scripts/sync-alpha.sh` locally. On a clean
+merge it pushes `sync/main-to-alpha` and opens the PR; on a conflict it stops
+at `git merge` and prints the remaining commands to resolve, push, and open the
+PR.
 
 Develop prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
 and marks its GitHub release as a prerelease. Core tags use
