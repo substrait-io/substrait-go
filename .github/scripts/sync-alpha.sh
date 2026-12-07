@@ -20,8 +20,9 @@ existing=$(gh pr list --base alpha --head "$BRANCH" --state open --json url --jq
 
 if [[ -n "$existing" ]]; then
   git fetch origin "$BRANCH"
-  if git merge-base --is-ancestor origin/main "origin/$BRANCH"; then
-    echo "Open sync PR already contains latest main: $existing"
+  if git merge-base --is-ancestor origin/main "origin/$BRANCH" &&
+     git merge-base --is-ancestor origin/alpha "origin/$BRANCH"; then
+    echo "Open sync PR already contains latest main and alpha: $existing"
     exit 0
   fi
   git checkout -B "$BRANCH" "origin/$BRANCH"
@@ -31,17 +32,33 @@ else
   push_cmd=(git push --force origin "$BRANCH")
 fi
 
-if ! git merge --no-edit -m "chore: sync main into alpha" origin/main; then
-  cat >&2 <<EOF
+merge_ref() {
+  local ref="$1"
+  local message="$2"
+  if git merge-base --is-ancestor "$ref" HEAD; then
+    return 0
+  fi
+  if ! git merge --no-edit -m "$message" "$ref"; then
+    cat >&2 <<EOF
 
-Merge conflict between main and alpha. To finish locally:
+Merge conflict while merging $ref into $BRANCH. To finish locally:
   1. Resolve the conflicts and run: git commit
-  2. Push the branch:               ${push_cmd[*]}
-  3. Open or reuse the PR:          gh pr create --base alpha --head $BRANCH --title "chore: sync main into alpha"
-Do not rerun $0 after resolving conflicts, because it resets $BRANCH before merging.
 EOF
-  exit 1
-fi
+    if [[ "$ref" == "origin/alpha" ]] && ! git merge-base --is-ancestor origin/main HEAD; then
+      echo "  2. Merge main:                    git merge origin/main" >&2
+      echo "  3. Push the branch:               ${push_cmd[*]}" >&2
+      echo "  4. Open or reuse the PR:          gh pr create --base alpha --head $BRANCH --title \"chore: sync main into alpha\"" >&2
+    else
+      echo "  2. Push the branch:               ${push_cmd[*]}" >&2
+      echo "  3. Open or reuse the PR:          gh pr create --base alpha --head $BRANCH --title \"chore: sync main into alpha\"" >&2
+    fi
+    echo "Do not rerun $0 after resolving conflicts, because it resets $BRANCH before merging." >&2
+    exit 1
+  fi
+}
+
+merge_ref origin/alpha "chore: update sync branch with alpha"
+merge_ref origin/main "chore: sync main into alpha"
 
 "${push_cmd[@]}"
 
