@@ -23,54 +23,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Prepare sync branch
-        id: sync
-        run: |
-          set -euo pipefail
-          git fetch origin main alpha
-
-          if git merge-base --is-ancestor origin/main origin/alpha; then
-            echo "alpha already contains all commits from main."
-            echo "needed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if git ls-remote --exit-code --heads origin sync/main-to-alpha >/dev/null 2>&1; then
-            git fetch origin sync/main-to-alpha
-            if git merge-base --is-ancestor origin/main origin/sync/main-to-alpha &&
-               git merge-base --is-ancestor origin/alpha origin/sync/main-to-alpha; then
-              echo "sync/main-to-alpha already contains latest main and alpha."
-              echo "needed=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B sync/main-to-alpha origin/alpha
-          git merge --no-edit -m "chore: sync main into alpha" origin/main
-          git push --force origin sync/main-to-alpha
-          echo "needed=true" >> "$GITHUB_OUTPUT"
-      - name: Open sync pull request
-        if: steps.sync.outputs.needed == 'true'
+      - name: Sync main into alpha
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          existing=$(gh pr list --base alpha --head sync/main-to-alpha --state open --json url --jq '.[0].url')
-          if [[ -n "$existing" ]]; then
-            echo "Sync PR already open: $existing"
-            exit 0
-          fi
-
-          body=$(cat <<'EOF'
-          Automated sync of `main` into `alpha`. Merge this PR using **Create a merge commit** to preserve git ancestry between `main` and `alpha`.
-
-          Because this PR was created with `GITHUB_TOKEN`, close and reopen it (or click **Update branch**) to trigger required CI checks.
-          EOF
-          )
-          gh pr create \
-            --base alpha \
-            --head sync/main-to-alpha \
-            --title "chore: sync main into alpha" \
-            --body "$body"
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: .github/scripts/sync-alpha.sh
