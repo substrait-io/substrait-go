@@ -55,7 +55,7 @@ If the workflow fails because of merge conflicts or workflow file changes that
 `GITHUB_TOKEN` cannot push, sync manually:
 
 ```bash
-git fetch origin main alpha
+git fetch origin
 git checkout -B sync/main-to-alpha origin/alpha
 git merge origin/main
 # Resolve any conflicts, then git add and git commit
