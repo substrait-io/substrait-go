@@ -50,11 +50,20 @@ opens a PR targeting `alpha`. Close and reopen the PR (or click **Update
 branch**) to trigger required CI checks, then merge it using a regular merge
 commit to preserve git ancestry between `main` and `alpha`. Regular feature PRs
 targeting `alpha` continue to use squash merges. If a conflict-free sync includes workflow file changes that `GITHUB_TOKEN`
-cannot push, run `.github/scripts/sync-alpha.sh` locally instead. If `main` and
-`alpha` have merge conflicts, resolve and commit the merge on
-`sync/main-to-alpha`, push that branch, and reuse or open its PR into `alpha`
-without rerunning `.github/scripts/sync-alpha.sh` (which resets the branch to
-`origin/alpha`).
+cannot push, run `.github/scripts/sync-alpha.sh` locally instead.
+
+If `main` and `alpha` have merge conflicts, run `.github/scripts/sync-alpha.sh`
+locally to start the merge (it stops at the conflict), then finish manually
+without rerunning the script:
+
+```bash
+# Resolve the conflicts, then:
+git add <resolved-files>
+git commit
+git push --force origin sync/main-to-alpha
+# Open the PR if one is not already open:
+gh pr create --base alpha --head sync/main-to-alpha --title "chore: sync main into alpha"
+```
 
 Develop prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
 and marks its GitHub release as a prerelease. Core tags use

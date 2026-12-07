@@ -17,7 +17,17 @@ if git merge-base --is-ancestor origin/main origin/alpha; then
 fi
 
 git checkout -B "$BRANCH" origin/alpha
-git merge --no-edit -m "chore: sync main into alpha" origin/main
+if ! git merge --no-edit -m "chore: sync main into alpha" origin/main; then
+  cat >&2 <<EOF
+
+Merge conflict between main and alpha. To finish locally:
+  1. Resolve the conflicts and run: git commit
+  2. Push the branch:               git push --force origin $BRANCH
+  3. Open or reuse the PR:          gh pr create --base alpha --head $BRANCH --title "chore: sync main into alpha"
+Do not rerun $0 after resolving conflicts, because it resets $BRANCH to origin/alpha.
+EOF
+  exit 1
+fi
 git push --force origin "$BRANCH"
 
 existing=$(gh pr list --base alpha --head "$BRANCH" --state open --json url --jq '.[0].url')
