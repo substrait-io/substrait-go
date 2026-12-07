@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
+#
+# Creates a sync/main-to-alpha branch from origin/alpha with origin/main merged
+# in, pushes it, and opens a PR targeting alpha. Exits without changes if alpha
+# already contains main or a sync PR is already open.
 set -euo pipefail
 
 git fetch origin main alpha
