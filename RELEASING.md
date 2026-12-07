@@ -60,7 +60,7 @@ without rerunning the script:
 # Resolve the conflicts, then:
 git add <resolved-files>
 git commit
-git push --force origin sync/main-to-alpha
+git push --force-with-lease origin sync/main-to-alpha
 # Open the PR if one is not already open:
 gh pr create --base alpha --head sync/main-to-alpha --title "chore: sync main into alpha"
 ```
