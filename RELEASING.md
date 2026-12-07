@@ -44,6 +44,15 @@ releases before retrying a failed workflow. Never delete or move published tags.
 
 ## Alpha releases
 
+Pushes to `main` trigger the `Sync Main to Alpha` workflow, which maintains a
+rolling `sync/main-to-alpha` branch based on `alpha` with `main` merged in and
+opens a PR targeting `alpha`. Close and reopen the PR (or click **Update
+branch**) to trigger required CI checks, then merge it using a regular merge
+commit to preserve git ancestry between `main` and `alpha`. Regular feature PRs
+targeting `alpha` continue to use squash merges. If a sync has merge conflicts
+or includes workflow file changes that `GITHUB_TOKEN` cannot push, resolve and
+push `sync/main-to-alpha` manually.
+
 Develop prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
 and marks its GitHub release as a prerelease. Core tags use
 `vX.Y.Z-alpha.N`; substraitproto tags use
