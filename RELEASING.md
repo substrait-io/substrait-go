@@ -44,24 +44,22 @@ releases before retrying a failed workflow. Never delete or move published tags.
 
 ## Alpha releases
 
-Pushes to `main` trigger the `Sync Main to Alpha` workflow, which maintains a
-rolling `sync/main-to-alpha` branch based on `alpha` with `main` merged in and
-opens a PR targeting `alpha`. Close and reopen the PR (or click **Update
-branch**) to trigger required CI checks, then merge it using a regular merge
-commit to preserve git ancestry between `main` and `alpha`. Regular feature PRs
-targeting `alpha` continue to use squash merges. If a conflict-free sync includes workflow file changes that `GITHUB_TOKEN`
-cannot push, run `.github/scripts/sync-alpha.sh` locally instead.
+Pushes to `main` trigger the `Sync Main to Alpha` workflow, which opens a PR
+from `sync/main-to-alpha` into `alpha` whenever `main` has unsynced commits and
+no sync PR is already open. Close and reopen the PR (or click **Update branch**)
+to trigger required CI checks, then merge it using a regular merge commit to
+preserve git ancestry between `main` and `alpha`. Regular feature PRs targeting
+`alpha` continue to use squash merges.
 
-If `main` and `alpha` have merge conflicts, run `.github/scripts/sync-alpha.sh`
-locally to start the merge (it stops at the conflict), then finish manually
-without rerunning the script:
+If the workflow fails because of merge conflicts or workflow file changes that
+`GITHUB_TOKEN` cannot push, sync manually:
 
 ```bash
-# Resolve the conflicts, then:
-git add <resolved-files>
-git commit
+git fetch origin main alpha
+git checkout -B sync/main-to-alpha origin/alpha
+git merge origin/main
+# Resolve any conflicts, then git add and git commit
 git push --force-with-lease origin sync/main-to-alpha
-# Open the PR if one is not already open:
 gh pr create --base alpha --head sync/main-to-alpha --title "chore: sync main into alpha"
 ```
 
