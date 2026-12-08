@@ -50,9 +50,9 @@ cherry-pick each merged PR into a new PR targeting `alpha`. Close and reopen the
 generated PR (or click **Update branch**) to trigger required CI checks, then
 squash-merge it as usual. If a cherry-pick conflicts or a push is rejected (for example, when a PR
 modifies workflow files that `GITHUB_TOKEN` cannot push), cherry-pick the merge
-commit onto a new branch from `origin/alpha`, resolve any conflicts, run
-`git cherry-pick --continue`, push the branch, and open a PR targeting `alpha`
-manually.
+commit onto a new branch from `origin/alpha`, resolve any conflicts with
+`git cherry-pick --continue` if needed, push the branch, and open a PR targeting
+`alpha` manually.
 
 Develop prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
 and marks its GitHub release as a prerelease. Core tags use
