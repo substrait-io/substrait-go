@@ -26,5 +26,15 @@ jobs:
           target_branches: alpha
           branch_name: forward-port-${pull_number}-to-${target_branch}
           pull_title: '${pull_title}'
-          pull_description: |
-            Forward-port of #${pull_number} to `${target_branch}`.
+          pull_description: |-
+            Forward-port of #${pull_number} to `${target_branch}` (originally authored by @${pull_author}).
+
+            ## Checklist
+
+            - [ ] Close and reopen this PR (or click **Update branch**) to trigger required CI checks
+            - [ ] Verify changes apply cleanly on `${target_branch}` (for example, module import paths)
+            - [ ] Squash and merge into `${target_branch}`
+
+            ## Original description
+
+            ${pull_description}
