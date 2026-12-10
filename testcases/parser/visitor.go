@@ -697,8 +697,11 @@ func (v *TestCaseVisitor) VisitFixedBinaryArg(ctx *baseparser.FixedBinaryArgCont
 	return &CaseLiteral{Value: value, ValueText: ctx.StringLiteral().GetText(), Type: argType}
 }
 
+var stringLiteralUnescaper = strings.NewReplacer(`\\`, `\`, `\'`, `'`, `''`, `'`)
+
 func getRawStringFromStringLiteral(text string) string {
-	return strings.Trim(text, "'")
+	text = strings.TrimSuffix(strings.TrimPrefix(text, "'"), "'")
+	return stringLiteralUnescaper.Replace(text)
 }
 
 func (v *TestCaseVisitor) VisitDateArg(ctx *baseparser.DateArgContext) interface{} {
