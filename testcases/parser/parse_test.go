@@ -192,6 +192,36 @@ add(0.5::dec<1, 1>, 0.25::dec<2, 2>) = 0.75::dec<5, 2>
 	assert.Equal(t, decPoint75, resultLiteral(t, testFile.TestCases[3].Result).Value)
 }
 
+func TestParseEscapedStringLiterals(t *testing.T) {
+	tests := []struct {
+		name     string
+		text     string
+		expected string
+	}{
+		{name: "empty", text: `''`, expected: ""},
+		{name: "backslash", text: `'\\'`, expected: `\`},
+		{name: "escaped quote", text: `'\''`, expected: `'`},
+		{name: "doubled quote", text: `''''`, expected: `'`},
+		{name: "embedded quotes", text: `'it''s \'quoted\''`, expected: `it's 'quoted'`},
+		{name: "trailing backslash", text: `'path\\'`, expected: `path\`},
+		{name: "backslash before quote", text: `'\\\''`, expected: `\'`},
+		{name: "unicode", text: `'é\\世界'`, expected: `é\世界`},
+		{name: "other backslashes", text: `'\d+\s'`, expected: `\d+\s`},
+	}
+	header := makeHeader("v1.0", "extensions/functions_string.yaml") + "# escaped strings\n"
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			testFile, err := ParseTestCasesFromString(header + "identity(" + test.text + "::str) = " + test.text + "::str")
+			require.NoError(t, err)
+			require.Len(t, testFile.TestCases, 1)
+			testCase := testFile.TestCases[0]
+			assert.Equal(t, literal.NewString(test.expected, false), testCase.Args[0].Value)
+			assert.Equal(t, test.text, testCase.Args[0].ValueText)
+			assert.Equal(t, literal.NewString(test.expected, false), resultLiteral(t, testCase.Result).Value)
+		})
+	}
+}
+
 func TestParseTestWithVariousTypes(t *testing.T) {
 	header := makeHeader("v1.0", "extensions/functions_arithmetic_decimal.yaml") + "# basic \n"
 	tests := []struct {
