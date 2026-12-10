@@ -697,7 +697,7 @@ func (v *TestCaseVisitor) VisitFixedBinaryArg(ctx *baseparser.FixedBinaryArgCont
 	return &CaseLiteral{Value: value, ValueText: ctx.StringLiteral().GetText(), Type: argType}
 }
 
-var stringLiteralUnescaper = strings.NewReplacer(`\\`, `\`, `\'`, `'`, `''`, `'`)
+var stringLiteralUnescaper = strings.NewReplacer(`\\`, `\`, `\'`, `'`)
 
 func getRawStringFromStringLiteral(text string) string {
 	text = strings.TrimSuffix(strings.TrimPrefix(text, "'"), "'")
