@@ -651,17 +651,108 @@ func ExprFromProto(e *proto.Expression, baseSchema *types.RecordType, reg expr.E
 	return nil, fmt.Errorf("%w: ExprFromProto: %s", substraitgo.ErrNotImplemented, e)
 }
 
-// Decoded conditionals require an else and all known result types must agree.
-// In core v9.0.0, SwitchExpr.GetType assumes every branch has a known type.
+// decodedConditionalType returns a complete type constraint when available.
+// Scoped references may leave a type or one of its components unresolved.
 func decodedConditionalType(e expr.Expression) types.Type {
-	switch conditional := e.(type) {
+	switch value := e.(type) {
 	case *expr.IfThen:
-		return decodedConditionalType(conditional.Else())
+		if t := decodedConditionalType(value.Else()); t != nil {
+			return t
+		}
+		for i := 0; i < value.NIfs(); i++ {
+			if t := decodedConditionalType(value.IfPair(i).Then); t != nil {
+				return t
+			}
+		}
 	case *expr.SwitchExpr:
-		return decodedConditionalType(conditional.Else())
+		// In core v9.0.0, SwitchExpr.GetType assumes every result has a known type.
+		if t := decodedConditionalType(value.Else()); t != nil {
+			return t
+		}
+		for i := 0; i < value.NCases(); i++ {
+			if t := decodedConditionalType(value.Case(i).Then); t != nil {
+				return t
+			}
+		}
+	case *expr.StructExpr:
+		fields := make([]types.Type, len(value.Fields))
+		for i, field := range value.Fields {
+			fields[i] = decodedConditionalType(field)
+			if fields[i] == nil {
+				return nil
+			}
+		}
+		return &types.StructType{
+			Nullability:      nestedNullability(value),
+			TypeVariationRef: value.TypeVariation(),
+			Types:            fields,
+		}
+	case *expr.ListExpr:
+		if t := decodedConditionalType(value.Values[0]); t != nil {
+			return &types.ListType{
+				Nullability:      nestedNullability(value),
+				TypeVariationRef: value.TypeVariation(),
+				Type:             t,
+			}
+		}
+	case *expr.MapExpr:
+		first := value.KeyValues[0]
+		keyType, valueType := decodedConditionalType(first.Key), decodedConditionalType(first.Value)
+		if keyType != nil && valueType != nil {
+			return &types.MapType{
+				Nullability:      nestedNullability(value),
+				TypeVariationRef: value.TypeVariation(),
+				Key:              keyType,
+				Value:            valueType,
+			}
+		}
+	case *expr.Lambda:
+		if result := decodedConditionalType(value.Body); result != nil {
+			t := &types.FuncType{
+				Nullability:    types.NullabilityRequired,
+				ParameterTypes: value.Parameters.Types,
+				ReturnType:     result,
+			}
+			if isCompleteType(t) {
+				return t
+			}
+		}
 	default:
-		return e.GetType()
+		if e != nil {
+			if t := e.GetType(); isCompleteType(t) {
+				return t
+			}
+		}
 	}
+	return nil
+}
+
+func nestedNullability(e expr.NestedExpr) types.Nullability {
+	if e.IsNullable() {
+		return types.NullabilityNullable
+	}
+	return types.NullabilityRequired
+}
+
+func isCompleteType(t types.Type) bool {
+	if t == nil {
+		return false
+	}
+	for _, param := range t.GetParameters() {
+		switch p := param.(type) {
+		case nil:
+			return false
+		case types.Type:
+			if !isCompleteType(p) {
+				return false
+			}
+		case *types.DataTypeParameter:
+			if !isCompleteType(p.Type) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func checkConditionalResultType(expected, actual types.Type) (types.Type, error) {
