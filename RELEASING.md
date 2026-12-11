@@ -73,11 +73,15 @@ Release-As: 9.2.0-alpha.0
 Use separate PRs when core and substraitproto need different target versions.
 Review alpha release PRs to ensure their versions are newer than existing tags.
 
-When ready for a stable release, bring the implementation changes into `main`
-through a normal squash-merged PR, without alpha-only `Release-As` footers.
-Keep the stable manifest unchanged; do not copy alpha versions into it. Merge
-the resulting stable release PR to publish. Alpha tags remain prereleases and
-are never moved or renamed.
+When ready for a stable release, merge `alpha` into `main` using a regular
+merge commit so `main` preserves the individual commits from `alpha` and shares
+git ancestry with `alpha` for the next cycle. Because the repository enforces
+squash-only merges for normal PRs, a maintainer must temporarily enable merge
+commits in repository settings for this promotion PR (and disable them again
+afterward). Keep the stable manifest unchanged; do not copy alpha versions into
+it, and strip alpha-only `Release-As` footers if needed. Merge the resulting
+stable release PR to publish. Alpha tags remain prereleases and are never moved
+or renamed.
 
 ## Updating substraitproto's core dependency
 
