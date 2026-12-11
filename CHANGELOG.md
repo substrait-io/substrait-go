@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.0.0-alpha.2](https://github.com/substrait-io/substrait-go/compare/v10.0.0-alpha.1...v10.0.0-alpha.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **testcases:** decode escaped string literals ([#443](https://github.com/substrait-io/substrait-go/issues/443)) ([e285811](https://github.com/substrait-io/substrait-go/commit/e285811d02e50f52a0c52bda6391bda29e6743d3))
+
 ## [10.0.0-alpha.1](https://github.com/substrait-io/substrait-go/compare/v10.0.0-alpha.0...v10.0.0-alpha.1) (2026-12-03)
 
 
