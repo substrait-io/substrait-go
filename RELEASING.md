@@ -48,12 +48,13 @@ Merged PRs on `main` (excluding Release Please PRs) trigger the
 `Forward-Port Main to Alpha` workflow, which uses `korthout/backport-action` to
 cherry-pick each merged PR into a new PR targeting `alpha`. Close and reopen the
 generated PR (or click **Update branch**) to trigger required CI checks, then
-squash-merge it as usual. If a cherry-pick conflicts, the action opens a draft PR with the conflict
-markers committed so a maintainer can check out that branch, resolve the
-conflicts, push, and mark it ready for review. If a push is rejected because a
-PR modifies workflow files that `GITHUB_TOKEN` cannot push, cherry-pick the
-merge commit onto a new branch from `origin/alpha`, push it, and open a PR
-targeting `alpha` manually.
+squash-merge it as usual. If a cherry-pick conflicts, the action usually opens a draft PR with the
+conflict markers committed so a maintainer can check out that branch, resolve
+the conflicts, push, and mark it ready for review. If the action creates no PR
+(for example, when a delete/modify conflict prevents committing or a PR modifies
+workflow files that `GITHUB_TOKEN` cannot push), cherry-pick the merge commit
+onto a new branch from `origin/alpha`, resolve any conflicts, push the branch,
+and open a PR targeting `alpha` manually.
 
 Develop prereleases on `alpha`. Merging an alpha release PR creates an alpha tag
 and marks its GitHub release as a prerelease. Core tags use
