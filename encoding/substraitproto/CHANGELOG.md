@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0-alpha.1](https://github.com/substrait-io/substrait-go/compare/encoding/substraitproto/v0.2.0-alpha.0...encoding/substraitproto/v0.2.0-alpha.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **codec:** reject malformed masks in checked decoders ([#368](https://github.com/substrait-io/substrait-go/issues/368)) ([d5a2b96](https://github.com/substrait-io/substrait-go/commit/d5a2b96ea698829f3f9881a60c71f8c7415d6085))
+
 ## [0.2.0-alpha.0](https://github.com/substrait-io/substrait-go/compare/encoding/substraitproto/v0.1.0...encoding/substraitproto/v0.2.0-alpha.0) (2026-12-02)
 
 
