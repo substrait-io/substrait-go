@@ -1,5 +1,18 @@
 # Changelog
 
+## [9.0.2](https://github.com/substrait-io/substrait-go/compare/v9.0.1...v9.0.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ci:** align codec coverage with checkout source ([#387](https://github.com/substrait-io/substrait-go/issues/387)) ([4211d4c](https://github.com/substrait-io/substrait-go/commit/4211d4ca837022d6f0a7dd22824d95103fe138de))
+* **extensions:** preserve imported extension anchor assignments ([#401](https://github.com/substrait-io/substrait-go/issues/401)) ([74f9538](https://github.com/substrait-io/substrait-go/commit/74f9538a7792602fec1f5c75fea12da3d5d3bd54))
+* **plan:** derive logical mark join output schemas ([#343](https://github.com/substrait-io/substrait-go/issues/343)) ([acd08d6](https://github.com/substrait-io/substrait-go/commit/acd08d62d2114bcfec37d11126e83c7b3a783c46))
+* **release:** keep codec breaking changes below 1.0 ([#398](https://github.com/substrait-io/substrait-go/issues/398)) ([8128497](https://github.com/substrait-io/substrait-go/commit/81284971646a74e1669f7c5abb50cd746035488c))
+* **testcases:** decode escaped string literals ([885cca6](https://github.com/substrait-io/substrait-go/commit/885cca66c3e4907fd9a569672601b1452d92e92e))
+* **testcases:** limit decoding to documented escapes ([71b162f](https://github.com/substrait-io/substrait-go/commit/71b162f15febde090fbe424d28ce0d220d484881))
+* **types:** keep type variation ref in IntervalCompoundType.WithPrecision ([#405](https://github.com/substrait-io/substrait-go/issues/405)) ([6c01427](https://github.com/substrait-io/substrait-go/commit/6c0142778c47de5400c96992079b014d977f02fd))
+
 ## [9.0.1](https://github.com/substrait-io/substrait-go/compare/v9.0.0...v9.0.1) (2026-11-03)
 
 
