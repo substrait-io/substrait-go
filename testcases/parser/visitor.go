@@ -633,8 +633,11 @@ func (v *TestCaseVisitor) VisitTimestampArg(ctx *baseparser.TimestampArgContext)
 	return &CaseLiteral{Value: value, ValueText: ctx.TimestampLiteral().GetText(), Type: &types.TimestampType{Nullability: nullability}}
 }
 
+var stringLiteralUnescaper = strings.NewReplacer(`\\`, `\`, `\'`, `'`)
+
 func getRawStringFromStringLiteral(text string) string {
-	return strings.Trim(text, "'")
+	text = strings.TrimSuffix(strings.TrimPrefix(text, "'"), "'")
+	return stringLiteralUnescaper.Replace(text)
 }
 
 func (v *TestCaseVisitor) VisitTimestampTzArg(ctx *baseparser.TimestampTzArgContext) interface{} {
