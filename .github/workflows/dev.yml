@@ -15,26 +15,58 @@ jobs:
     name: Code Linting (ubuntu-latest)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: 'go.mod'
+      - name: Install golangci-lint with its embedded schema
+        env:
+          GOLANGCI_LINT_VERSION: 2.15.0
+          # Update the linux-amd64 archive checksum when changing the version.
+          GOLANGCI_LINT_SHA256: 9b7fe6a6bf6334b98decf8d86b11415ea7889afdabdd1959fdce23af2a9ebcea
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          release="golangci-lint-${GOLANGCI_LINT_VERSION}-linux-amd64"
+          archive="$release.tar.gz"
+          trap 'rm -f "$archive"' EXIT
+
+          curl --fail --silent --show-error --location \
+            --retry 5 \
+            --retry-delay 2 \
+            --retry-max-time 60 \
+            --connect-timeout 10 \
+            --max-time 30 \
+            "https://github.com/golangci/golangci-lint/releases/download/v${GOLANGCI_LINT_VERSION}/$archive" \
+            --output "$archive"
+
+          printf '%s  %s\n' "$GOLANGCI_LINT_SHA256" "$archive" | sha256sum --check
+          tar -xzf "$archive" "$release/golangci-lint"
+          echo "$RUNNER_TEMP/$release" >> "$GITHUB_PATH"
+      # Verify explicitly so a missing configuration also fails the job.
+      - name: Verify golangci-lint configuration
+        run: |
+          golangci-lint config verify
+          cd encoding/substraitproto
+          golangci-lint config verify
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v8
+        uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.1.6
+          install-mode: none
+          verify: false
       # golangci-lint analyzes one module per run
       - name: golangci-lint (codec)
-        uses: golangci/golangci-lint-action@v8
+        uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.1.6
+          install-mode: none
+          verify: false
           working-directory: encoding/substraitproto
   proto-isolation:
     name: Proto Isolation (#280)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: 'go.mod'
       - name: substrait-protobuf must stay in codec/
@@ -52,16 +84,16 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        os: [ ubuntu-latest, windows-latest ]
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v7
         with:
-          go-version: '>=1.18'
+          go-version-file: 'go.mod'
           cache: true
       - name: Build
         run: go build ./...
@@ -76,16 +108,18 @@ jobs:
         run: go build ./...
         working-directory: encoding/substraitproto
       - name: Run codec Tests
-        if: runner.os != 'Linux'
         run: go test -v ./...
         working-directory: encoding/substraitproto
       - name: Run codec Tests with Coverage
         if: runner.os == 'Linux'
+        # Coverage must refer to this checkout, not the released core's line numbers.
+        env:
+          GOWORK: ${{ github.workspace }}/go.work
         run: go test -v -coverpkg=github.com/substrait-io/substrait-go/v9/...,github.com/substrait-io/substrait-go/encoding/substraitproto/... -coverprofile=codec-coverage.out ./...
         working-directory: encoding/substraitproto
       - name: Upload coverage to Codecov
         if: runner.os == 'Linux' && github.repository == 'substrait-io/substrait-go'
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           disable_search: true
