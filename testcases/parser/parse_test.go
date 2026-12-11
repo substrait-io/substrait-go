@@ -222,7 +222,7 @@ func TestParseEscapedStringLiterals(t *testing.T) {
 		{name: "unicode", text: `'é\\世界'`, expected: `é\世界`},
 		{name: "other backslashes", text: `'\d+\s'`, expected: `\d+\s`},
 	}
-	header := makeHeader("v1.0", "extensions/functions_string.yaml") + "# escaped strings\n"
+	header := makeHeader("v1.0", "extension:io.substrait:functions_string") + "# escaped strings\n"
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			testFile, err := ParseTestCasesFromString(header + "identity(" + test.text + "::str) = " + test.text + "::str")
