@@ -1021,9 +1021,13 @@ func RelFromProto(rel *proto.Rel, reg expr.ExtensionRegistry) (plan.Rel, error) 
 		}
 
 		common := relCommonFromProto(rel.Join.Common)
-		// The joined record type depends only on the inputs and join type, so a
-		// key-less relation gives the base schema for decoding the expressions.
-		base := plan.NewJoinRel(left, right, plan.JoinType(rel.Join.Type), nil, nil, common, advancedExtensionFromProto(rel.Join.AdvancedExtension)).JoinedRecordType()
+		advExt := advancedExtensionFromProto(rel.Join.AdvancedExtension)
+		// The join schemas depend only on the inputs and join type, so a
+		// direct-emit key-less relation gives both the joined schema (for the
+		// join condition) and the direct output schema before emit (for the
+		// post-join filter).
+		directJoin := plan.NewJoinRel(left, right, plan.JoinType(rel.Join.Type), nil, nil, plan.RelCommon{}, advExt)
+		base := directJoin.JoinedRecordType()
 		cond, err := ExprFromProto(rel.Join.Expression, &base, reg)
 		if err != nil {
 			return nil, fmt.Errorf("error getting expr for JoinRel: %w", err)
@@ -1031,13 +1035,15 @@ func RelFromProto(rel *proto.Rel, reg expr.ExtensionRegistry) (plan.Rel, error) 
 
 		var postJoinFilter expr.Expression
 		if rel.Join.PostJoinFilter != nil {
-			postJoinFilter, err = ExprFromProto(rel.Join.PostJoinFilter, &base, reg)
+			// Post-filters reference the join's direct output, before emit.
+			postBase := directJoin.RecordType()
+			postJoinFilter, err = ExprFromProto(rel.Join.PostJoinFilter, &postBase, reg)
 			if err != nil {
 				return nil, fmt.Errorf("error parsing PostJoinFilter for JoinRel: %w", err)
 			}
 		}
 
-		return plan.NewJoinRel(left, right, plan.JoinType(rel.Join.Type), cond, postJoinFilter, common, advancedExtensionFromProto(rel.Join.AdvancedExtension)), nil
+		return plan.NewJoinRel(left, right, plan.JoinType(rel.Join.Type), cond, postJoinFilter, common, advExt), nil
 	case *proto.Rel_HashJoin:
 		left, err := RelFromProto(rel.HashJoin.Left, reg)
 		if err != nil {
