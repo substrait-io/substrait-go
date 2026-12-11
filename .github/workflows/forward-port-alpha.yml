@@ -39,3 +39,7 @@ jobs:
             ## Original description
 
             ${pull_description}
+          experimental: |
+            {
+              "conflict_resolution": "draft_commit_conflicts"
+            }
