@@ -78,10 +78,11 @@ merge commit so `main` preserves the individual commits from `alpha` and shares
 git ancestry with `alpha` for the next cycle. Because the repository enforces
 squash-only merges for normal PRs, a maintainer must temporarily enable merge
 commits in repository settings for this promotion PR (and disable them again
-afterward). Keep the stable manifest unchanged; do not copy alpha versions into
-it, and strip alpha-only `Release-As` footers if needed. Merge the resulting
-stable release PR to publish. Alpha tags remain prereleases and are never moved
-or renamed.
+afterward). Keep the stable manifest unchanged; do not copy alpha versions into it. If any
+commit on `alpha` includes an alpha `Release-As` footer, include
+`Release-As: X.Y.Z` on the promotion merge commit so Release Please proposes the
+stable version on `main`. Merge the resulting stable release PR to publish.
+Alpha tags remain prereleases and are never moved or renamed.
 
 ## Updating substraitproto's core dependency
 
