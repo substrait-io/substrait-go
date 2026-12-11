@@ -54,8 +54,24 @@ func TestSwitchGetTypeWithUnresolvedResult(t *testing.T) {
 		Then expr.Expression
 	}{{If: value, Then: outerRef}}
 
-	switchExpr := expr.NewSwitchExprFromParts(value, cases, value)
-	require.Equal(t, value.GetType(), switchExpr.GetType())
+	t.Run("with known else", func(t *testing.T) {
+		switchExpr := expr.NewSwitchExprFromParts(value, cases, value)
+		require.Equal(t, value.GetType(), switchExpr.GetType())
+	})
+
+	t.Run("without a known result", func(t *testing.T) {
+		switchExpr := expr.NewSwitchExprFromParts(value, cases, nil)
+		require.Nil(t, switchExpr.GetType())
+	})
+
+	t.Run("without else and with a known case type", func(t *testing.T) {
+		second := expr.NewPrimitiveLiteral(int32(2), false)
+		switchExpr := expr.NewSwitchExprFromParts(value, append(cases, struct {
+			If   expr.Literal
+			Then expr.Expression
+		}{If: second, Then: value}), nil)
+		require.Equal(t, value.GetType().WithNullability(types.NullabilityNullable), switchExpr.GetType())
+	})
 }
 
 func TestStructFieldRefGetTypeBounds(t *testing.T) {

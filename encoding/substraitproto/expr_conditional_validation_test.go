@@ -97,6 +97,7 @@ func TestConditionalDecoderRoundTripsScopedReferences(t *testing.T) {
 		"switch outer match":   makeSwitch(outerRef, value, value),
 		"switch lambda result": makeSwitch(value, lambdaRef, value),
 		"switch outer else":    makeSwitch(value, value, outerRef),
+		"nested if result":     makeIf(makeIf(outerRef, value), value),
 		"nested switch result": makeIf(makeSwitch(value, outerRef, value), value),
 	} {
 		t.Run(name, func(t *testing.T) {
