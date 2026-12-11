@@ -67,6 +67,47 @@ func TestConditionalDecoderRoundTrips(t *testing.T) {
 	}
 }
 
+func TestConditionalDecoderRoundTripsScopedReferences(t *testing.T) {
+	registry := expr.NewEmptyExtensionRegistry(extensions.GetDefaultCollectionWithNoError())
+	value := expr.NewPrimitiveLiteral(int32(1), false)
+	condition := expr.NewPrimitiveLiteral(true, false)
+	outerRef := expr.NewFieldReference(expr.OuterReference(1), expr.NewStructFieldRef(0), value.GetType())
+	lambdaRef := expr.NewFieldReference(expr.LambdaParameterReference{}, expr.NewStructFieldRef(0), value.GetType())
+
+	makeIf := func(thenClause, elseClause expr.Expression) *expr.IfThen {
+		t.Helper()
+		ifThen, err := expr.NewIfThen(expr.IfThenPair{If: condition, Then: thenClause}, elseClause)
+		require.NoError(t, err)
+		return ifThen
+	}
+	makeSwitch := func(match, thenClause, elseClause expr.Expression) *expr.SwitchExpr {
+		t.Helper()
+		caseClause := struct {
+			If   expr.Literal
+			Then expr.Expression
+		}{If: value, Then: thenClause}
+		switchExpr, err := expr.NewSwitch(match, elseClause, caseClause)
+		require.NoError(t, err)
+		return switchExpr
+	}
+
+	for name, input := range map[string]expr.Expression{
+		"if outer else":        makeIf(value, outerRef),
+		"if lambda result":     makeIf(lambdaRef, value),
+		"switch outer match":   makeSwitch(outerRef, value, value),
+		"switch lambda result": makeSwitch(value, lambdaRef, value),
+		"switch outer else":    makeSwitch(value, value, outerRef),
+		"nested switch result": makeIf(makeSwitch(value, outerRef, value), value),
+	} {
+		t.Run(name, func(t *testing.T) {
+			wire := substraitproto.ExprToProto(input)
+			decoded, err := substraitproto.ExprFromProto(wire, nil, registry)
+			require.NoError(t, err)
+			require.True(t, proto.Equal(wire, substraitproto.ExprToProto(decoded)))
+		})
+	}
+}
+
 func TestConditionalDecoderRejectsMissingMessages(t *testing.T) {
 	registry := expr.NewEmptyExtensionRegistry(extensions.GetDefaultCollectionWithNoError())
 	value := &pb.Expression{RexType: &pb.Expression_Literal_{Literal: &pb.Expression_Literal{LiteralType: &pb.Expression_Literal_I32{I32: 1}}}}

@@ -423,7 +423,11 @@ func ExprFromProto(e *proto.Expression, baseSchema *types.RecordType, reg expr.E
 		if err != nil {
 			return nil, err
 		}
+		if elseExpr == nil {
+			return nil, fmt.Errorf("%w: could not decode if-then else expression", substraitgo.ErrInvalidExpr)
+		}
 
+		resultType := decodedConditionalType(elseExpr)
 		ifs := make([]expr.IfThenPair, len(et.IfThen.Ifs))
 		for i, clause := range et.IfThen.Ifs {
 			if clause == nil {
@@ -438,16 +442,26 @@ func ExprFromProto(e *proto.Expression, baseSchema *types.RecordType, reg expr.E
 			if err != nil {
 				return nil, err
 			}
+			if ifs[i].If == nil || ifs[i].Then == nil {
+				return nil, fmt.Errorf("%w: could not decode if-then clause %d", substraitgo.ErrInvalidExpr, i)
+			}
+			resultType, err = checkConditionalResultType(resultType, decodedConditionalType(ifs[i].Then))
+			if err != nil {
+				return nil, fmt.Errorf("if-then clause %d: %w", i, err)
+			}
 		}
 
-		return expr.NewIfThen(ifs[0], elseExpr, ifs[1:]...)
+		return expr.NewIfThenFromParts(ifs, elseExpr), nil
 	case *proto.Expression_SwitchExpression_:
-		if et == nil || et.SwitchExpression == nil {
-			return nil, fmt.Errorf("%w: switch expression is nil", substraitgo.ErrInvalidExpr)
+		if et == nil || et.SwitchExpression == nil || len(et.SwitchExpression.Ifs) == 0 {
+			return nil, fmt.Errorf("%w: switch requires at least one clause", substraitgo.ErrInvalidExpr)
 		}
 		matched, err := ExprFromProto(et.SwitchExpression.Match, baseSchema, reg)
 		if err != nil {
 			return nil, err
+		}
+		if matched == nil {
+			return nil, fmt.Errorf("%w: could not decode switch match expression", substraitgo.ErrInvalidExpr)
 		}
 
 		elseExpr, err := ExprFromProto(et.SwitchExpression.Else, baseSchema, reg)
@@ -458,6 +472,11 @@ func ExprFromProto(e *proto.Expression, baseSchema *types.RecordType, reg expr.E
 			return nil, fmt.Errorf("%w: could not decode switch else expression", substraitgo.ErrInvalidExpr)
 		}
 
+		matchType := decodedConditionalType(matched)
+		if matchType != nil {
+			matchType = matchType.WithNullability(types.NullabilityUnspecified)
+		}
+		resultType := decodedConditionalType(elseExpr)
 		ifs := make([]struct {
 			If   expr.Literal
 			Then expr.Expression
@@ -467,27 +486,29 @@ func ExprFromProto(e *proto.Expression, baseSchema *types.RecordType, reg expr.E
 				return nil, fmt.Errorf("%w: switch clause %d is missing its label", substraitgo.ErrInvalidExpr, i)
 			}
 			ifs[i].If = LiteralFromProto(clause.If)
+			if ifs[i].If == nil {
+				return nil, fmt.Errorf("%w: could not decode switch clause %d label", substraitgo.ErrInvalidExpr, i)
+			}
+			labelType := ifs[i].If.GetType().WithNullability(types.NullabilityUnspecified)
+			if matchType == nil {
+				matchType = labelType
+			} else if !matchType.Equals(labelType) {
+				return nil, fmt.Errorf("%w: switch clause %d: expected label type %s, got %s",
+					substraitgo.ErrInvalidExpr, i, matchType, labelType)
+			}
 			ifs[i].Then, err = ExprFromProto(clause.Then, baseSchema, reg)
 			if err != nil {
 				return nil, err
 			}
-		}
-
-		switchExpr, err := expr.NewSwitch(matched, elseExpr, ifs...)
-		if err != nil {
-			return nil, err
-		}
-
-		// NewSwitch in core v9.0.0 ignores result nullability. The spec
-		// requires identical result types, just as it does for IfThen.
-		resultType := elseExpr.GetType()
-		for i, clause := range ifs {
-			if actual := clause.Then.GetType(); !resultType.Equals(actual) {
-				return nil, fmt.Errorf("%w: switch clause %d: expected result type %s, got %s",
-					substraitgo.ErrInvalidExpr, i, resultType, actual)
+			if ifs[i].Then == nil {
+				return nil, fmt.Errorf("%w: could not decode switch clause %d result", substraitgo.ErrInvalidExpr, i)
+			}
+			resultType, err = checkConditionalResultType(resultType, decodedConditionalType(ifs[i].Then))
+			if err != nil {
+				return nil, fmt.Errorf("switch clause %d: %w", i, err)
 			}
 		}
-		return switchExpr, nil
+		return expr.NewSwitchExprFromParts(matched, ifs, elseExpr), nil
 	case *proto.Expression_SingularOrList_:
 		val, err := ExprFromProto(et.SingularOrList.Value, baseSchema, reg)
 		if err != nil {
@@ -628,6 +649,29 @@ func ExprFromProto(e *proto.Expression, baseSchema *types.RecordType, reg expr.E
 		return &expr.Lambda{Parameters: params, Body: body}, nil
 	}
 	return nil, fmt.Errorf("%w: ExprFromProto: %s", substraitgo.ErrNotImplemented, e)
+}
+
+// Decoded conditionals require an else and all known result types must agree.
+// In core v9.0.0, SwitchExpr.GetType assumes every branch has a known type.
+func decodedConditionalType(e expr.Expression) types.Type {
+	switch conditional := e.(type) {
+	case *expr.IfThen:
+		return decodedConditionalType(conditional.Else())
+	case *expr.SwitchExpr:
+		return decodedConditionalType(conditional.Else())
+	default:
+		return e.GetType()
+	}
+}
+
+func checkConditionalResultType(expected, actual types.Type) (types.Type, error) {
+	if expected == nil {
+		return actual, nil
+	}
+	if actual != nil && !expected.Equals(actual) {
+		return nil, fmt.Errorf("%w: expected result type %s, got %s", substraitgo.ErrInvalidExpr, expected, actual)
+	}
+	return expected, nil
 }
 
 // ExtendedFromProto decodes an extended expression from its protobuf message.

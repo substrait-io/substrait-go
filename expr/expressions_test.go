@@ -46,6 +46,18 @@ func (s *stubRelDecoder) DecodeExtensionRel(_ *anypb.Any) (any, error) {
 	return nil, errors.New("stub")
 }
 
+func TestSwitchGetTypeWithUnresolvedResult(t *testing.T) {
+	value := expr.NewPrimitiveLiteral(int32(1), false)
+	outerRef := expr.NewFieldReference(expr.OuterReference(1), expr.NewStructFieldRef(0), nil)
+	cases := []struct {
+		If   expr.Literal
+		Then expr.Expression
+	}{{If: value, Then: outerRef}}
+
+	switchExpr := expr.NewSwitchExprFromParts(value, cases, value)
+	require.Equal(t, value.GetType(), switchExpr.GetType())
+}
+
 func TestStructFieldRefGetTypeBounds(t *testing.T) {
 	st := &types.StructType{
 		Types: []types.Type{
