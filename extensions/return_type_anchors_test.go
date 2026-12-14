@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/substrait-io/substrait-go/v9/extensions"
-	"github.com/substrait-io/substrait-go/v9/types"
-	"github.com/substrait-io/substrait-go/v9/types/parser"
+	"github.com/substrait-io/substrait-go/v10/extensions"
+	"github.com/substrait-io/substrait-go/v10/types"
+	"github.com/substrait-io/substrait-go/v10/types/parser"
 )
 
 func TestEvaluateTypeExpressionNestedUDTAnchors(t *testing.T) {
