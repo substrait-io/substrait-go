@@ -1,39 +1,28 @@
 name: Release
 
 on:
-  pull_request:    
-  # Uncomment to enable scheduled releases.
-  # schedule:
-  #   # 2 AM on Sunday
-  #   - cron: "0 2 * * 0"
+  push:
+    branches: [main, alpha]
   workflow_dispatch:
 
-# we do not want more than one release workflow executing at the same time, ever
+# Serialize releases within each channel and never cancel an in-progress publication.
 concurrency:
-  group: release
-  # cancelling in the middle of a release would create incomplete releases
-  # so cancel-in-progress is false
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
   contents: write
-  checks: write
-  id-token: write
-  statuses: write
+  issues: write
+  pull-requests: write
 
 jobs:
   release:
-    if: github.repository == 'substrait-io/substrait-go'
+    if: github.repository == 'substrait-io/substrait-go' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/alpha')
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-        with:          
-          fetch-depth: 0
-      - name: Run go-semantic-release  
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}         
-        run: |          
-          wget https://github.com/Nightapes/go-semantic-release/releases/download/v2.1.1/go-semantic-release.linux_x86_64.zip
-          unzip go-semantic-release.linux_x86_64.zip
-          ./go-semantic-release.linux_x86_64 release -l trace
+      - name: Prepare or publish releases
+        uses: googleapis/release-please-action@v5
+        with:
+          target-branch: ${{ github.ref_name }}
+          config-file: ${{ github.ref_name == 'alpha' && 'release-please-config-alpha.json' || 'release-please-config.json' }}
+          manifest-file: ${{ github.ref_name == 'alpha' && '.release-please-manifest-alpha.json' || '.release-please-manifest.json' }}

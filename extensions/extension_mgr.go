@@ -9,14 +9,12 @@ import (
 	"io/fs"
 	"path"
 	"regexp"
-	"sort"
 	"sync"
 
 	"github.com/creasty/defaults"
 	"github.com/goccy/go-yaml"
 	"github.com/substrait-io/substrait"
 	substraitgo "github.com/substrait-io/substrait-go/v9"
-	"github.com/substrait-io/substrait-protobuf/go/substraitpb/extensions"
 	"google.golang.org/protobuf/types/known/anypb"
 )
 
@@ -49,36 +47,6 @@ func (a *AdvancedExtension) GetEnhancement() *Enhancement {
 		return nil
 	}
 	return a.Enhancement
-}
-
-// AdvancedExtensionFromProto converts a protobuf AdvancedExtension to the domain type.
-func AdvancedExtensionFromProto(a *extensions.AdvancedExtension) *AdvancedExtension {
-	if a == nil {
-		return nil
-	}
-	var optimizations []*Optimization
-	for _, o := range a.Optimization {
-		optimizations = append(optimizations, (*Optimization)(o))
-	}
-	return &AdvancedExtension{
-		Optimizations: optimizations,
-		Enhancement:   (*Enhancement)(a.Enhancement),
-	}
-}
-
-// AdvancedExtensionToProto encodes a domain AdvancedExtension as its protobuf message.
-func AdvancedExtensionToProto(a *AdvancedExtension) *extensions.AdvancedExtension {
-	if a == nil {
-		return nil
-	}
-	var optimizations []*anypb.Any
-	for _, o := range a.Optimizations {
-		optimizations = append(optimizations, (*anypb.Any)(o))
-	}
-	return &extensions.AdvancedExtension{
-		Optimization: optimizations,
-		Enhancement:  (*anypb.Any)(a.Enhancement),
-	}
 }
 
 const SubstraitDefaultURNPrefix = "extension:io.substrait:"
@@ -407,7 +375,13 @@ type Set interface {
 	GetFuncAnchor(id FunctionID) uint32
 	GetTypeVariationAnchor(id TypeVariationID) uint32
 
-	ToProto(c *Collection) ([]*extensions.SimpleExtensionURN, []*extensions.SimpleExtensionDeclaration)
+	// URNs, Types, TypeVariations and Functions expose the set's anchor
+	// mappings so that serialization (which lives in the wire package) can
+	// enumerate them. Each returns a copy that callers may not mutate.
+	URNs() map[uint32]string
+	Types() map[TypeID]uint32
+	TypeVariations() map[TypeVariationID]uint32
+	Functions() map[FunctionID]uint32
 }
 
 func NewSet() Set {
@@ -423,87 +397,102 @@ func NewSet() Set {
 }
 
 type set struct {
-	urns map[uint32]string
+	urns          map[uint32]string
+	nextURNAnchor uint32
 
-	typesMap map[uint32]TypeID
-	types    map[TypeID]uint32
+	typesMap       map[uint32]TypeID
+	types          map[TypeID]uint32
+	nextTypeAnchor uint32
 
-	typeVariationMap map[uint32]TypeVariationID
-	typeVariations   map[TypeVariationID]uint32
+	typeVariationMap        map[uint32]TypeVariationID
+	typeVariations          map[TypeVariationID]uint32
+	nextTypeVariationAnchor uint32
 
-	funcMap map[uint32]FunctionID
-	funcs   map[FunctionID]uint32
+	funcMap        map[uint32]FunctionID
+	funcs          map[FunctionID]uint32
+	nextFuncAnchor uint32
 }
 
-func (e *set) ToProto(c *Collection) ([]*extensions.SimpleExtensionURN, []*extensions.SimpleExtensionDeclaration) {
-	urnBackRef := make(map[string]uint32)
+// NewSetFromParts reconstructs a set with preassigned anchors, as needed when
+// decoding a plan. For new sets, use NewSet so anchors are assigned automatically.
+//
+// Every anchored type, type variation and function must reference a URN that the
+// urns map declares; otherwise the set is malformed and an error is returned.
+func NewSetFromParts(urns map[uint32]string, types map[uint32]TypeID, typeVariations map[uint32]TypeVariationID, funcs map[uint32]FunctionID) (Set, error) {
+	declared := make(map[string]struct{}, len(urns))
+	for _, urn := range urns {
+		declared[urn] = struct{}{}
+	}
+	for anchor, id := range types {
+		if _, ok := declared[id.URN]; !ok {
+			return nil, fmt.Errorf("%w: type anchor %d references undeclared URN %q", substraitgo.ErrInvalidArg, anchor, id.URN)
+		}
+	}
+	for anchor, id := range typeVariations {
+		if _, ok := declared[id.URN]; !ok {
+			return nil, fmt.Errorf("%w: type variation anchor %d references undeclared URN %q", substraitgo.ErrInvalidArg, anchor, id.URN)
+		}
+	}
+	for anchor, id := range funcs {
+		if _, ok := declared[id.URN]; !ok {
+			return nil, fmt.Errorf("%w: function anchor %d references undeclared URN %q", substraitgo.ErrInvalidArg, anchor, id.URN)
+		}
+	}
 
-	urns := make([]*extensions.SimpleExtensionURN, 0, len(e.urns))
+	s := &set{
+		urns:             make(map[uint32]string, len(urns)),
+		funcMap:          make(map[uint32]FunctionID),
+		funcs:            make(map[FunctionID]uint32),
+		types:            make(map[TypeID]uint32),
+		typesMap:         make(map[uint32]TypeID),
+		typeVariationMap: make(map[uint32]TypeVariationID),
+		typeVariations:   make(map[TypeVariationID]uint32),
+	}
+	for anchor, urn := range urns {
+		s.urns[anchor] = urn
+	}
+	for anchor, id := range types {
+		s.encodeType(anchor, id)
+	}
+	for anchor, id := range typeVariations {
+		s.encodeTypeVariation(anchor, id)
+	}
+	for anchor, id := range funcs {
+		s.encodeFunc(anchor, id)
+	}
+	return s, nil
+}
+
+func (e *set) URNs() map[uint32]string {
+	out := make(map[uint32]string, len(e.urns))
 	for anchor, urn := range e.urns {
-		urnBackRef[urn] = anchor
-		urns = append(urns, &extensions.SimpleExtensionURN{
-			ExtensionUrnAnchor: anchor,
-			Urn:                urn,
-		})
+		out[anchor] = urn
 	}
+	return out
+}
 
-	// Sort URN extensions by the anchor for consistent output
-	sort.Slice(urns, func(i, j int) bool { return urns[i].ExtensionUrnAnchor < urns[j].ExtensionUrnAnchor })
-
-	decls := make([]*extensions.SimpleExtensionDeclaration, 0, len(e.types)+len(e.typeVariations)+len(e.funcs))
+func (e *set) Types() map[TypeID]uint32 {
+	out := make(map[TypeID]uint32, len(e.types))
 	for id, anchor := range e.types {
-		decls = append(decls, &extensions.SimpleExtensionDeclaration{
-			MappingType: &extensions.SimpleExtensionDeclaration_ExtensionType_{
-				ExtensionType: &extensions.SimpleExtensionDeclaration_ExtensionType{
-					ExtensionUrnReference: urnBackRef[id.URN],
-					TypeAnchor:            anchor,
-					Name:                  id.Name,
-				},
-			},
-		})
+		out[id] = anchor
 	}
+	return out
+}
 
-	sort.Slice(decls, func(i, j int) bool {
-		return decls[i].GetExtensionType().TypeAnchor < decls[j].GetExtensionType().TypeAnchor
-	})
-	typesCount := len(decls)
-
+func (e *set) TypeVariations() map[TypeVariationID]uint32 {
+	out := make(map[TypeVariationID]uint32, len(e.typeVariations))
 	for id, anchor := range e.typeVariations {
-		decls = append(decls, &extensions.SimpleExtensionDeclaration{
-			MappingType: &extensions.SimpleExtensionDeclaration_ExtensionTypeVariation_{
-				ExtensionTypeVariation: &extensions.SimpleExtensionDeclaration_ExtensionTypeVariation{
-					ExtensionUrnReference: urnBackRef[id.URN],
-					TypeVariationAnchor:   anchor,
-					Name:                  id.Name,
-				},
-			},
-		})
+		out[id] = anchor
 	}
+	return out
+}
 
-	typeDecls := decls[typesCount:]
-	sort.Slice(typeDecls, func(i, j int) bool {
-		return decls[i].GetExtensionTypeVariation().TypeVariationAnchor < decls[j].GetExtensionTypeVariation().TypeVariationAnchor
-	})
-
-	typeVarCount := len(decls)
+func (e *set) Functions() map[FunctionID]uint32 {
+	out := make(map[FunctionID]uint32, len(e.funcs))
 	for id, anchor := range e.funcs {
-		decls = append(decls, &extensions.SimpleExtensionDeclaration{
-			MappingType: &extensions.SimpleExtensionDeclaration_ExtensionFunction_{
-				ExtensionFunction: &extensions.SimpleExtensionDeclaration_ExtensionFunction{
-					ExtensionUrnReference: urnBackRef[id.URN],
-					FunctionAnchor:        anchor,
-					Name:                  id.Name,
-				},
-			},
-		})
+		out[id] = anchor
 	}
-
-	typeVarDecls := decls[typeVarCount:]
-	sort.Slice(typeVarDecls, func(i, j int) bool {
-		return decls[i].GetExtensionFunction().GetFunctionAnchor() < decls[j].GetExtensionFunction().GetFunctionAnchor()
-	})
-
-	return urns, decls
+	return out
 }
 
 func (e *set) LookupWindowFunction(anchor uint32, c *Collection) (sv *WindowFunctionVariant, ok bool) {
@@ -571,11 +560,8 @@ func (e *set) DecodeType(anchor uint32) (id TypeID, ok bool) {
 func (e *set) GetTypeAnchor(id TypeID) uint32 {
 	a, ok := e.types[id]
 	if !ok {
-		_, err := e.addOrGetURN(id.URN)
-		if err != nil {
-			panic(err)
-		}
-		a = uint32(len(e.types)) + 1
+		e.addOrGetURN(id.URN)
+		a = unusedAnchor(e.typesMap, &e.nextTypeAnchor)
 		e.encodeType(a, id)
 	}
 	return a
@@ -584,11 +570,8 @@ func (e *set) GetTypeAnchor(id TypeID) uint32 {
 func (e *set) GetFuncAnchor(id FunctionID) uint32 {
 	a, ok := e.funcs[id]
 	if !ok {
-		_, err := e.addOrGetURN(id.URN)
-		if err != nil {
-			panic(err)
-		}
-		a = uint32(len(e.funcs)) + 1
+		e.addOrGetURN(id.URN)
+		a = unusedAnchor(e.funcMap, &e.nextFuncAnchor)
 		e.encodeFunc(a, id)
 	}
 	return a
@@ -597,14 +580,8 @@ func (e *set) GetFuncAnchor(id FunctionID) uint32 {
 func (e *set) GetTypeVariationAnchor(id TypeVariationID) uint32 {
 	a, ok := e.typeVariations[id]
 	if !ok {
-		_, err := e.addOrGetURN(id.URN)
-		if err != nil {
-			panic(err)
-		}
-		// add 1 to the length to avoid an anchor of 0
-		// so that it's easier to tell when there is no
-		// type variation.
-		a = uint32(len(e.typeVariations)) + 1
+		e.addOrGetURN(id.URN)
+		a = unusedAnchor(e.typeVariationMap, &e.nextTypeVariationAnchor)
 		e.encodeTypeVariation(a, id)
 	}
 	return a
@@ -634,88 +611,34 @@ func (e *set) FindURN(urn string) (uint32, bool) {
 	return 0, false
 }
 
-func (e *set) addOrGetURN(urn string) (uint32, error) {
-	for k, v := range e.urns {
+// unusedAnchor preserves the dense allocation sequence while avoiding collisions
+// with imported anchors. Zero is skipped in every namespace; type variations
+// reserve it for the system-preferred variation.
+// The cursor skips previously scanned ranges on subsequent allocations.
+func unusedAnchor[T any](anchors map[uint32]T, next *uint32) uint32 {
+	if *next == 0 {
+		*next = uint32(len(anchors)) + 1
+	}
+	for anchor := *next; ; anchor++ {
+		if anchor == 0 {
+			continue
+		}
+		if _, exists := anchors[anchor]; !exists {
+			*next = anchor + 1
+			if *next == 0 {
+				*next = 1
+			}
+			return anchor
+		}
+	}
+}
+
+func (e *set) addOrGetURN(urn string) {
+	for _, v := range e.urns {
 		if v == urn {
-			return k, nil
+			return
 		}
 	}
-	sz := uint32(len(e.urns)) + 1
-	if _, ok := e.urns[sz]; ok {
-		return 0, fmt.Errorf("%w: URN anchor %d already exists", substraitgo.ErrKeyExists, sz)
-	}
-
-	e.urns[sz] = urn
-	return sz, nil
-}
-
-type TopLevel interface {
-	GetExtensionUrns() []*extensions.SimpleExtensionURN
-	GetExtensions() []*extensions.SimpleExtensionDeclaration
-}
-
-func GetExtensionSet(plan TopLevel, c *Collection) (Set, error) {
-	urns := make(map[uint32]string)
-	for _, urn := range plan.GetExtensionUrns() {
-		urns[urn.ExtensionUrnAnchor] = urn.Urn
-	}
-
-	ret := &set{
-		urns:             urns,
-		funcMap:          make(map[uint32]FunctionID),
-		funcs:            make(map[FunctionID]uint32),
-		typesMap:         make(map[uint32]TypeID),
-		types:            make(map[TypeID]uint32),
-		typeVariationMap: make(map[uint32]TypeVariationID),
-		typeVariations:   make(map[TypeVariationID]uint32),
-	}
-
-	resolveRefToURN := func(urnRef uint32) (string, error) {
-		urn, urnOk := urns[urnRef]
-		if !urnOk {
-			return "", fmt.Errorf("unable to resolve extension reference: URN reference %d could not be resolved", urnRef)
-		}
-		// Validate that the URN exists in the Collection
-		if !c.URNLoaded(urn) {
-			return "", fmt.Errorf("%w: URN '%s' not found in extension collection", substraitgo.ErrNotFound, urn)
-		}
-		return urn, nil
-	}
-
-	for _, ext := range plan.GetExtensions() {
-		switch e := ext.MappingType.(type) {
-		case *extensions.SimpleExtensionDeclaration_ExtensionTypeVariation_:
-			etv := e.ExtensionTypeVariation
-			urn, err := resolveRefToURN(etv.ExtensionUrnReference)
-			if err != nil {
-				return nil, err
-			}
-			ret.encodeTypeVariation(etv.TypeVariationAnchor, TypeVariationID{
-				URN:  urn,
-				Name: etv.Name,
-			})
-		case *extensions.SimpleExtensionDeclaration_ExtensionType_:
-			et := e.ExtensionType
-			urn, err := resolveRefToURN(et.ExtensionUrnReference)
-			if err != nil {
-				return nil, err
-			}
-			ret.encodeType(et.TypeAnchor, TypeID{
-				URN:  urn,
-				Name: et.Name,
-			})
-		case *extensions.SimpleExtensionDeclaration_ExtensionFunction_:
-			ef := e.ExtensionFunction
-			urn, err := resolveRefToURN(ef.ExtensionUrnReference)
-			if err != nil {
-				return nil, err
-			}
-			ret.encodeFunc(ef.FunctionAnchor, FunctionID{
-				URN:  urn,
-				Name: ef.Name,
-			})
-		}
-	}
-
-	return ret, nil
+	anchor := unusedAnchor(e.urns, &e.nextURNAnchor)
+	e.urns[anchor] = urn
 }

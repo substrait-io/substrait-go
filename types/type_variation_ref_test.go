@@ -26,3 +26,10 @@ func TestWithNullabilityKeepsTypeVariationRef(t *testing.T) {
 		})
 	}
 }
+
+func TestIntervalCompoundWithPrecisionKeepsTypeVariationRef(t *testing.T) {
+	got := NewIntervalCompoundType().WithTypeVariationRef(7).WithPrecision(PrecisionSeconds).GetTypeVariationReference()
+	if got != 7 {
+		t.Errorf("type variation reference 7 became %d", got)
+	}
+}
