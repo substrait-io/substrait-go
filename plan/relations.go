@@ -933,17 +933,35 @@ func NewAggregateRel(input Rel, measures []AggRelMeasure, groupingExpressions []
 	}
 }
 
-func (ar *AggregateRel) directOutputSchema() types.RecordType {
-	groupTypes := make([]types.Type, 0, len(ar.groupingReferences)+len(ar.measures))
-	for _, g := range ar.groupingReferences {
-		for _, e := range g {
-			expression := ar.groupingExpressions[e]
-			groupTypes = append(groupTypes, expression.GetType())
+func appearsInAllGroupingSets(idx uint32, sets [][]uint32) bool {
+	for _, s := range sets {
+		if !slices.Contains(s, idx) {
+			return false
 		}
+	}
+	return true
+}
+
+func (ar *AggregateRel) directOutputSchema() types.RecordType {
+	extra := 0
+	if len(ar.groupingReferences) > 1 {
+		extra = 1
+	}
+	groupTypes := make([]types.Type, 0, len(ar.groupingExpressions)+len(ar.measures)+extra)
+	for i, expression := range ar.groupingExpressions {
+		typ := expression.GetType()
+		if typ != nil && !appearsInAllGroupingSets(uint32(i), ar.groupingReferences) {
+			typ = typ.WithNullability(types.NullabilityNullable)
+		}
+		groupTypes = append(groupTypes, typ)
 	}
 
 	for _, m := range ar.measures {
 		groupTypes = append(groupTypes, m.measure.GetType())
+	}
+
+	if len(ar.groupingReferences) > 1 {
+		groupTypes = append(groupTypes, &types.Int32Type{Nullability: types.NullabilityRequired})
 	}
 
 	return *types.NewRecordTypeFromTypes(groupTypes)
