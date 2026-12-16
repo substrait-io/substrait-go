@@ -1,5 +1,14 @@
 # Changelog
 
+## [10.0.0-alpha.2](https://github.com/substrait-io/substrait-go/compare/v10.0.0-alpha.1...v10.0.0-alpha.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **extensions:** bind UDT anchors in nested return types ([#448](https://github.com/substrait-io/substrait-go/issues/448)) ([12d8893](https://github.com/substrait-io/substrait-go/commit/12d88937ffa11dc0da711f8793971399fe667a47))
+* **plan:** derive AggregateRel schema from grouping expressions ([#449](https://github.com/substrait-io/substrait-go/issues/449)) ([3aa1159](https://github.com/substrait-io/substrait-go/commit/3aa1159668aa345c152140754a5abc192986d4d2))
+* **testcases:** decode escaped string literals ([#443](https://github.com/substrait-io/substrait-go/issues/443)) ([e285811](https://github.com/substrait-io/substrait-go/commit/e285811d02e50f52a0c52bda6391bda29e6743d3))
+
 ## [10.0.0-alpha.1](https://github.com/substrait-io/substrait-go/compare/v10.0.0-alpha.0...v10.0.0-alpha.1) (2026-12-03)
 
 
