@@ -49,6 +49,8 @@ func RelToProto(rel plan.Rel) *proto.Rel {
 		return mergeJoinRelToProto(r)
 	case *plan.NamedTableWriteRel:
 		return namedTableWriteRelToProto(r)
+	case *plan.TableFunctionRel:
+		return tableFunctionRelToProto(r)
 	case *plan.ExtensionSingleRel:
 		return extensionSingleRelToProto(r)
 	case *plan.ExtensionLeafRel:
@@ -433,6 +435,18 @@ func namedTableWriteRelToProto(wr *plan.NamedTableWriteRel) *proto.Rel {
 				Op:          proto.WriteRel_WriteOp(wr.Op()),
 				Output:      proto.WriteRel_OutputMode(wr.OutputMode()),
 				Input:       RelToProto(wr.Input()),
+			},
+		},
+	}
+}
+
+func tableFunctionRelToProto(tf *plan.TableFunctionRel) *proto.Rel {
+	return &proto.Rel{
+		RelType: &proto.Rel_TableFunction{
+			TableFunction: &proto.TableFunctionRel{
+				Common:            relCommonToProto(&tf.RelCommon),
+				Function:          TableFunctionToProto(tf.Function()),
+				AdvancedExtension: advancedExtensionToProto(tf.GetAdvancedExtension()),
 			},
 		},
 	}
@@ -1006,6 +1020,21 @@ func RelFromProto(rel *proto.Rel, reg expr.ExtensionRegistry) (plan.Rel, error) 
 			return nil, fmt.Errorf("%w: WriteRel not supported for optype %v", substraitgo.ErrInvalidRel, rel.Write.Op)
 		}
 		return plan.NewNamedTableWriteRel(tableSchema, plan.WriteOp(rel.Write.Op), input, plan.OutputMode(rel.Write.Output), common, names, advExtension), nil
+	case *proto.Rel_TableFunction:
+		if rel.TableFunction == nil {
+			return nil, fmt.Errorf("%w: TableFunctionRel is nil", substraitgo.ErrInvalidRel)
+		}
+		if rel.TableFunction.Function == nil {
+			return nil, fmt.Errorf("%w: TableFunctionRel missing function", substraitgo.ErrInvalidRel)
+		}
+
+		fn, err := TableFunctionFromProto(rel.TableFunction.Function, nil, reg)
+		if err != nil {
+			return nil, fmt.Errorf("error getting function for TableFunctionRel: %w", err)
+		}
+
+		common := relCommonFromProto(rel.TableFunction.Common)
+		return plan.NewTableFunctionRel(fn, common, advancedExtensionFromProto(rel.TableFunction.AdvancedExtension)), nil
 	case *proto.Rel_ExtensionSingle:
 		input, err := RelFromProto(rel.ExtensionSingle.Input, reg)
 		if err != nil {
