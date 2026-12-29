@@ -242,9 +242,12 @@ func matchArgumentAtCommon(actualType types.Type, argPos int, nullability Nullab
 	// check if argument out of range
 	if variadicBehavior == nil && argPos >= len(funcDefArgList) {
 		return false, nil
-	} else if variadicBehavior != nil && !variadicBehavior.IsValidArgumentPosition(argPos) {
-		// this argument position can't be more than the max allowed by the variadic behavior
-		return false, nil
+	} else if variadicBehavior != nil && variadicBehavior.Max != 0 {
+		// Max limits the repetitions of the last parameter, so the fixed arguments before it don't count
+		numFixedArgs := len(funcDefArgList) - 1
+		if argPos-numFixedArgs >= variadicBehavior.Max {
+			return false, nil
+		}
 	}
 
 	// if argPos is >= len(funcDefArgList) than last funcDefArg type should be considered for type match

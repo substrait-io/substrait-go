@@ -338,6 +338,54 @@ func TestVariantWithVariadic(t *testing.T) {
 	}
 }
 
+const boundedVariadicYAML = `---
+urn: extension:test:variadic
+scalar_functions:
+  - name: fixed_prefix
+    impls:
+      - args:
+          - name: start
+            value: i64
+          - name: stop
+            value: i64
+          - name: extras
+            value: i64
+        variadic: {min: 1, max: 3}
+        return: i64
+  - name: no_prefix
+    impls:
+      - args:
+          - name: values
+            value: i64
+        variadic: {min: 1, max: 3}
+        return: i64
+`
+
+func TestVariadicMaxExcludesFixedArguments(t *testing.T) {
+	var c extensions.Collection
+	require.NoError(t, c.Load(strings.NewReader(boundedVariadicYAML)))
+	variant, ok := c.GetScalarFunc(extensions.FunctionID{URN: "extension:test:variadic", Name: "fixed_prefix:i64_i64_i64"})
+	require.True(t, ok)
+
+	// Two fixed arguments and three repetitions.
+	i64 := &types.Int64Type{Nullability: types.NullabilityRequired}
+	match, err := variant.Match([]types.Type{i64, i64, i64, i64, i64})
+	require.NoError(t, err)
+	assert.True(t, match)
+}
+
+func TestMatchAtRejectsPositionPastVariadicMax(t *testing.T) {
+	var c extensions.Collection
+	require.NoError(t, c.Load(strings.NewReader(boundedVariadicYAML)))
+	variant, ok := c.GetScalarFunc(extensions.FunctionID{URN: "extension:test:variadic", Name: "no_prefix:i64"})
+	require.True(t, ok)
+
+	// Positions 0 to 2 hold the three permitted repetitions.
+	match, err := variant.MatchAt(&types.Int64Type{Nullability: types.NullabilityRequired}, 3)
+	require.NoError(t, err)
+	assert.False(t, match)
+}
+
 func TestHasSyncParams(t *testing.T) {
 
 	apt_P := integer_parameters.NewVariableIntParam("P")
