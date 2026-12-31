@@ -141,6 +141,9 @@ func (a *FuncParameterList) UnmarshalYAML(fn func(interface{}) error) error {
 			if !ok {
 				return fmt.Errorf("args[%d].options: expected list, got %T", i, opt)
 			}
+			if len(vals) == 0 {
+				return fmt.Errorf("args[%d].options: expected at least one option", i)
+			}
 			values := make([]string, len(vals))
 			for j, v := range vals {
 				values[j], ok = v.(string)
