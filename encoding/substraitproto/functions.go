@@ -118,6 +118,33 @@ func AggregateFunctionToProto(a *expr.AggregateFunction) *proto.AggregateFunctio
 	}
 }
 
+// TableFunctionToProto encodes a table function call as its protobuf message.
+func TableFunctionToProto(t *expr.TableFunction) *proto.TableFunction {
+	if t == nil {
+		return nil
+	}
+
+	var args []*proto.FunctionArgument
+	if t.NArgs() > 0 {
+		args = make([]*proto.FunctionArgument, t.NArgs())
+		for i := range args {
+			args[i] = FuncArgToProto(t.Arg(i))
+		}
+	}
+
+	var schema *proto.Type_Struct
+	if s := t.Schema(); s != nil {
+		schema = structTypeToProto(s).GetStruct()
+	}
+
+	return &proto.TableFunction{
+		FunctionReference: t.FuncRef(),
+		Arguments:         args,
+		Options:           FunctionOptionsToProto(t.GetOptions()),
+		Schema:            schema,
+	}
+}
+
 // SortFieldToProto encodes a sort field as its protobuf message.
 func SortFieldToProto(s *expr.SortField) *proto.SortField {
 	ret := &proto.SortField{Expr: ExprToProto(s.Expr)}
@@ -246,5 +273,57 @@ func AggregateFunctionFromProto(
 		types.AggregationPhase(agg.Phase),
 		types.AggregationInvocation(agg.Invocation),
 		sorts,
+	), nil
+}
+
+// TableFunctionFromProto decodes a table function call from its protobuf message.
+func TableFunctionFromProto(
+	tf *proto.TableFunction, baseSchema *types.RecordType, reg expr.ExtensionRegistry,
+) (*expr.TableFunction, error) {
+	if tf == nil {
+		return nil, fmt.Errorf("%w: table function is nil", substraitgo.ErrInvalidExpr)
+	}
+	if tf.Schema == nil {
+		return nil, fmt.Errorf("%w: table function missing schema", substraitgo.ErrInvalidExpr)
+	}
+
+	schema, err := structTypeFromProto(tf.Schema)
+	if err != nil {
+		return nil, err
+	}
+	if schema.Nullability != types.NullabilityRequired {
+		return nil, fmt.Errorf("%w: table function schema must be a non-nullable struct, got %s",
+			substraitgo.ErrInvalidType, schema)
+	}
+
+	var args []types.FuncArg
+	if len(tf.Arguments) > 0 {
+		args = make([]types.FuncArg, len(tf.Arguments))
+		for i, a := range tf.Arguments {
+			if a == nil {
+				return nil, fmt.Errorf("%w: table function argument %d is nil", substraitgo.ErrInvalidExpr, i)
+			}
+			if args[i], err = FuncArgFromProto(a, baseSchema, reg); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	id, ok := reg.DecodeFunc(tf.FunctionReference)
+	if !ok {
+		return nil, substraitgo.ErrNotFound
+	}
+
+	decl, ok := reg.LookupTableFunction(tf.FunctionReference)
+	if !ok {
+		decl = extensions.NewTableFuncVariant(id)
+	}
+
+	return expr.NewTableFunctionFromParts(
+		tf.FunctionReference,
+		decl,
+		args,
+		FunctionOptionsFromProto(tf.Options),
+		schema,
 	), nil
 }

@@ -5,6 +5,7 @@ package substraitproto
 import (
 	"fmt"
 
+	substraitgo "github.com/substrait-io/substrait-go/v10"
 	"github.com/substrait-io/substrait-go/v10/types"
 	proto "github.com/substrait-io/substrait-protobuf/go/substraitpb"
 )
@@ -291,6 +292,22 @@ func NamedStructFromProto(n *proto.NamedStruct) types.NamedStruct {
 			Types:            fields,
 		},
 	}
+}
+
+func structTypeFromProto(s *proto.Type_Struct) (*types.StructType, error) {
+	fields := make([]types.Type, len(s.Types))
+	for i, f := range s.Types {
+		if f == nil || f.Kind == nil {
+			return nil, fmt.Errorf("%w: struct field %d is missing", substraitgo.ErrInvalidType, i)
+		}
+		fields[i] = TypeFromProto(f)
+	}
+
+	return &types.StructType{
+		Nullability:      types.Nullability(s.Nullability),
+		TypeVariationRef: s.TypeVariationReference,
+		Types:            fields,
+	}, nil
 }
 
 // TypeParamFromProto decodes a protobuf Type_Parameter message into a TypeParam.
