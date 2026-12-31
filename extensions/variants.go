@@ -239,6 +239,9 @@ func matchArgumentAt(actualType types.Type, argPos int, nullability NullabilityH
 }
 
 func matchArgumentAtCommon(actualType types.Type, argPos int, nullability NullabilityHandling, funcDefArgList []types.FuncDefArgType, variadicBehavior *VariadicBehavior) (bool, error) {
+	if actualType == nil {
+		return false, nil
+	}
 	// check if argument out of range
 	if variadicBehavior == nil && argPos >= len(funcDefArgList) {
 		return false, nil
@@ -278,6 +281,9 @@ func validateVariadicBehaviorForMatch(variadicBehavior *VariadicBehavior, actual
 	if variadicBehavior.ParameterConsistency == ConsistentParams {
 		// all concrete types must be equal for all variable arguments
 		for i := 0; i < len(actualTypes)-1; i++ {
+			if actualTypes[i] == nil || actualTypes[i+1] == nil {
+				return false
+			}
 			if !actualTypes[i].Equals(actualTypes[i+1].WithNullability(actualTypes[i].GetNullability())) {
 				return false
 			}

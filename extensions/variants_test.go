@@ -370,6 +370,36 @@ scalar_functions:
             value: any
         variadic: {min: 3, max: 3, parameterConsistency: CONSISTENT}
         return: i64
+  - name: consistent_i64
+    impls:
+      - args:
+          - name: values
+            value: i64
+        variadic: {min: 2, parameterConsistency: CONSISTENT}
+        return: i64
+  - name: discrete
+    impls:
+      - args:
+          - name: start
+            value: i64
+          - name: stop
+            value: i64
+          - name: extras
+            value: i64
+        variadic: {min: 1, max: 3}
+        nullability: DISCRETE
+        return: i64
+  - name: inconsistent_any1
+    impls:
+      - args:
+          - name: start
+            value: i64
+          - name: stop
+            value: i64
+          - name: extras
+            value: any1
+        variadic: {min: 1, max: 3, parameterConsistency: INCONSISTENT}
+        return: i64
   - name: not_variadic
     impls:
       - args:
@@ -435,6 +465,70 @@ func TestConsistentVariadicChecksAllRepetitions(t *testing.T) {
 			assert.False(t, match)
 		})
 	}
+}
+
+func TestConsistentVariadicRejectsNilRepetitions(t *testing.T) {
+	var c extensions.Collection
+	require.NoError(t, c.Load(strings.NewReader(boundedVariadicYAML)))
+	variant, ok := c.GetScalarFunc(extensions.FunctionID{URN: "extension:test:variadic", Name: "consistent_i64:i64"})
+	require.True(t, ok)
+
+	i64 := &types.Int64Type{Nullability: types.NullabilityRequired}
+	for _, tt := range []struct {
+		name        string
+		repetitions []types.Type
+	}{
+		{"first nil", []types.Type{nil, i64}},
+		{"last nil", []types.Type{i64, nil}},
+		{"all nil", []types.Type{nil, nil}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			match, err := variant.Match(tt.repetitions)
+			require.NoError(t, err)
+			assert.False(t, match)
+		})
+	}
+}
+
+func TestMatchAtRejectsNil(t *testing.T) {
+	var c extensions.Collection
+	require.NoError(t, c.Load(strings.NewReader(boundedVariadicYAML)))
+	variant, ok := c.GetScalarFunc(extensions.FunctionID{URN: "extension:test:variadic", Name: "discrete:i64_i64_i64"})
+	require.True(t, ok)
+
+	for _, tt := range []struct {
+		name string
+		pos  int
+	}{
+		{"fixed argument", 0},
+		{"first repetition", 2},
+		{"last repetition", 4},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			match, err := variant.MatchAt(nil, tt.pos)
+			require.NoError(t, err)
+			assert.False(t, match)
+		})
+	}
+}
+
+func TestInconsistentVariadicRejectsNilRepetition(t *testing.T) {
+	var c extensions.Collection
+	require.NoError(t, c.Load(strings.NewReader(boundedVariadicYAML)))
+	variant, ok := c.GetScalarFunc(extensions.FunctionID{URN: "extension:test:variadic", Name: "inconsistent_any1:i64_i64_any"})
+	require.True(t, ok)
+
+	i64 := &types.Int64Type{Nullability: types.NullabilityRequired}
+	args := []types.Type{i64, i64, i64, i64, nil}
+	t.Run("Match", func(t *testing.T) {
+		match, err := variant.Match(args)
+		require.NoError(t, err)
+		assert.False(t, match)
+	})
+	t.Run("ResolveType", func(t *testing.T) {
+		_, err := variant.ResolveType(args, extensions.NewSet())
+		require.ErrorContains(t, err, "argument types did not match")
+	})
 }
 
 func TestConsistentVariadicIgnoresFixedArgumentTypes(t *testing.T) {
