@@ -791,7 +791,13 @@ func RelFromProto(rel *proto.Rel, reg expr.ExtensionRegistry) (plan.Rel, error) 
 			}
 			groupingExpressions = append(groupingExpressions, ge)
 		}
-		for _, g := range rel.Aggregate.Groupings {
+		for i, g := range rel.Aggregate.Groupings {
+			for _, ref := range g.ExpressionReferences {
+				if ref >= uint32(len(groupingExpressions)) {
+					return nil, fmt.Errorf("%w: grouping %d expression reference %d out of range [0, %d)",
+						substraitgo.ErrInvalidRel, i, ref, len(groupingExpressions))
+				}
+			}
 			groupingReferences = append(groupingReferences, g.ExpressionReferences)
 		}
 
