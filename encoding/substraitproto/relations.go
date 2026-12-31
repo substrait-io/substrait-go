@@ -904,12 +904,22 @@ func RelFromProto(rel *proto.Rel, reg expr.ExtensionRegistry) (plan.Rel, error) 
 				}
 				groupingExpressions = append(groupingExpressions, ge)
 			}
-			for _, g := range rel.Aggregate.Groupings {
+			for i, g := range rel.Aggregate.Groupings {
+				for _, ref := range g.ExpressionReferences {
+					if ref >= uint32(len(groupingExpressions)) {
+						return nil, fmt.Errorf("%w: grouping %d expression reference %d out of range [0, %d)",
+							substraitgo.ErrInvalidRel, i, ref, len(groupingExpressions))
+					}
+				}
 				groupingReferences = append(groupingReferences, g.ExpressionReferences)
 			}
 		} else { // support old style grouping for backward compatibility
 			groups := make([][]expr.Expression, len(rel.Aggregate.Groupings))
 			for i, g := range rel.Aggregate.Groupings {
+				if len(g.ExpressionReferences) > 0 {
+					return nil, fmt.Errorf("%w: grouping %d references expression %d but grouping_expressions is empty",
+						substraitgo.ErrInvalidRel, i, g.ExpressionReferences[0])
+				}
 				groups[i] = make([]expr.Expression, len(g.GroupingExpressions))
 				for j, e := range g.GroupingExpressions {
 					groups[i][j], err = ExprFromProto(e, &base, reg)
