@@ -239,12 +239,18 @@ func matchArgumentAt(actualType types.Type, argPos int, nullability NullabilityH
 }
 
 func matchArgumentAtCommon(actualType types.Type, argPos int, nullability NullabilityHandling, funcDefArgList []types.FuncDefArgType, variadicBehavior *VariadicBehavior) (bool, error) {
+	if actualType == nil {
+		return false, nil
+	}
 	// check if argument out of range
 	if variadicBehavior == nil && argPos >= len(funcDefArgList) {
 		return false, nil
-	} else if variadicBehavior != nil && !variadicBehavior.IsValidArgumentPosition(argPos) {
-		// this argument position can't be more than the max allowed by the variadic behavior
-		return false, nil
+	} else if variadicBehavior != nil && variadicBehavior.Max != 0 {
+		// Max limits the repetitions of the last parameter, so the fixed arguments before it don't count
+		numFixedArgs := len(funcDefArgList) - 1
+		if argPos-numFixedArgs >= variadicBehavior.Max {
+			return false, nil
+		}
 	}
 
 	// if argPos is >= len(funcDefArgList) than last funcDefArg type should be considered for type match
@@ -274,8 +280,10 @@ func validateVariadicBehaviorForMatch(variadicBehavior *VariadicBehavior, actual
 	// verify consistency of variadic behavior
 	if variadicBehavior.ParameterConsistency == ConsistentParams {
 		// all concrete types must be equal for all variable arguments
-		firstVariadicArgIdx := max(variadicBehavior.Min-1, 0)
-		for i := firstVariadicArgIdx; i < len(actualTypes)-1; i++ {
+		for i := 0; i < len(actualTypes)-1; i++ {
+			if actualTypes[i] == nil || actualTypes[i+1] == nil {
+				return false
+			}
 			if !actualTypes[i].Equals(actualTypes[i+1].WithNullability(actualTypes[i].GetNullability())) {
 				return false
 			}
