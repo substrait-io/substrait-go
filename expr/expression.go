@@ -152,8 +152,7 @@ func NewIfThen(firstIf IfThenPair, elseClause Expression, elsifs ...IfThenPair) 
 	}, nil
 }
 
-// NewIfThenFromParts rebuilds an IfThen from decoded parts without validation,
-// keeping decode liberal where expr.NewIfThen would reject valid wire input.
+// NewIfThenFromParts rebuilds an IfThen from decoded parts without validation.
 func NewIfThenFromParts(ifs []IfThenPair, elseClause Expression) *IfThen {
 	return &IfThen{ifs: ifs, elseClause: elseClause}
 }
@@ -386,8 +385,7 @@ func NewSwitch(match Expression, elseClause Expression, switchCases ...struct {
 	}, nil
 }
 
-// NewSwitchExprFromParts rebuilds a SwitchExpr from decoded parts without the
-// validation expr.NewSwitch performs; the decode path stays liberal. (issue #358)
+// NewSwitchExprFromParts rebuilds a SwitchExpr from decoded parts without validation.
 func NewSwitchExprFromParts(match Expression, ifs []struct {
 	If   Literal
 	Then Expression
@@ -454,7 +452,11 @@ func (ex *SwitchExpr) IsScalar() bool {
 func (ex *SwitchExpr) GetType() types.Type {
 	var t types.Type
 	for _, cond := range ex.ifs {
-		t = cond.Then.GetType()
+		resultType := cond.Then.GetType()
+		if resultType == nil {
+			continue
+		}
+		t = resultType
 		// check if any of the branches return a nullable type
 		// only return a non-nullable if *all* branches return
 		// non-nullable
@@ -465,12 +467,15 @@ func (ex *SwitchExpr) GetType() types.Type {
 
 	// if there's no else clause, then return a nullable type
 	if ex.elseClause == nil {
+		if t == nil {
+			return nil
+		}
 		return t.WithNullability(types.NullabilityNullable)
 	}
 
 	// if any branch returns nullable, then return the nullable type
 	// we don't care if the else clause is nullable
-	if t.GetNullability() == types.NullabilityNullable {
+	if t != nil && t.GetNullability() == types.NullabilityNullable {
 		return t
 	}
 
