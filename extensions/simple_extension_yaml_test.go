@@ -26,6 +26,7 @@ func TestUnmarshalFunctionArgumentErrors(t *testing.T) {
 		{"scalar options", "{options: A}", "options"},
 		{"mapping options", "{options: {A: 1}}", "options"},
 		{"null options", "{options: null}", "options"},
+		{name: "empty options", argument: "{options: []}", field: "options"},
 		{"numeric option", "{options: [A, 7]}", "options[1]"},
 		{"null option", "{options: [A, null]}", "options[1]"},
 		{"nested option", "{options: [A, [B]]}", "options[1]"},
@@ -120,6 +121,12 @@ func TestUnmarshalFunctionEnumArgument(t *testing.T) {
 	assert.Equal(t, extensions.EnumArg{
 		Name: "mode", Description: "selected mode", Options: []string{"A", "B"},
 	}, arg)
+}
+
+func TestUnmarshalFunctionEnumArgumentWithOneOption(t *testing.T) {
+	arg := unmarshalFunctionArgument(t, "{options: [A]}")
+
+	assert.Equal(t, extensions.EnumArg{Options: []string{"A"}}, arg)
 }
 
 // A type argument supplies a type to the function, rather than a runtime value.
